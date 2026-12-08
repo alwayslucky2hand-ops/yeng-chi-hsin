@@ -13900,9 +13900,10 @@
       lastProcessedQrCode = codeText;
       lastProcessedQrTime = Date.now();
 
-      // 0ms 樂觀推進更新
+      // 0ms 樂觀推進更新並鎖定本機狀態 4 秒防競態覆蓋
+      markOrderLogisticsLocalMutation();
       packOrderDispatched(targetOrderId);
-      setFeedback('success', '✅ 正常：已轉出貨！', `訂單 ${targetOrderId} 已移至出貨區待配`);
+      setFeedback('success', '正常：已轉出貨', `訂單 ${targetOrderId} 已移至出貨區待配`);
       return;
     }
 
@@ -13929,9 +13930,9 @@
         return;
       }
 
-      // 💥 智慧偵測：同一二維碼若已轉過配貨，顯示藍色提示卡
+      // 智慧偵測：同一二維碼若已轉過配貨，顯示提示卡
       if (ord.status === '配送' || ord.status === '到貨' || ord.status === '收貨') {
-        setFeedback('info', 'ℹ️ 該包裹已轉過配貨', `包裹 ${targetOutId || ord.outId || ''} 訂單 ${targetOrderId} 現況為「${ord.status}」`);
+        setFeedback('info', '該包裹已轉過配貨', `包裹 ${targetOutId || ord.outId || ''} 訂單 ${targetOrderId} 現況為「${ord.status}」`);
         lastProcessedQrCode = codeText;
         lastProcessedQrTime = Date.now();
         return;
@@ -13940,9 +13941,10 @@
       lastProcessedQrCode = codeText;
       lastProcessedQrTime = Date.now();
 
-      // 0ms 樂觀推進更新
+      // 0ms 樂觀推進更新並鎖定本機狀態 4 秒防競態覆蓋
+      markOrderLogisticsLocalMutation();
       executeDirectDispatch(targetOrderId, targetOutId);
-      setFeedback('success', '✅ 正常：已轉配貨！', `包裹 ${targetOutId} 已完成出庫進入配送`);
+      setFeedback('success', '正常：已轉配貨', `包裹 ${targetOutId} 已完成出庫進入配送`);
       return;
     }
 
@@ -18961,7 +18963,106 @@
     window.addEventListener('focus', pollMemberUpdatesSilently);
   }
 
-  window.addEventListener('DOMContentLoaded', startMemberCrossDeviceSync);
+  let lastOrderLogisticsVersionToken = '';
+  let orderLogisticsSyncTimer = null;
+  let isOrderLogisticsSyncing = false;
+  let orderLogisticsMutationLockUntil = 0;
+
+  function markOrderLogisticsLocalMutation() {
+    orderLogisticsMutationLockUntil = Date.now() + 4500;
+    lastOrderLogisticsVersionToken = '';
+  }
+
+  async function pollOrderLogisticsUpdatesSilently() {
+    const session = getActiveDistributorSession();
+    if (!session || !session.memberId || isOrderLogisticsSyncing) return;
+    if (Date.now() < orderLogisticsMutationLockUntil) return;
+
+    isOrderLogisticsSyncing = true;
+    try {
+      const res = await apiCall('syncOrderLogisticsUpdates', {
+        versionToken: lastOrderLogisticsVersionToken
+      });
+      if (Date.now() < orderLogisticsMutationLockUntil) return;
+
+      if (res && res.status === 'success' && res.data) {
+        if (res.data.versionToken) {
+          lastOrderLogisticsVersionToken = res.data.versionToken;
+        }
+        if (res.data.hasChanges) {
+          const prevStatusMap = new Map((orderCache || []).map(o => [String(o.orderId), String(o.status || '')]));
+          if (Array.isArray(res.data.orders)) {
+            orderCache = res.data.orders;
+            isOrderLoaded = true;
+          }
+          if (Array.isArray(res.data.logistics)) {
+            logisticsCache = res.data.logistics;
+            isLogisticsLoaded = true;
+          }
+
+          // 偵測跨裝置狀態變化（如他機掃碼轉出貨、轉配貨），給予輕量提示
+          let changedCount = 0;
+          (orderCache || []).forEach(o => {
+            const oldSt = prevStatusMap.get(String(o.orderId));
+            if (oldSt && oldSt !== String(o.status || '')) {
+              changedCount++;
+            }
+          });
+
+          // 同步清理已不在「收款」狀態的撿貨佇列，並保留未打包品項的勾選狀態
+          const paidSet = new Set(
+            (orderCache || [])
+              .filter(o => String(o.status || '').trim() === '收款')
+              .map(o => String(o.orderId || '').trim())
+          );
+          pickingOrdersQueue = (pickingOrdersQueue || []).filter(pq => paidSet.has(String(pq.orderId || '').trim()));
+
+          // 1. 物流頁（Tab 5）：即時重繪撿貨區、待配出貨區與歷史配貨清單
+          const logForm = document.getElementById('logisticsAddFormContainer');
+          const isEditingLog = logForm && logForm.style.display !== 'none';
+          if (!isEditingLog) {
+            if (typeof renderLogisticsPendingBoard === 'function') renderLogisticsPendingBoard();
+            if (typeof renderLogisticsList === 'function') renderLogisticsList();
+          }
+
+          // 2. 訂單頁（Tab 4）：若未正在展開編輯表單，即時重繪卡片與狀態徽章
+          const orderForm = document.getElementById('orderAddFormContainer');
+          const isEditingOrder = orderForm && orderForm.style.display !== 'none';
+          if (!isEditingOrder && typeof renderOrderList === 'function') {
+            renderOrderList();
+          }
+
+          // 3. 總覽頁（Tab 6）：若正在檢視儀表板，即時重算統計
+          const tab6 = document.getElementById('tab6');
+          if (tab6 && tab6.classList.contains('active') && typeof computeAndRenderDashboard === 'function') {
+            computeAndRenderDashboard();
+          }
+
+          if (changedCount > 0 && prevStatusMap.size > 0) {
+            showToast(`已同步最新訂單與物流進度（${changedCount} 筆狀態更新）`);
+          }
+        }
+      }
+    } catch (e) {
+      // 靜默容錯，不打擾現場作業
+    } finally {
+      isOrderLogisticsSyncing = false;
+    }
+  }
+
+  function startOrderLogisticsCrossDeviceSync() {
+    if (orderLogisticsSyncTimer) clearInterval(orderLogisticsSyncTimer);
+    orderLogisticsSyncTimer = setInterval(pollOrderLogisticsUpdatesSilently, 4000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) pollOrderLogisticsUpdatesSilently();
+    });
+    window.addEventListener('focus', pollOrderLogisticsUpdatesSilently);
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    startMemberCrossDeviceSync();
+    startOrderLogisticsCrossDeviceSync();
+  });
 
   // ============================================================
   // 產品費用表載入、進貨品名下拉選單 & 上架自動帶入台灣售價
