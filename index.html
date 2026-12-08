@@ -2862,6 +2862,16 @@
       display: flex;
       flex-direction: column;
     }
+    @media (max-width: 768px) {
+      .mem-notify-dropdown {
+        position: fixed !important;
+        top: 118px !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: none !important;
+      }
+    }
     .mem-notify-header {
       padding: 10px 14px;
       background: #F8FAFC;
@@ -2922,6 +2932,49 @@
       color: #334155;
       line-height: 1.5;
       word-break: break-word;
+    }
+
+     
+    .tab9-desktop-table-wrap {
+      display: block;
+    }
+    .tab9-mobile-cards-wrap {
+      display: none;
+    }
+    .tab9-card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .tab9-card-right-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 768px) {
+      .tab9-desktop-table-wrap {
+        display: none !important;
+      }
+      .tab9-mobile-cards-wrap {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        width: 100% !important;
+      }
+      .tab9-card-top-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+      }
+      .tab9-card-right-box {
+        width: 100% !important;
+        justify-content: space-between !important;
+        padding-top: 10px !important;
+        border-top: 1px dashed #E2E8F0 !important;
+      }
     }
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Material&#43;Symbols&#43;Outlined" rel="stylesheet" />
@@ -5440,23 +5493,23 @@
             </button>
           </div>
 
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:100%;">
             <div style="display:flex; gap:4px;">
               <button type="button" class="icon-btn" onclick="setTab9DateRange('thisYear')" title="篩選年度" style="padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px;">年度</button>
               <button type="button" class="icon-btn" onclick="setTab9DateRange('all')" title="篩選全部" style="padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px;">全部</button>
             </div>
-            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-              <div style="position:relative; display:inline-flex; align-items:center;">
-                <input type="text" id="tab9StartDateDisplay" readonly class="login-input" style="padding:5px 6px; font-size:12px; font-family:monospace; font-weight:700; width:96px; text-align:center; background:#FFFFFF; cursor:pointer;" placeholder="yyyy/mm/dd">
+            <div style="display:flex; align-items:center; gap:6px; width:100%; margin-top:2px;">
+              <div style="position:relative; display:inline-flex; align-items:center; flex:1; min-width:0;">
+                <input type="text" id="tab9StartDateDisplay" readonly class="login-input" style="padding:7px 6px !important; font-size:12px !important; font-family:monospace; font-weight:700; width:100% !important; text-align:center; background:#FFFFFF !important; cursor:pointer;" placeholder="yyyy/mm/dd">
                 <input type="date" id="tab9StartDate" style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; -webkit-appearance:none;" onchange="syncTab9DateChange('start', this.value)">
               </div>
-              <span style="font-size:11px; color:var(--text-muted);">至</span>
-              <div style="position:relative; display:inline-flex; align-items:center;">
-                <input type="text" id="tab9EndDateDisplay" readonly class="login-input" style="padding:5px 6px; font-size:12px; font-family:monospace; font-weight:700; width:96px; text-align:center; background:#FFFFFF; cursor:pointer;" placeholder="yyyy/mm/dd">
+              <span style="font-size:11px; color:var(--text-muted); flex-shrink:0;">至</span>
+              <div style="position:relative; display:inline-flex; align-items:center; flex:1; min-width:0;">
+                <input type="text" id="tab9EndDateDisplay" readonly class="login-input" style="padding:7px 6px !important; font-size:12px !important; font-family:monospace; font-weight:700; width:100% !important; text-align:center; background:#FFFFFF !important; cursor:pointer;" placeholder="yyyy/mm/dd">
                 <input type="date" id="tab9EndDate" style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; -webkit-appearance:none;" onchange="syncTab9DateChange('end', this.value)">
               </div>
-              <button type="button" class="icon-btn" onclick="applyTab9CustomDateFilter()" title="執行過篩" style="padding:5px 8px; background:var(--accent); color:#fff; border-color:var(--accent);">
-                <i class="ph ph-funnel" style="font-size:14px;"></i>
+              <button type="button" class="icon-btn" onclick="applyTab9CustomDateFilter()" title="執行過篩" style="padding:7px 10px; background:var(--accent); color:#fff; border-color:var(--accent); flex-shrink:0;">
+                <i class="ph ph-funnel" style="font-size:15px;"></i>
               </button>
             </div>
           </div>
@@ -5568,13 +5621,6 @@
                 </div>
                 <div class="restock-photo-actions">
                   
-                  <button type="button" class="restock-icon-btn-bordered" onclick="triggerRestockCamera()" title="拍照存證">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                      <circle cx="12" cy="13" r="4"></circle>
-                    </svg>
-                  </button>
-                  
                   <button type="button" class="restock-icon-btn-bordered" onclick="triggerRestockUpload()" title="批量上傳照片 (最多10張)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -5593,12 +5639,11 @@
 
               
               <div id="restockThumbnailsStrip" style="display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; -webkit-overflow-scrolling: touch; min-height: 52px; align-items: center;">
-                <div style="font-size: 12px; color: #94A3B8; padding: 6px 0;">點擊上方拍照或上傳，自動啟動多 Key 輪調解析</div>
+                <div style="font-size: 12px; color: #94A3B8; padding: 6px 0;">點擊上方上傳照片，自動啟動多 Key 輪調解析</div>
               </div>
             </div>
 
             
-            <input type="file" id="restockBatchCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleRestockBatchImageSelect(event)" />
             <input type="file" id="restockBatchUploadInput" accept="image/*" multiple style="display:none;" onchange="handleRestockBatchImageSelect(event)" />
           </div>
 
@@ -10533,11 +10578,6 @@
     restockImagesArray = [];
   }
 
-  function triggerRestockCamera() {
-    const el = document.getElementById('restockBatchCameraInput');
-    if (el) el.click();
-  }
-
   function triggerRestockUpload() {
     const el = document.getElementById('restockBatchUploadInput');
     if (el) el.click();
@@ -10557,7 +10597,7 @@
     }
 
     if (restockImagesArray.length === 0) {
-      strip.innerHTML = '<div style="font-size: 12px; color: #94A3B8; padding: 6px 0;">點擊上方拍照或上傳，自動啟動多 Key 輪調解析</div>';
+      strip.innerHTML = '<div style="font-size: 12px; color: #94A3B8; padding: 6px 0;">點擊上方上傳照片，自動啟動多 Key 輪調解析</div>';
       if (statusText) statusText.textContent = '自動辨識';
       return;
     }
@@ -19685,50 +19725,96 @@
               <td style="padding:8px 8px; font-family:monospace; font-weight:800; white-space:nowrap; color:var(--text);">${fmtMoney(r.netBonus)}</td>
             </tr>
           `).join('')
-        : `<tr><td colspan="7" style="padding:18px 8px; text-align:center; color:var(--text-muted); font-size:12px; white-space:nowrap;">該期間尚無可核算之獎金來源明細</td></tr>`;
+        : `<tr><td colspan="7" style="padding:18px 8px; text-align:center; color:var(--text-muted); font-size:12px;">該期間尚無可核算之獎金來源明細</td></tr>`;
+
+      const mobileCardsHtml = ledger.rows.length > 0
+        ? ledger.rows.map((r, idx) => `
+            <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:6px; font-size:12.5px; line-height:1.6;">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed #F1F5F9; padding-bottom:6px;">
+                <span style="font-weight:800; color:var(--text);">#${idx + 1} ${r.bonusType}（${r.ratePct}）· ${r.genLabel}</span>
+                <span class="dist-level-badge" data-gen="${r.distEntityLabel === '公司' ? '2' : '1'}">${r.distEntityLabel}</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+                <span>售貨金額（扣5%稅）</span>
+                <strong style="font-family:monospace; color:var(--text);">${fmtMoney(r.untaxedSales)}</strong>
+              </div>
+              ${r.tax5 > 0 ? `
+                <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+                  <span>營業稅額（+5%）</span>
+                  <strong style="font-family:monospace; color:var(--accent);">+ ${fmtMoney(r.tax5)}</strong>
+                </div>
+              ` : ''}
+              ${r.nhi211 > 0 ? `
+                <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+                  <span>二代健保（2.11%）</span>
+                  <strong style="font-family:monospace; color:var(--danger);">- ${fmtMoney(r.nhi211)}</strong>
+                </div>
+              ` : ''}
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #E2E8F0; padding-top:6px; margin-top:2px;">
+                <span style="font-weight:700; color:var(--text);">實領獎金</span>
+                <strong style="font-family:monospace; font-size:14px; font-weight:900; color:var(--accent);">${fmtMoney(r.netBonus)}</strong>
+              </div>
+            </div>
+          `).join('')
+        : `<div style="background:#FFFFFF; border:1px dashed #CBD5E1; border-radius:8px; padding:18px 12px; text-align:center; color:var(--text-muted); font-size:12.5px; line-height:1.6;">該期間尚無可核算之獎金來源明細</div>`;
 
       return `
         <div class="dist-node-card tab9-node-card" onclick="toggleTab9CardExpand('${mId}')" style="${cardVisualStyle}">
-          <div class="dist-node-header" style="display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%;">
-            <div style="display:flex; align-items:center; gap:12px;">
+          <div class="tab9-card-top-row">
+            <div style="display:flex; align-items:flex-start; gap:12px; flex:1; min-width:0;">
               <div class="dist-avatar-head ${isExpanded ? 'open' : ''}" style="${isPaidPeriod ? 'border-color:#10B981; color:#059669;' : ''}">
                 <i class="ph ${isExpanded ? 'ph-caret-up' : 'ph-user'}" style="font-size:20px;"></i>
               </div>
-              <div style="display:flex; flex-direction:column; gap:2px;">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                   <strong style="font-size:15px; color:var(--text);">${m.memberName || '經銷夥伴'}</strong>
                   <span class="dist-level-badge" data-gen="${ledger.isCompany ? '2' : '1'}">${ledger.distEntityLabel}</span>
                   <span class="id-chip" style="font-size:11px;"><i class="ph ph-identification-card"></i> ${mId}</span>
                   ${isPaidPeriod ? `<span style="font-size:11px; padding:2px 8px; border-radius:10px; background:#DCFCE7; color:#059669; border:1px solid #86EFAC; font-weight:800;">已撥款</span>` : ''}
                 </div>
-                <div style="font-size:12px; color:var(--text-muted);">
-                  加入: <span style="font-family:monospace;">${joinDateStr}</span> ｜ ${accSummary}
+                <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">
+                  加入：<span style="font-family:monospace;">${joinDateStr}</span>
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">
+                  ${accSummary}
                 </div>
               </div>
             </div>
 
-            <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;" onclick="event.stopPropagation()">
-              <div style="text-align:right; cursor:pointer;" onclick="toggleTab9CardExpand('${mId}')">
+            <div class="tab9-card-right-box" onclick="event.stopPropagation()">
+              <div style="text-align:left; cursor:pointer;" onclick="toggleTab9CardExpand('${mId}')">
                 <div style="font-size:11px; color:var(--text-muted);">該月實領獎金</div>
                 <div style="font-size:16px; font-weight:900; font-family:monospace; color:${isPaidPeriod ? '#059669' : 'var(--accent)'};">${fmtMoney(ledger.totalNetBonus)}</div>
               </div>
-              ${canTogglePayout ? `
-                <button type="button" class="icon-btn" onclick="toggleTab9PayoutCheck('${mId}', '${periodKey}', ${ledger.totalNetBonus}, ${m._rowId})" title="${isPaidPeriod ? '點擊取消該期撥款標記' : '點擊標記該期已完成撥款'}" style="padding:6px 8px; ${isPaidPeriod ? 'background:#059669; color:#FFFFFF; border-color:#059669;' : 'background:#FFFFFF; color:#64748B; border-color:#CBD5E1;'}">
-                  <i class="ph ${isPaidPeriod ? 'ph-check-square' : 'ph-square'}" style="font-size:20px;"></i>
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${canTogglePayout ? `
+                  <button type="button" class="icon-btn" onclick="toggleTab9PayoutCheck('${mId}', '${periodKey}', ${ledger.totalNetBonus}, ${m._rowId})" title="${isPaidPeriod ? '點擊取消該期撥款標記' : '點擊標記該期已完成撥款'}" style="padding:7px 9px; ${isPaidPeriod ? 'background:#059669; color:#FFFFFF; border-color:#059669;' : 'background:#FFFFFF; color:#64748B; border-color:#CBD5E1;'}">
+                    <i class="ph ${isPaidPeriod ? 'ph-check-square' : 'ph-square'}" style="font-size:20px;"></i>
+                  </button>
+                ` : ''}
+                <button type="button" class="icon-btn" onclick="toggleTab9CardExpand('${mId}')" style="border:none; padding:6px;">
+                  <i class="ph ${isExpanded ? 'ph-caret-up' : 'ph-caret-down'}" style="font-size:18px; color:var(--text-muted);"></i>
                 </button>
-              ` : ''}
-              <button type="button" class="icon-btn" onclick="toggleTab9CardExpand('${mId}')" style="border:none; padding:4px;">
-                <i class="ph ${isExpanded ? 'ph-caret-up' : 'ph-caret-down'}" style="font-size:18px; color:var(--text-muted);"></i>
-              </button>
+              </div>
             </div>
           </div>
 
           ${isExpanded ? `
             <div onclick="event.stopPropagation()" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border-subtle); cursor:default; user-select:text; animation:fadeIn 0.15s ease;">
-              <!-- 1. 經銷商基本與效期資訊 -->
-              <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; padding:4px 0; border-bottom:1px dashed #F1F5F9; flex-wrap:wrap; gap:6px;">
-                <span style="color:var(--text-muted);">電話：<strong style="font-family:monospace; color:var(--text);">${m.phone || '-'}</strong> ｜ 狀態：<strong style="color:${statusText === '有效' ? 'var(--success)' : 'var(--danger)'};">${statusText}</strong></span>
-                <span style="color:var(--text-muted);">有效到期：<strong style="color:#7C3AED; font-family:monospace;">${expDate}</strong></span>
+              <!-- 1. 經銷商基本與效期資訊（垂直換行好閱讀） -->
+              <div style="display:flex; flex-direction:column; gap:6px; font-size:12.5px; padding:6px 0 10px 0; border-bottom:1px dashed #F1F5F9; line-height:1.6;">
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">聯絡電話</span>
+                  <strong style="font-family:monospace; color:var(--text);">${m.phone || '-'}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">經銷狀態</span>
+                  <strong style="color:${statusText === '有效' ? 'var(--success)' : 'var(--danger)'};">${statusText}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">有效到期</span>
+                  <strong style="color:#7C3AED; font-family:monospace;">${expDate}</strong>
+                </div>
               </div>
 
               <!-- 2. 四大銷售額與組織人數 -->
@@ -19755,26 +19841,42 @@
                 <div class="dist-sales-tile">
                   <span class="dist-sales-label">經銷會員</span>
                   <span class="dist-sales-val">共 ${orgCounts.gen1 + orgCounts.gen2} 位</span>
-                  <span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600;">一代 ${orgCounts.gen1} 位 ｜ 二代 ${orgCounts.gen2} 位</span>
+                  <span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600; line-height:1.5;">一代 ${orgCounts.gen1} 位<br>二代 ${orgCounts.gen2} 位</span>
                 </div>
                 <div class="dist-sales-tile">
                   <span class="dist-sales-label">消費會員</span>
                   <span class="dist-sales-val">共 ${orgCounts.normal + orgCounts.vip} 位</span>
-                  <span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600;">一般 ${orgCounts.normal} 位 ｜ VIP ${orgCounts.vip} 位</span>
+                  <span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600; line-height:1.5;">一般 ${orgCounts.normal} 位<br>VIP ${orgCounts.vip} 位</span>
                 </div>
               </div>
 
-              <!-- 3. 獎金累加總結與 7 欄位來源明細表格 -->
-              <div style="margin-top:14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px;">
-                <div style="font-size:12.5px; font-weight:800; color:var(--text); margin-bottom:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-                  <span>本期應發獎金累加明細</span>
-                  <span style="font-family:monospace; color:var(--accent);">實領合計：${fmtMoney(ledger.totalNetBonus)}</span>
+              <!-- 3. 獎金累加總結與來源明細 -->
+              <div style="margin-top:14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px;">
+                <div style="font-size:13px; font-weight:800; color:var(--text); margin-bottom:8px;">
+                  本期應發獎金累加明細
                 </div>
-                <div style="font-size:11.5px; color:var(--text-muted); font-family:monospace; margin-bottom:8px;">
-                  未稅獎金 ${fmtMoney(ledger.totalBase)} ${ledger.isCompany ? `＋ 5%營業稅 ${fmtMoney(ledger.totalTax5)}` : `－ 2.11%二代健保 ${fmtMoney(ledger.totalNhi211)}`} ＝ ${fmtMoney(ledger.totalNetBonus)}
+                <div style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--text-muted); font-family:monospace; line-height:1.6; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:6px; padding:8px 10px; margin-bottom:10px;">
+                  <div style="display:flex; justify-content:space-between;">
+                    <span>未稅獎金</span>
+                    <strong style="color:var(--text);">${fmtMoney(ledger.totalBase)}</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between;">
+                    <span>${ledger.isCompany ? '營業稅（+5%）' : '二代健保（2.11%）'}</span>
+                    <strong style="color:${ledger.isCompany ? 'var(--accent)' : 'var(--danger)'};">${ledger.isCompany ? '+ ' + fmtMoney(ledger.totalTax5) : '- ' + fmtMoney(ledger.totalNhi211)}</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; border-top:1px dashed #E2E8F0; padding-top:4px; margin-top:2px;">
+                    <span style="font-weight:700; color:var(--text);">實領合計</span>
+                    <strong style="color:var(--accent); font-size:13.5px;">${fmtMoney(ledger.totalNetBonus)}</strong>
+                  </div>
                 </div>
 
-                <div style="width:100%; height:420px; max-height:420px; overflow-y:auto; overflow-x:auto; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y pinch-zoom; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:6px; box-sizing:border-box;">
+                <!-- 手機版：由上到下垂直明細卡片（不擠壓、無大片留白） -->
+                <div class="tab9-mobile-cards-wrap">
+                  ${mobileCardsHtml}
+                </div>
+
+                <!-- 電腦版：完整 7 欄位寬版表格 -->
+                <div class="tab9-desktop-table-wrap" style="width:100%; max-height:420px; overflow-y:auto; overflow-x:auto; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:6px; box-sizing:border-box;">
                   <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
                     <thead>
                       <tr style="background:#F1F5F9; color:var(--text-muted); font-size:11px;">
@@ -19794,13 +19896,20 @@
                 </div>
               </div>
 
-              <!-- 4. 申請時提供之銀行帳戶與存摺圖片（等寬滿版不變形） -->
+              <!-- 4. 申請時提供之銀行帳戶與存摺圖片（分行清晰呈現） -->
               <div style="margin-top:12px; background:#FAFBFD; border:1px solid #E2E8F0; border-radius:8px; padding:12px; width:100%; box-sizing:border-box;">
-                <div style="font-size:12.5px; font-weight:800; color:var(--text); margin-bottom:6px;">
+                <div style="font-size:12.5px; font-weight:800; color:var(--text); margin-bottom:8px;">
                   撥款銀行帳戶資訊
                 </div>
-                <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px; font-family:monospace; word-break:break-all; line-height:1.6;">
-                  銀行代碼：<strong style="color:var(--text);">${m.bankCode || '-'}</strong> ｜ 銀行帳號：<strong style="color:var(--text);">${m.bankAccount || '-'}</strong>
+                <div style="display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--text-muted); margin-bottom:10px; font-family:monospace; word-break:break-all; line-height:1.6;">
+                  <div style="display:flex; justify-content:space-between;">
+                    <span>銀行代碼</span>
+                    <strong style="color:var(--text);">${m.bankCode || '-'}</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; gap:8px;">
+                    <span style="flex-shrink:0;">銀行帳號</span>
+                    <strong style="color:var(--text); text-align:right;">${m.bankAccount || '-'}</strong>
+                  </div>
                 </div>
                 <div style="display:flex; flex-direction:column; gap:10px; width:100%;">
                   ${bankImgsHtml}
