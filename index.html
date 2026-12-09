@@ -9833,30 +9833,52 @@
     }
   }
 
+  function isHqOwnerTag(ownerId) {
+    const idUpper = String(ownerId || '').trim().toUpperCase();
+    return (!idUpper || idUpper === 'TW-NAMIS' || idUpper.startsWith('TW-NAMIS-') || idUpper === 'HQ' || idUpper === 'ADMIN');
+  }
+
+  function getMasterInventoryItems() {
+    return (inventoryCache || []).filter(function(x) {
+      return isHqOwnerTag(x.ownerId);
+    });
+  }
+
   function getEffectiveInvView(item) {
-    if (!item) return { stockQty: 0, availableStock: 0, invLog: '' };
+    if (!item) return { inQty: 0, salesQty: 0, stockQty: 0, availableStock: 0, invLog: '', distRowId: null };
     if (isHeadquartersUser()) {
       return {
+        inQty: Number(item.inQty || item.stockQty || 0),
+        salesQty: Number(item.salesQty || 0),
         stockQty: Number(item.stockQty || 0),
         availableStock: Number(item.availableStock !== undefined && item.availableStock !== '' ? item.availableStock : (item.stockQty || 0)),
-        invLog: item.invLog || ''
+        invLog: item.invLog || '',
+        distRowId: item._rowId
       };
     }
     const session = getActiveDistributorSession() || {};
-    const myId = String(session.memberId || '').trim();
-    const distMap = (item.distInventoryMap && typeof item.distInventoryMap === 'object') ? item.distInventoryMap : {};
-    const mine = myId ? distMap[myId] : null;
-    if (mine && typeof mine === 'object') {
+    const myIdUpper = String(session.memberId || '').trim().toUpperCase();
+    const pid = String(item.productId || '').trim();
+    const myRow = (inventoryCache || []).find(function(x) {
+      return String(x.productId || '').trim() === pid && String(x.ownerId || '').trim().toUpperCase() === myIdUpper;
+    });
+    if (myRow) {
       return {
-        stockQty: Number(mine.stockQty || 0),
-        availableStock: Number(mine.availableStock !== undefined ? mine.availableStock : (mine.stockQty || 0)),
-        invLog: mine.invLog || ''
+        inQty: Number(myRow.inQty || myRow.stockQty || 0),
+        salesQty: Number(myRow.salesQty || 0),
+        stockQty: Number(myRow.stockQty || 0),
+        availableStock: Number(myRow.availableStock !== undefined && myRow.availableStock !== '' ? myRow.availableStock : (myRow.stockQty || 0)),
+        invLog: myRow.invLog || '',
+        distRowId: myRow._rowId
       };
     }
     return {
+      inQty: 0,
+      salesQty: 0,
       stockQty: 0,
       availableStock: 0,
-      invLog: ''
+      invLog: '',
+      distRowId: null
     };
   }
 
@@ -9871,15 +9893,16 @@
     const canRestockInv = (tab1Perm === 'edit' || tab1Perm === 'view');
 
     
-    const filtered = inventoryCache.filter(item => {
+    const masterList = getMasterInventoryItems();
+    const filtered = masterList.filter(function(item) {
       if (!kw) return true;
       const eff = getEffectiveInvView(item);
       const rowText = (
-        (item._raw || Object.values(item).filter(v => v !== null && v !== undefined && typeof v !== 'object').join(' ')) +
+        (item._raw || Object.values(item).filter(function(v) { return v !== null && v !== undefined && typeof v !== 'object'; }).join(' ')) +
         ' ' + eff.availableStock + ' ' + eff.invLog
       ).toLowerCase();
       const words = kw.split(/\s+/).filter(Boolean);
-      return words.every(w => rowText.includes(w));
+      return words.every(function(w) { return rowText.includes(w); });
     });
 
     const container = document.getElementById('inventoryListContainer');
@@ -10057,15 +10080,20 @@
     }
   }
 
+  function getMasterMallItems() {
+    return (mallCache || []).filter(function(x) {
+      return isHqOwnerTag(x.ownerId);
+    });
+  }
+
   function getEffectiveMallView(item) {
     if (!item) {
-      return { status: '上架中', startDate: '', endDate: '', shelfQty: 0, remainQty: 0, soldQty: 0, mallLog: '' };
+      return { status: '上架中', startDate: '', endDate: '', shelfQty: 0, remainQty: 0, soldQty: 0, mallLog: '', distMallRowId: null };
     }
     const isHq = isHeadquartersUser();
     const session = getActiveDistributorSession() || {};
-    const myId = String(session.memberId || '').trim();
-    const distMallMap = (item.distMallMap && typeof item.distMallMap === 'object') ? item.distMallMap : {};
-    const myMallPref = (!isHq && myId && distMallMap[myId]) ? distMallMap[myId] : null;
+    const myIdUpper = String(session.memberId || '').trim().toUpperCase();
+    const selId = String(item.mallPrdId || '').trim();
 
     if (isHq) {
       return {
@@ -10075,17 +10103,22 @@
         shelfQty: Number(item.shelfQty || 0),
         remainQty: Number(item.remainQty !== undefined && item.remainQty !== '' ? item.remainQty : (item.shelfQty || 0)),
         soldQty: Number(item.soldQty || 0),
-        mallLog: item.mallLog || ''
+        mallLog: item.mallLog || '',
+        distMallRowId: item._rowId
       };
     }
 
-    // 經銷商：起迄日期絕不繼承總部預設（未自行設定前一律空白），上下架狀態依經銷商自身設定（未設定時同步總部）
-    const distStart = myMallPref && myMallPref.startDate ? myMallPref.startDate : '';
-    const distEnd = myMallPref && myMallPref.endDate ? myMallPref.endDate : '';
-    const distStatus = myMallPref && myMallPref.status ? myMallPref.status : (item.status || '上架中');
-    const distLog = myMallPref && myMallPref.mallLog ? myMallPref.mallLog : '';
+    // 尋找該經銷商在《商城上下架》V 欄 === myId 的專屬設定列
+    const myMallRow = (mallCache || []).find(function(x) {
+      return String(x.mallPrdId || '').trim() === selId && String(x.ownerId || '').trim().toUpperCase() === myIdUpper;
+    });
 
-    // 依經銷商各自的進銷存帳本計算可售數量與已售數量
+    const distStart = myMallRow ? (myMallRow.startDate || '') : '';
+    const distEnd = myMallRow ? (myMallRow.endDate || '') : '';
+    const distStatus = myMallRow ? (myMallRow.status || '上架中') : (item.status || '上架中');
+    const distLog = myMallRow ? (myMallRow.mallLog || '') : '';
+
+    // 依該經銷商在《商品進銷存》R 欄 === myId 的專屬列計算進貨累計、可用庫存與銷貨數
     const rawPid = String(item.productId || '').trim();
     let distRemain = 0;
     let distInTotal = 0;
@@ -10099,22 +10132,21 @@
         const seg = p.split('*');
         const subPid = String(seg[0] || '').trim();
         const ratio = Number(seg[1]) || 1;
-        const invMatch = (inventoryCache || []).find(function(x) { return String(x.productId || '').trim() === subPid; });
-        const effInv = invMatch ? getEffectiveInvView(invMatch) : { availableStock: 0, stockQty: 0 };
+        const invMaster = getMasterInventoryItems().find(function(x) { return String(x.productId || '').trim() === subPid; });
+        const effInv = invMaster ? getEffectiveInvView(invMaster) : { availableStock: 0 };
         const possible = Math.floor(Number(effInv.availableStock || 0) / ratio);
         if (possible < minSets) minSets = possible;
       });
       distRemain = (minSets === 999999) ? 0 : minSets;
       distInTotal = distRemain;
-      distSoldTotal = myMallPref ? Number(myMallPref.soldQty || 0) : 0;
     } else if (rawPid && rawPid !== '待進貨' && rawPid !== '-') {
-      const invMatch = (inventoryCache || []).find(function(x) { return String(x.productId || '').trim() === rawPid; });
-      const distMap = (invMatch && invMatch.distInventoryMap && typeof invMatch.distInventoryMap === 'object') ? invMatch.distInventoryMap : {};
-      const mine = myId ? distMap[myId] : null;
-      if (mine) {
-        distRemain = Number(mine.availableStock || 0);
-        distInTotal = Number(mine.inQty || distRemain);
-        distSoldTotal = Number(mine.salesQty || 0);
+      const myInvRow = (inventoryCache || []).find(function(x) {
+        return String(x.productId || '').trim() === rawPid && String(x.ownerId || '').trim().toUpperCase() === myIdUpper;
+      });
+      if (myInvRow) {
+        distRemain = Number(myInvRow.availableStock || 0);
+        distInTotal = Number(myInvRow.inQty || distRemain);
+        distSoldTotal = Number(myInvRow.salesQty || 0);
       }
     }
 
@@ -10125,7 +10157,8 @@
       shelfQty: distInTotal,
       remainQty: distRemain,
       soldQty: distSoldTotal,
-      mallLog: distLog
+      mallLog: distLog,
+      distMallRowId: myMallRow ? myMallRow._rowId : null
     };
   }
 
@@ -10999,32 +11032,47 @@
     const btnSubmit = document.getElementById('btnSubmitRestock');
     if (btnSubmit) btnSubmit.disabled = true;
 
-    // 樂觀 UI：區分總部與經銷商各自獨立庫存，0ms 立即更新
+    // 樂觀 UI：總部更新主檔列；經銷商更新或建立自己 ownerId 的獨立列，0ms 立即更新
     const rowId = currentRestockItem._rowId;
-    const targetIdx = (inventoryCache || []).findIndex(x => Number(x._rowId) === Number(rowId));
+    const masterPid = String(currentRestockItem.productId || '').trim();
+    const targetIdx = (inventoryCache || []).findIndex(function(x) { return Number(x._rowId) === Number(rowId); });
     const backupCache = JSON.parse(JSON.stringify(inventoryCache || []));
-    const curDistRestock = getActiveDistributorSession();
+    const curDistRestock = getActiveDistributorSession() || {};
     const isHq = isHeadquartersUser();
     const myDistId = String(curDistRestock.memberId || '').trim();
+    let distIdx = -1;
 
-    if (targetIdx !== -1) {
-      if (isHq) {
+    if (isHq) {
+      if (targetIdx !== -1) {
         const oldStock = Number(inventoryCache[targetIdx].stockQty) || 0;
         const oldAvail = Number(inventoryCache[targetIdx].availableStock) || 0;
         inventoryCache[targetIdx].stockQty = oldStock + qty;
         inventoryCache[targetIdx].availableStock = oldAvail + qty;
         inventoryCache[targetIdx].recorder = operator;
-      } else if (myDistId) {
-        if (!inventoryCache[targetIdx].distInventoryMap || typeof inventoryCache[targetIdx].distInventoryMap !== 'object') {
-          inventoryCache[targetIdx].distInventoryMap = {};
-        }
-        const prev = inventoryCache[targetIdx].distInventoryMap[myDistId] || { inQty: 0, salesQty: 0, stockQty: 0, availableStock: 0, invLog: '' };
-        inventoryCache[targetIdx].distInventoryMap[myDistId] = {
-          ...prev,
-          inQty: Number(prev.inQty || 0) + qty,
-          stockQty: Number(prev.stockQty || 0) + qty,
-          availableStock: Number(prev.availableStock || 0) + qty
-        };
+      }
+    } else if (myDistId) {
+      distIdx = (inventoryCache || []).findIndex(function(x) {
+        return String(x.productId || '').trim() === masterPid && String(x.ownerId || '').trim().toUpperCase() === myDistId.toUpperCase();
+      });
+      if (distIdx !== -1) {
+        const prev = inventoryCache[distIdx];
+        inventoryCache[distIdx].inQty = (Number(prev.inQty) || 0) + qty;
+        inventoryCache[distIdx].stockQty = (Number(prev.stockQty) || 0) + qty;
+        inventoryCache[distIdx].availableStock = (Number(prev.availableStock) || 0) + qty;
+      } else {
+        inventoryCache.push({
+          _rowId: -Date.now(),
+          productId: masterPid,
+          productName: currentRestockItem.productName || '',
+          category: currentRestockItem.category || '',
+          inQty: qty,
+          salesQty: 0,
+          stockQty: qty,
+          availableStock: qty,
+          invLog: '',
+          ownerId: myDistId
+        });
+        distIdx = inventoryCache.length - 1;
       }
     }
 
@@ -11047,19 +11095,20 @@
       const res = await apiCall('restockInventory', payload);
       if (res && res.status === 'success') {
         const resData = res.data || {};
-        if (targetIdx !== -1) {
-          if (resData.distInventoryMap) {
-            inventoryCache[targetIdx].distInventoryMap = resData.distInventoryMap;
-          }
-          if (isHq) {
-            if (resData.stockQty !== undefined) inventoryCache[targetIdx].stockQty = resData.stockQty;
-            if (resData.availableStock !== undefined) inventoryCache[targetIdx].availableStock = resData.availableStock;
-            if (resData.invLog) inventoryCache[targetIdx].invLog = resData.invLog;
-            if (resData.imageUrl) inventoryCache[targetIdx].imageUrl = resData.imageUrl;
-          }
+        if (isHq && targetIdx !== -1) {
+          if (resData.stockQty !== undefined) inventoryCache[targetIdx].stockQty = resData.stockQty;
+          if (resData.availableStock !== undefined) inventoryCache[targetIdx].availableStock = resData.availableStock;
+          if (resData.invLog) inventoryCache[targetIdx].invLog = resData.invLog;
+          if (resData.imageUrl) inventoryCache[targetIdx].imageUrl = resData.imageUrl;
+        } else if (!isHq && distIdx !== -1) {
+          if (resData._rowId) inventoryCache[distIdx]._rowId = Number(resData._rowId);
+          if (resData.inQty !== undefined) inventoryCache[distIdx].inQty = Number(resData.inQty);
+          if (resData.stockQty !== undefined) inventoryCache[distIdx].stockQty = Number(resData.stockQty);
+          if (resData.availableStock !== undefined) inventoryCache[distIdx].availableStock = Number(resData.availableStock);
+          if (resData.invLog) inventoryCache[distIdx].invLog = resData.invLog;
         }
         renderInventoryList();
-        showRestockToast(`補貨成功！已入庫 ${qty} 件，並存檔 ${restockImagesArray.length} 張存證照片`, 'success');
+        showRestockToast('補貨成功！已入庫 ' + qty + ' 件，並存檔 ' + restockImagesArray.length + ' 張存證照片', 'success');
 
         setTimeout(() => {
           closeRestockModal();
@@ -11451,8 +11500,8 @@
     const kwElement = document.getElementById('filterMallKeyword');
     const kw = kwElement ? kwElement.value.trim().toLowerCase() : '';
 
-    // 同步顯示總部所設定的所有商城商品，經銷商各自依進銷存計算可售量與上下架日期
-    const filtered = mallCache.filter(function(item) {
+    // 同步顯示總部所設定的所有商城商品，經銷商各自依專屬列計算可售量與上下架日期
+    const filtered = getMasterMallItems().filter(function(item) {
       if (!kw) return true;
       const eff = getEffectiveMallView(item);
       const rowText = (
@@ -11897,14 +11946,32 @@
     const myId = String(curDistMallSt.memberId || '').trim();
     const effBefore = target ? getEffectiveMallView(target) : { status: '上架中' };
     const oldStatus = effBefore.status;
+    let distMallIdx = -1;
 
     if (target) {
       if (isHq) {
         target.status = newStatus;
       } else if (myId) {
-        if (!target.distMallMap || typeof target.distMallMap !== 'object') target.distMallMap = {};
-        const prev = target.distMallMap[myId] || { status: oldStatus, startDate: '', endDate: '', mallLog: '' };
-        target.distMallMap[myId] = Object.assign({}, prev, { status: newStatus });
+        distMallIdx = (mallCache || []).findIndex(function(x) {
+          return String(x.mallPrdId || '').trim() === String(target.mallPrdId || '').trim() &&
+                 String(x.ownerId || '').trim().toUpperCase() === myId.toUpperCase();
+        });
+        if (distMallIdx !== -1) {
+          mallCache[distMallIdx].status = newStatus;
+        } else {
+          mallCache.push({
+            _rowId: -Date.now(),
+            mallPrdId: target.mallPrdId || '',
+            productId: target.productId || '',
+            productName: target.productName || '',
+            status: newStatus,
+            startDate: '',
+            endDate: '',
+            mallLog: '',
+            ownerId: myId
+          });
+          distMallIdx = mallCache.length - 1;
+        }
       }
     }
     showToast('已切換狀態為：' + newStatus);
@@ -11918,15 +11985,19 @@
         operatorName: curDistMallSt.memberName || ''
       });
       if (res && res.status === 'success') {
-        if (target && res.data) {
-          if (res.data.distMallMap) target.distMallMap = res.data.distMallMap;
-          if (isHq && res.data.mallLog) target.mallLog = res.data.mallLog;
+        if (res.data) {
+          if (isHq && target && res.data.mallLog) {
+            target.mallLog = res.data.mallLog;
+          } else if (!isHq && distMallIdx !== -1) {
+            if (res.data._rowId) mallCache[distMallIdx]._rowId = Number(res.data._rowId);
+            if (res.data.mallLog) mallCache[distMallIdx].mallLog = res.data.mallLog;
+          }
         }
         showToast('試算表狀態已同步：' + newStatus);
       } else {
         if (target) {
           if (isHq) target.status = oldStatus;
-          else if (myId && target.distMallMap && target.distMallMap[myId]) target.distMallMap[myId].status = oldStatus;
+          else if (distMallIdx !== -1) mallCache[distMallIdx].status = oldStatus;
         }
         document.getElementById('mallStatus').value = oldStatus;
         showToast('狀態更新失敗已還原');
@@ -11934,7 +12005,7 @@
     } catch (e) {
       if (target) {
         if (isHq) target.status = oldStatus;
-        else if (myId && target.distMallMap && target.distMallMap[myId]) target.distMallMap[myId].status = oldStatus;
+        else if (distMallIdx !== -1) mallCache[distMallIdx].status = oldStatus;
       }
       document.getElementById('mallStatus').value = oldStatus;
       showToast('連線異常已還原');
@@ -11965,16 +12036,31 @@
       const backupCache = JSON.parse(JSON.stringify(mallCache));
       const idx = mallCache.findIndex(function(x) { return Number(x._rowId) === Number(rowId); });
 
+      let distMallIdx = -1;
       if (idx !== -1 && myId) {
-        if (!mallCache[idx].distMallMap || typeof mallCache[idx].distMallMap !== 'object') {
-          mallCache[idx].distMallMap = {};
-        }
-        const prev = mallCache[idx].distMallMap[myId] || {};
-        mallCache[idx].distMallMap[myId] = Object.assign({}, prev, {
-          status: newStatus,
-          startDate: newStartDate,
-          endDate: newEndDate
+        const targetSel = String(mallCache[idx].mallPrdId || '').trim();
+        distMallIdx = mallCache.findIndex(function(x) {
+          return String(x.mallPrdId || '').trim() === targetSel &&
+                 String(x.ownerId || '').trim().toUpperCase() === myId.toUpperCase();
         });
+        if (distMallIdx !== -1) {
+          mallCache[distMallIdx].status = newStatus;
+          mallCache[distMallIdx].startDate = newStartDate;
+          mallCache[distMallIdx].endDate = newEndDate;
+        } else {
+          mallCache.push({
+            _rowId: -Date.now(),
+            mallPrdId: targetSel,
+            productId: mallCache[idx].productId || '',
+            productName: mallCache[idx].productName || '',
+            status: newStatus,
+            startDate: newStartDate,
+            endDate: newEndDate,
+            mallLog: '',
+            ownerId: myId
+          });
+          distMallIdx = mallCache.length - 1;
+        }
       }
 
       closeForm('mall');
@@ -11995,8 +12081,9 @@
           endDate: newEndDate
         });
         if (res && res.status === 'success') {
-          if (idx !== -1 && res.data && res.data.distMallMap) {
-            mallCache[idx].distMallMap = res.data.distMallMap;
+          if (distMallIdx !== -1 && res.data) {
+            if (res.data._rowId) mallCache[distMallIdx]._rowId = Number(res.data._rowId);
+            if (res.data.mallLog) mallCache[distMallIdx].mallLog = res.data.mallLog;
           }
           renderMallList();
           showToast('試算表已同步完成！');
