@@ -4460,8 +4460,8 @@
 
               <div class="input-row">
                 <div class="input-col">
-                  <label class="form-label">狀態</label>
-                  <select id="editOrderStatus" class="login-input" onchange="if(document.getElementById('editOrderId').value){ instantUpdateOrderStatus(document.getElementById('editOrderId').value, this.value, this); }">
+                  <label class="form-label">訂單處理狀態</label>
+                  <select id="editOrderStatus" class="login-input">
                     <option value="選購">選購</option>
                     <option value="下訂">下訂</option>
                     <option value="收款">收款</option>
@@ -4974,9 +4974,9 @@
             <div class="input-col">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                 <label class="form-label" style="margin-bottom:0;">經銷狀態</label>
-                <span class="sealed-badge" id="badgeDistSelfStatusLock"><i class="ph ph-lock-key"></i> 封印鎖定</span>
+                <span class="sealed-badge" id="badgeDistSelfStatusLock"><i class="ph ph-lock-key"></i> 總部權限</span>
               </div>
-              <select id="distSelfStatusSelect" class="login-input" disabled style="background:var(--bg) !important; font-weight:700; cursor:not-allowed;">
+              <select id="distSelfStatusSelect" class="login-input" disabled style="background:var(--bg) !important; font-weight:700; cursor:not-allowed;" onchange="triggerDistSelfAutoSave()">
                 <option value="審核中">審核中</option>
                 <option value="有效">有效</option>
                 <option value="失效">失效</option>
@@ -5038,11 +5038,15 @@
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                 <label class="form-label" style="margin-bottom:0;">存摺封面</label>
                 <div style="display:flex; gap:6px;">
+                  <button type="button" class="icon-btn" onclick="document.getElementById('cameraDistSelfBank').click()" title="拍照">
+                    <i class="ph ph-camera" style="font-size:16px;"></i>
+                  </button>
                   <button type="button" class="icon-btn" onclick="document.getElementById('fileDistSelfBank').click()" title="上傳">
                     <i class="ph ph-upload-simple" style="font-size:16px;"></i>
                   </button>
                 </div>
               </div>
+              <input type="file" id="cameraDistSelfBank" accept="image/*" capture="environment" style="display:none;" onchange="handleDistSelfBankPhoto(this)">
               <input type="file" id="fileDistSelfBank" accept="image/*" multiple style="display:none;" onchange="handleDistSelfBankPhoto(this)">
               <div class="auth-file-box" style="background:#FAFBFD;">
                 <div id="previewDistSelfBank" class="auth-file-preview-strip">
@@ -9551,28 +9555,21 @@
     currentInvImageBase64 = currentInvImagesBase64.length > 0 ? currentInvImagesBase64[0] : null;
   }
 
- function renderMallImages() {
+  function renderMallImages() {
     const container = document.getElementById('mallImgPreviewContainer');
     if (!container) return;
     container.innerHTML = '';
-    const canEditMallImg = canEditTab('tab2');
 
     mallImageStateArray.forEach((imgSrc, index) => {
       const box = document.createElement('div');
       box.className = 'draggable-img-box';
-      box.draggable = canEditMallImg;
-      box.title = canEditMallImg
-        ? (index === 0 ? "主圖 (拖曳可調整順序)" : `第 ${index + 1} 張 (拖曳可調整順序)`)
-        : "總部設定商品圖（點擊放大預覽）";
-      if (canEditMallImg) {
-        box.ondragstart = (e) => handleImgDragStart(e, 'mall', index);
-        box.ondragover = (e) => handleImgDragOver(e, index);
-        box.ondragleave = (e) => handleImgDragLeave(e);
-        box.ondrop = (e) => handleImgDrop(e, 'mall', index);
-        box.ondragend = (e) => handleImgDragEnd(e);
-      } else {
-        box.style.cursor = 'zoom-in';
-      }
+      box.draggable = true;
+      box.title = index === 0 ? "主圖 (拖曳可調整順序)" : `第 ${index + 1} 張 (拖曳可調整順序)`;
+      box.ondragstart = (e) => handleImgDragStart(e, 'mall', index);
+      box.ondragover = (e) => handleImgDragOver(e, index);
+      box.ondragleave = (e) => handleImgDragLeave(e);
+      box.ondrop = (e) => handleImgDrop(e, 'mall', index);
+      box.ondragend = (e) => handleImgDragEnd(e);
 
       const img = document.createElement('img');
       img.src = imgSrc;
@@ -9580,41 +9577,38 @@
       img.style.objectFit = 'contain';
       img.style.backgroundColor = '#FFFFFF';
       img.onclick = () => openImageModal(imgSrc);
+
+      const delBtn = document.createElement('div');
+      delBtn.innerHTML = '<i class="ph ph-x"></i>';
+      delBtn.style.position = 'absolute';
+      delBtn.style.top = '-5px';
+      delBtn.style.right = '-5px';
+      delBtn.style.width = '18px';
+      delBtn.style.height = '18px';
+      delBtn.style.backgroundColor = '#ffffff';
+      delBtn.style.color = 'var(--text-muted)';
+      delBtn.style.borderRadius = '50%';
+      delBtn.style.display = 'flex';
+      delBtn.style.alignItems = 'center';
+      delBtn.style.justifyContent = 'center';
+      delBtn.style.cursor = 'pointer';
+      delBtn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.2)';
+      delBtn.style.fontSize = '11px';
+      delBtn.onclick = (e) => { e.stopPropagation(); removeMallImage(index); };
+
+      const replaceBtn = document.createElement('div');
+      replaceBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i>';
+      replaceBtn.title = '替換此張照片';
+      replaceBtn.style.cssText = 'position:absolute; bottom:-5px; right:-5px; width:18px; height:18px; background:#ffffff; color:var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.2); font-size:11px;';
+      replaceBtn.onclick = (e) => { e.stopPropagation(); triggerReplaceImage('mall', index); };
+
       box.appendChild(img);
-
-      if (canEditMallImg) {
-        const delBtn = document.createElement('div');
-        delBtn.innerHTML = '<i class="ph ph-x"></i>';
-        delBtn.style.position = 'absolute';
-        delBtn.style.top = '-5px';
-        delBtn.style.right = '-5px';
-        delBtn.style.width = '18px';
-        delBtn.style.height = '18px';
-        delBtn.style.backgroundColor = '#ffffff';
-        delBtn.style.color = 'var(--text-muted)';
-        delBtn.style.borderRadius = '50%';
-        delBtn.style.display = 'flex';
-        delBtn.style.alignItems = 'center';
-        delBtn.style.justifyContent = 'center';
-        delBtn.style.cursor = 'pointer';
-        delBtn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.2)';
-        delBtn.style.fontSize = '11px';
-        delBtn.onclick = (e) => { e.stopPropagation(); removeMallImage(index); };
-
-        const replaceBtn = document.createElement('div');
-        replaceBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i>';
-        replaceBtn.title = '替換此張照片';
-        replaceBtn.style.cssText = 'position:absolute; bottom:-5px; right:-5px; width:18px; height:18px; background:#ffffff; color:var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.2); font-size:11px;';
-        replaceBtn.onclick = (e) => { e.stopPropagation(); triggerReplaceImage('mall', index); };
-
-        box.appendChild(delBtn);
-        box.appendChild(replaceBtn);
-      }
-
+      box.appendChild(delBtn);
+      box.appendChild(replaceBtn);
       container.appendChild(box);
     });
 
-    if (canEditMallImg && mallImageStateArray.length < 10) {
+    if (mallImageStateArray.length < 10) {
       const addBtn = document.createElement('div');
       addBtn.onclick = () => document.getElementById('mallFileInput').click();
       addBtn.style.width = '72px';
@@ -9942,42 +9936,6 @@
     }
   }
 
-  function getDistributorOwnStockForMallItem(item) {
-    if (!item) return 0;
-    const bloodline = getDistributorBloodline();
-    const myInvItems = (inventoryCache || []).filter(inv => {
-      const rec = String(inv.recorder || '').trim();
-      const log = String(inv.invLog || '');
-      return (rec === bloodline.myId) || bloodline.bloodlineNames.has(rec) || log.includes(bloodline.myId);
-    });
-
-    const pid = String(item.productId || '').trim();
-    if (pid.startsWith('BUNDLE:')) {
-      const rawRecipe = pid.replace('BUNDLE:', '').trim();
-      const parts = rawRecipe.split('+').filter(Boolean);
-      if (parts.length === 0) return 0;
-      let bottleneck = 999999;
-      parts.forEach(part => {
-        const [subPid, qtyStr] = part.split('*');
-        const reqQty = Number(qtyStr) || 1;
-        const matched = myInvItems.filter(inv => String(inv.productId || '').trim() === String(subPid || '').trim());
-        const avail = matched.reduce((s, inv) => s + (Number(inv.availableStock ?? inv.stockQty) || 0), 0);
-        const possible = Math.floor(avail / reqQty);
-        if (possible < bottleneck) bottleneck = possible;
-      });
-      return bottleneck === 999999 ? 0 : bottleneck;
-    }
-
-    const pName = String(item.productName || '').trim();
-    const matched = myInvItems.filter(inv => {
-      const invPid = String(inv.productId || '').trim();
-      const invName = String(inv.productName || '').trim();
-      if (pid && pid !== '待進貨' && pid !== '-' && invPid === pid) return true;
-      return Boolean(pName && invName === pName);
-    });
-    return matched.reduce((s, inv) => s + (Number(inv.availableStock ?? inv.stockQty) || 0), 0);
-  }
-
   function toggleMallEdit(rowId) {
     const form = document.getElementById('mallAddFormContainer');
     const slot = document.getElementById(`form-slot-mall-${rowId}`);
@@ -9987,30 +9945,16 @@
     if (!form) return;
 
     const isHQ = canEditTab('tab2');
-    const distAllowedIds = new Set(['mallStatus', 'mallStartDate', 'mallEndDate']);
     const btnSubmit = document.getElementById('btnSubmitMall');
-    const btnClearMall = form.querySelector("button[onclick*=\"clearForm('mall')\"]");
-    const btnMagicMallId = form.querySelector("button[onclick*=\"generateMallId()\"]");
-    const dateActionBtns = form.querySelectorAll("button[onclick*=\"fillTodayDate('mallStartDate')\"], button[onclick*=\"clearDateInput('mallStartDate')\"], button[onclick*=\"clearDateInput('mallEndDate')\"]");
-
     const mallInputs = form.querySelectorAll('input, select, textarea');
     mallInputs.forEach(el => {
-      if (el.id === 'editMallRowId') return;
-      const canEditField = isHQ || distAllowedIds.has(el.id);
-      el.disabled = !canEditField;
-      if (!canEditField) {
-        el.style.setProperty('background', 'var(--bg)', 'important');
-        el.style.cursor = 'not-allowed';
-      } else {
-        el.style.removeProperty('background');
-        el.style.cursor = '';
+      if (el.id !== 'editMallRowId') {
+        el.disabled = !isHQ;
+        if (!isHQ) el.style.setProperty('background', 'var(--bg)', 'important');
+        else el.style.removeProperty('background');
       }
     });
-
-    if (btnSubmit) btnSubmit.style.display = (isHQ || getTabPermission('tab2') === 'view') ? 'inline-flex' : 'none';
-    if (btnClearMall) btnClearMall.style.display = isHQ ? 'inline-flex' : 'none';
-    if (btnMagicMallId) btnMagicMallId.style.display = isHQ ? 'inline-flex' : 'none';
-    dateActionBtns.forEach(b => { b.style.display = 'inline-flex'; });
+    if (btnSubmit) btnSubmit.style.display = isHQ ? 'inline-flex' : 'none';
 
     if (card && card.classList.contains('editing')) {
       closeForm('mall');
@@ -10028,8 +9972,8 @@
       if (document.getElementById('mallCategory')) document.getElementById('mallCategory').value = item.category || '';
       if (document.getElementById('mallInProductId')) document.getElementById('mallInProductId').value = item.productId || '待進貨';
 
-      
-      if (item.productId && item.productId.startsWith('BUNDLE:'))
+      // 💥 智慧偵測：若此商品為組合套組 (BUNDLE: 開頭)，一秒還原套組配方
+      if (item.productId && item.productId.startsWith('BUNDLE:')) {
         switchMallMode('bundle');
         mallBundleWorkingItems = [];
         const rawRecipe = item.productId.replace('BUNDLE:', '').trim();
@@ -10074,8 +10018,7 @@
       document.getElementById('mallColor').value = item.color || '';
       document.getElementById('mallSpec').value = item.spec || '';
       document.getElementById('mallIngredients').value = item.ingredients || '';
-      const displayShelfQty = isHQ ? (item.shelfQty || 0) : getDistributorOwnStockForMallItem(item);
-      document.getElementById('mallShelfQty').value = displayShelfQty;
+      document.getElementById('mallShelfQty').value = item.shelfQty || 0;
       document.getElementById('mallVisibility').value = item.visibility || '公開展售';
 
       const priceFld = document.getElementById('mallPrice');
@@ -10239,15 +10182,13 @@
               <div style="flex-shrink: 0;">${getThumbnailHtml(item.imageUrl)}</div>
               <div style="font-size:13px; color:var(--text-muted); line-height:1.6; flex-grow: 1;">
                 原價：$${item.price} ｜ VIP價：$${item.vipPrice} <br>
-                ${!bloodline.isHQ ? `
-                  我的進銷存庫存：<strong style="color:var(--accent); font-family:monospace;">${getDistributorOwnStockForMallItem(item)} 件</strong> <br>
-                ` : (isBundle ? `
+                ${isBundle ? `
                   <div style="color:var(--accent); font-weight:700; margin:2px 0;">${bundleDetailText}</div>
                   即時可組裝套數：<strong style="color:${dynamicBundleStock > 0 ? '#059669' : 'var(--danger)'};">${dynamicBundleStock} 套</strong> (依單品庫存短板自動同步) <br>
                 ` : `
                   上架量：${item.shelfQty} ｜ 剩餘量：${item.remainQty || item.shelfQty} <br>
-                `)}
-                狀態：<strong>${item.status || '上架中'}</strong> ｜ 期間：${item.startDate ? item.startDate.split(' ')[0] : ''} ~ ${item.endDate ? item.endDate.split(' ')[0] : '無'}
+                `}
+                期間：${item.startDate ? item.startDate.split(' ')[0] : ''} ~ ${item.endDate ? item.endDate.split(' ')[0] : '無'}
               </div>
             </div>
             <div id="form-slot-mall-${item._rowId}"></div>
@@ -10279,7 +10220,7 @@
     }).join('');
   }
 
-  
+  // 架號整個長條標題列點擊展開/收合
   function toggleShelfGroup(groupDomId) {
     const groupEl = document.getElementById(groupDomId);
     const iconEl = document.getElementById('icon-' + groupDomId);
@@ -10297,7 +10238,7 @@
     const slotId = type === 'inv' ? 'invTopFormSlot' : (type === 'mall' ? 'mallTopFormSlot' : (type === 'mem' ? 'memTopFormSlot' : (type === 'order' ? 'orderTopFormSlot' : 'logisticsTopFormSlot')));
     const form = document.getElementById(formId);
     const slot = document.getElementById(slotId);
-    
+    // 新增進貨時，自動帶入 IN-yyyymmddhhmmss 最新時間編號
     if (type === 'inv') {
       generateAutoId();
     }
@@ -10351,7 +10292,7 @@
     }
   }
 
-  
+  // 關鍵修復：收合表單時強制將表單搬回頂部安全插槽，徹底杜絕列表重繪時表單變成 null 的問題
   function closeForm(type) {
     const formId = type === 'inv' ? 'addFormContainer' : (type === 'mall' ? 'mallAddFormContainer' : (type === 'mem' ? 'memAddFormContainer' : (type === 'order' ? 'orderAddFormContainer' : 'logisticsAddFormContainer')));
     const safeSlotId = type === 'inv' ? 'invTopFormSlot' : (type === 'mall' ? 'mallTopFormSlot' : (type === 'mem' ? 'memTopFormSlot' : (type === 'order' ? 'orderTopFormSlot' : 'logisticsTopFormSlot')));
@@ -10415,7 +10356,7 @@
     const item = inventoryCache.find(x => Number(x._rowId) === Number(rowId));
     if (!item) return;
     openNewForm('inv');
-    
+    // 自動生成當下最新秒數的 IN-yyyymmddhhmmss，絕不重複使用舊商品編號！
     generateAutoId();
     document.getElementById('invName').value = item.productName || '';
     document.getElementById('invCategory').value = item.category || '';
@@ -10436,7 +10377,7 @@
     showToast("已複製進貨屬性，請更換圖片及產生新編號後儲存。");
   }
 
-  
+  // 點擊架位橫條上的「＋」純圖示按鈕，直接為該 SEL- 架號新增同款不同規格/包裝項目
   function addNewItemToShelf(shelfId) {
     openNewForm('mall');
     const mallIdSelect = document.getElementById('mallPrdId');
@@ -10493,7 +10434,7 @@
     showToast("已複製商品資料！請修改不同規格後點擊儲存。");
   }
 
-  
+  // 日期欄位快速控制：恢復留白機制與帶入今日
   function clearDateInput(inputId) {
     const el = document.getElementById(inputId);
     if (el) {
@@ -10517,14 +10458,15 @@
   }
 
 
-  
-  
-  
+  // ==========================================
+  // 模組：既有商品「補貨登記」前端邏輯 (支援最多 10 張多圖輪調解析 ‧ 賈伯斯純線條極簡風)
+  // ==========================================
   let currentRestockItem = null;
-  let restockImagesArray = []; 
+  let restockImagesArray = []; // 最多支援 10 張 Base64 照片陣列
 
-  
-
+  /**
+   * Apple 極簡懸浮膠囊 Toast (取代 alert)
+   */
   function showRestockToast(msg, type = "info") {
     const toast = document.getElementById('restockToastPill');
     const icon = document.getElementById('restockToastIcon');
@@ -10554,8 +10496,9 @@
     }, 2800);
   }
 
-  
-
+  /**
+   * 開啟補貨模態窗
+   */
   function openRestockModal(target) {
     let item = null;
     if (typeof target === 'object' && target !== null) {
@@ -10572,7 +10515,7 @@
     currentRestockItem = item;
     restockImagesArray = [];
 
-    
+    // 1. 商品資訊卡片
     const thumbEl = document.getElementById('restockProductThumb');
     if (thumbEl) {
       let rawImg = item.imageUrl || '';
@@ -10592,7 +10535,7 @@
     const stockEl = document.getElementById('restockCurrentStock');
     if (stockEl) stockEl.textContent = `庫存 ${item.availableStock || item.stockQty || 0} 件`;
 
-    
+    // 2. 表單欄位重設
     const qtyInput = document.getElementById('restockQuantityInput');
     if (qtyInput) qtyInput.value = '1';
 
@@ -10602,7 +10545,7 @@
     const notesText = document.getElementById('restockNotesTextarea');
     if (notesText) notesText.value = '';
 
-    
+    // 3. 人員：自動鎖定登入人員「會員編號_人名」
     const opInput = document.getElementById('restockOperatorInput');
     if (opInput) {
       const session = (typeof getActiveDistributorSession === 'function') ? getActiveDistributorSession() : null;
@@ -10617,13 +10560,13 @@
       }
     }
 
-    
+    // 4. 重設照片橫向軌道
     renderRestockThumbnailsStrip();
 
-    
+    // 5. 渲染歷史履歷
     renderRestockHistory(item);
 
-    
+    // 6. 展現視窗
     const modal = document.getElementById('restockModal');
     if (modal) modal.style.display = 'flex';
   }
@@ -10640,8 +10583,9 @@
     if (el) el.click();
   }
 
-  
-
+  /**
+   * 渲染最多 10 張縮圖橫向滑軌
+   */
   function renderRestockThumbnailsStrip() {
     const strip = document.getElementById('restockThumbnailsStrip');
     const badge = document.getElementById('restockPhotoCountBadge');
@@ -10949,7 +10893,7 @@
     const backupCache = JSON.parse(JSON.stringify(inventoryCache));
     const targetRow = Number(rowId);
 
-    
+    // 0ms 樂觀移除並重繪
     inventoryCache = inventoryCache
       .filter(x => Number(x._rowId) !== targetRow)
       .map(x => {
@@ -10982,7 +10926,7 @@
     }
   }
 
-  
+  // 1. 進貨編號：強制鎖定 IN-yyyymmddhhmmss (精確 14 碼當下時間戳)
   function generateAutoId() {
     const pad = (n) => String(n).padStart(2, '0');
     const d = new Date();
@@ -10993,7 +10937,7 @@
     return newInId;
   }
 
-  
+  // 2. 上架編號：全面修正並強制鎖定 SEL- 開頭 (嚴禁 SHF-)
   function generateMallId() {
     const pad = (n) => String(n).padStart(2, '0');
     const d = new Date();
@@ -11011,7 +10955,7 @@
     }
   }
 
-  
+  // 3. 出貨編號：強制鎖定 OUT- 開頭
   function generateOutId() {
     const pad = (n) => String(n).padStart(2, '0');
     const d = new Date();
@@ -11033,7 +10977,7 @@
       const res = await apiCall('analyzeImageWithGemini', { imageBase64: currentInvImageBase64 });
       if (res && res.status === 'success' && res.data) {
         const d = res.data;
-        
+        // 遵守新做法：進貨編號絕對鎖定 IN-yyyymmddhhmmss，絕不被 AI 外部條碼覆蓋！
         const curInvId = document.getElementById('invId').value;
         if (!curInvId || !curInvId.startsWith('IN-')) {
           generateAutoId();
@@ -11087,7 +11031,7 @@
       return;
     }
 
-    
+    // 樂觀 UI：備份舊快取，立即更新本地快取並關閉表單重繪畫面，實現零等待無縫體驗
     const backupCache = JSON.parse(JSON.stringify(inventoryCache));
     const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
     let tempRowId = rowId ? Number(rowId) : null;
@@ -11144,7 +11088,7 @@
       const res = await apiCall(action, payload);
       if (res && res.status === 'success') {
         const resData = res.data || {};
-        
+        // 將後端寫入後的真實列號 _rowId 與雲端圖片網址精準綁回本地快取
         const targetIdx = inventoryCache.findIndex(x => Number(x._rowId) === Number(tempRowId));
         if (targetIdx !== -1) {
           if (resData._rowId) inventoryCache[targetIdx]._rowId = Number(resData._rowId);
@@ -11174,7 +11118,7 @@
     const backupCache = JSON.parse(JSON.stringify(inventoryCache));
     const targetRow = Number(rowId);
 
-    
+    // 樂觀 UI：立即從畫面移除，並將試算表後方列號 > targetRow 的項目自動 -1 校準，確保列號對齊
     inventoryCache = inventoryCache
       .filter(x => Number(x._rowId) !== targetRow)
       .map(x => {
@@ -11207,9 +11151,9 @@
     }
   }
 
-  
-  
-  
+  // ==========================================
+  // 商城列表載入與渲染
+  // ==========================================
   function syncMallShelfSelectUI() {
     const mallIdSelect = document.getElementById('mallPrdId');
     if (mallIdSelect) {
@@ -11250,7 +11194,7 @@
   }
 
   function renderMallList() {
-    
+    // 重要防護：重繪列表前，先確保商城編輯表單已歸位至安全插槽
     closeForm('mall');
 
     const bloodline = getDistributorBloodline();
@@ -11258,14 +11202,14 @@
     const kw = kwElement ? kwElement.value.trim().toLowerCase() : '';
 
     const filtered = mallCache.filter(item => {
-      
+      // 🌟 血緣隔離：總部看全表；經銷商看自己架位或全館公開展售品
       if (!bloodline.isHQ) {
         const log = String(item.mallLog || '');
         const isMyMall = log.includes(bloodline.myId) || bloodline.bloodlineNames.has(item.productName);
         if (!isMyMall && item.visibility !== '公開展售') return false;
       }
       if (!kw) return true;
-      
+      // 完整比對「商城上下架」工作表該列所有欄位
       const rowText = (item._raw || Object.values(item).filter(v => v !== null && v !== undefined && typeof v !== 'object').join(' ')).toLowerCase();
       const words = kw.split(/\s+/).filter(Boolean);
       return words.every(w => rowText.includes(w));
@@ -11344,7 +11288,7 @@
     const backupCache = JSON.parse(JSON.stringify(mallCache));
     const targetRow = Number(rowId);
 
-    
+    // 樂觀 UI：立即從畫面刪除，並將試算表後方列號 > targetRow 的項目自動 -1 校準
     mallCache = mallCache
       .filter(x => Number(x._rowId) !== targetRow)
       .map(x => {
@@ -11382,14 +11326,15 @@
     }
   }
 
-  
-  
-  
-  let currentMallMode = 'single'; 
-  let mallBundleWorkingItems = []; 
+  // ==========================================
+  // 商城表單相關互動與儲存功能 (支援單品與組合套組雙模態)
+  // ==========================================
+  let currentMallMode = 'single'; // 'single' | 'bundle'
+  let mallBundleWorkingItems = []; // [{ productId, productName, spec, price, qty, stockQty }]
 
-  
-
+  /**
+   * 切換單品 / 套組模式
+   */
   function switchMallMode(mode) {
     currentMallMode = mode;
     const btnSingle = document.getElementById('btnMallModeSingle');
@@ -11403,7 +11348,7 @@
       if (slotBundle) slotBundle.style.display = 'flex';
       if (slotSingle) slotSingle.style.display = 'none';
 
-      
+      // 填充可加入套組的商品候選選單
       populateBundleCandidateDropdown();
       renderBundleWorkingItems();
       showToast('已切換為：組合套組模式');
@@ -11416,8 +11361,9 @@
     }
   }
 
-  
-
+  /**
+   * 填充候選子品項選單
+   */
   function populateBundleCandidateDropdown() {
     const sel = document.getElementById('mallSelectBundleCandidate');
     if (!sel) return;
@@ -11448,7 +11394,7 @@
     if (existing) {
       existing.qty += 1;
     } else {
-      
+      // 尋找其單品原價參考
       const mallRef = (mallCache || []).find(m => m.productId === pid);
       const refPrice = mallRef ? Number(mallRef.price || 0) : 0;
 
@@ -11463,7 +11409,7 @@
       });
     }
 
-    
+    // 若上架品名尚未填寫，自動給予優雅的建議名稱
     const nameEl = document.getElementById('mallProductName');
     if (nameEl && (!nameEl.value || nameEl.value.trim() === '')) {
       nameEl.value = `${invItem.productName} 特惠套組`;
@@ -11473,8 +11419,9 @@
     sel.value = '';
   }
 
-  
-
+  /**
+   * 子品項數量增減
+   */
   function updateBundleComponentQty(pid, delta) {
     const match = mallBundleWorkingItems.find(x => x.productId === pid);
     if (!match) return;
@@ -11486,15 +11433,17 @@
     renderBundleWorkingItems();
   }
 
-  
-
+  /**
+   * 移除子品項
+   */
   function removeBundleComponentItem(pid) {
     mallBundleWorkingItems = mallBundleWorkingItems.filter(x => x.productId !== pid);
     renderBundleWorkingItems();
   }
 
-  
-
+  /**
+   * 渲染套組子品項清單與即時計算
+   */
   function renderBundleWorkingItems() {
     const listEl = document.getElementById('mallBundleItemsList');
     const tipEl = document.getElementById('mallBundleCalculationTip');
@@ -11536,8 +11485,9 @@
     computeBundleStats();
   }
 
-  
-
+  /**
+   * 賈伯斯短板原則：計算套組最大可組裝套數與金額建議
+   */
   function computeBundleStats() {
     const tipEl = document.getElementById('mallBundleCalculationTip');
     if (mallBundleWorkingItems.length === 0) return;
@@ -11555,7 +11505,7 @@
 
     if (maxPossibleSets === 999999) maxPossibleSets = 0;
 
-    
+    // 自動回填可售數量與定價參考
     const shelfQtyEl = document.getElementById('mallShelfQty');
     if (shelfQtyEl) shelfQtyEl.value = maxPossibleSets;
 
@@ -11585,7 +11535,7 @@
     }
   }
 
-  
+  // 自動帶入進貨庫存資訊（支援單品手填與帶入）
   function autoFillMallData() {
     const pid = document.getElementById('mallSelectProduct').value;
     const inIdEl = document.getElementById('mallInProductId');
@@ -11610,7 +11560,7 @@
       if (shelfQtyEl && (!shelfQtyEl.value || shelfQtyEl.value === '0')) {
         shelfQtyEl.value = item.availableStock || 0;
       }
-      
+      // 自動對應「產品費用表」A 欄＋國碼 TW 帶入台灣售價（保持可編輯）
       if (typeof getTwPriceByProductName === 'function') {
         const twPrice = getTwPriceByProductName(item.productName);
         if (twPrice !== null && twPrice !== undefined) {
@@ -11633,7 +11583,7 @@
     }
   }
 
-  
+  // 2. 上架編號：全面強制鎖定 SEL-yyyymmddhhmmss
   function generateMallId() {
     const pad = (n) => String(n).padStart(2, '0');
     const d = new Date();
@@ -11652,7 +11602,7 @@
     return newId;
   }
 
-  
+  // VIP 特價計算：預設帶入 85 折
   function calcVipPrice(forceReset = false) {
     const p = document.getElementById('mallPrice')?.value;
     const vipEl = document.getElementById('mallVipPrice');
@@ -11710,79 +11660,26 @@
     }
   }
 
-  
-
+  /**
+   * 送出上架儲存 (支援單品與組合套組語法打包)
+   */
   async function submitMallData() {
     const btn = document.getElementById('btnSubmitMall');
     const rowId = document.getElementById('editMallRowId').value;
     const sel = document.getElementById('mallSelectProduct');
     const currentDist = getActiveDistributorSession();
-    const isFullEditor = canEditTab('tab2');
-
-    if (!isFullEditor) {
-      if (!rowId) {
-        showToast("僅總部可新增商品！");
-        return;
-      }
-      const backupCache = JSON.parse(JSON.stringify(mallCache));
-      const nextStatus = document.getElementById('mallStatus').value || '上架中';
-      const nextStart = document.getElementById('mallStartDate')?.value || '';
-      const nextEnd = document.getElementById('mallEndDate')?.value || '';
-
-      const idx = mallCache.findIndex(x => Number(x._rowId) === Number(rowId));
-      if (idx !== -1) {
-        mallCache[idx].status = nextStatus;
-        mallCache[idx].startDate = nextStart;
-        mallCache[idx].endDate = nextEnd;
-      }
-
-      closeForm('mall');
-      renderMallList();
-      showToast("上下架狀態與銷售起迄日已更新！");
-
-      btn.disabled = true;
-      try {
-        const res = await apiCall('updateMallItemFull', {
-          _rowId: Number(rowId),
-          operatorId: currentDist.memberId || '',
-          operatorName: currentDist.memberName || '',
-          distId: currentDist.memberId || '',
-          distName: currentDist.memberName || '',
-          status: nextStatus,
-          startDate: nextStart,
-          endDate: nextEnd
-        });
-        if (res && res.status === 'success') {
-          if (idx !== -1 && res.data && res.data.mallLog) {
-            mallCache[idx].mallLog = res.data.mallLog;
-          }
-          showToast("試算表已同步！");
-        } else {
-          mallCache = backupCache;
-          renderMallList();
-          showToast((res && res.data && res.data.message) || "同步失敗已還原");
-        }
-      } catch (e) {
-        mallCache = backupCache;
-        renderMallList();
-        showToast("連線異常已還原");
-      } finally {
-        btn.disabled = false;
-      }
-      return;
-    }
 
     let inProductId = '待進貨';
     let defaultProductName = '';
     let defaultCategory = '營養保養組合';
 
-    
+    // 依當前模式分流
     if (currentMallMode === 'bundle') {
       if (mallBundleWorkingItems.length === 0) {
         showToast('套組模式下必須加入至少 1 項商品！');
         return;
       }
-      
+      // 打包為極簡配比語法：BUNDLE:IN-xxx*2+IN-yyy*1
       inProductId = 'BUNDLE:' + mallBundleWorkingItems.map(x => `${x.productId}*${x.qty}`).join('+');
       defaultProductName = mallBundleWorkingItems.map(x => `${x.productName}x${x.qty}`).join('＋');
     } else {
@@ -11921,9 +11818,9 @@
     }
   }
 
-  
-  
-  
+  // ==========================================
+  // 分頁 3：會員管理列表載入、渲染、手風琴編輯與樂觀 UI 增刪改
+  // ==========================================
 
   function getFormattedNowTime(compact = false) {
     const d = new Date();
@@ -11941,12 +11838,12 @@
   function generateMemId() {
     const typeVal = document.getElementById('memType')?.value || '一般會員';
     if (typeVal === '經銷會員') {
-      
+      // 經銷商全面採用國碼-年-月日-序號格式
       if (typeof autoComputeDistributorId === 'function') {
         autoComputeDistributorId();
       }
     } else {
-      
+      // 一般與 VIP 會員統一為 國碼2碼-MEM-yyyymmddhhmmss
       const memIdEl = document.getElementById('memId');
       if (memIdEl) memIdEl.value = 'TW-MEM-' + getFormattedNowTime(true);
     }
@@ -11957,14 +11854,14 @@
     if (el) el.value = getFormattedNowTime(false);
   }
 
-  
+  // 標準化手機電話字串（去除符號空格，統一 09 開頭以利高精準比對）
   function normalizeMemberPhone(p) {
     let s = String(p || '').replace(/\D/g, '');
     if (s.startsWith('886')) s = '0' + s.slice(3);
     return s;
   }
 
-  
+  // 身分切換動態分流：強制覆蓋 !important 確保經銷商 100% 隱藏晉升，只顯示申請日與到期日
   function handleMemTypeChange() {
     const typeVal = document.getElementById('memType').value;
     const memIdEl = document.getElementById('memId');
@@ -11973,7 +11870,7 @@
     const expiryInput = document.getElementById('memExpiryDate');
     const regLabel = document.getElementById('lblMemRegTime');
 
-    
+    // 僅在新增會員時依類型調整編號前綴，編輯既有會員時嚴格保留原編號
     const isEditingExisting = Boolean(document.getElementById('editMemRowId')?.value);
     if (!isEditingExisting && memIdEl && memIdEl.value) {
       if (typeVal === '經銷會員' && memIdEl.value.startsWith('MEM-')) {
@@ -11985,7 +11882,7 @@
 
     if (typeVal === '經銷會員') {
       if (regLabel) regLabel.innerText = '申請';
-      
+      // 💥 採用 setProperty 加權覆蓋 CSS !important，徹底隱藏晉升欄位！
       if (rowVipTime) rowVipTime.style.setProperty('display', 'none', 'important');
       if (rowExpiry) rowExpiry.style.setProperty('display', 'flex', 'important');
       if (expiryInput) expiryInput.placeholder = '經銷商有效到期日 (例如: 2027/01/31)';
@@ -11997,7 +11894,7 @@
       const vipTimeEl = document.getElementById('memVipTime');
       if (vipTimeEl && !vipTimeEl.value.trim()) vipTimeEl.value = getFormattedNowTime(false);
     } else {
-      
+      // 一般會員：晉升與到期日皆隱藏
       if (regLabel) regLabel.innerText = '註冊';
       if (rowVipTime) rowVipTime.style.setProperty('display', 'none', 'important');
       if (rowExpiry) rowExpiry.style.setProperty('display', 'none', 'important');
@@ -12046,12 +11943,12 @@
     }
   }
 
-  
-  let currentMemberTypeFilter = ''; 
+  // 會員類型過篩狀態機
+  let currentMemberTypeFilter = ''; // '' | '經銷會員' | 'VIP會員' | '一般會員'
 
   function setMemberTypeFilter(type) {
     if (currentMemberTypeFilter === type) {
-      currentMemberTypeFilter = ''; 
+      currentMemberTypeFilter = ''; // 再次點擊取消篩選，還原顯示全部
     } else {
       currentMemberTypeFilter = type;
     }
@@ -12085,7 +11982,7 @@
     }
   }
 
-  
+  // 反查推薦人階層資訊（支援直屬上線與上上線推薦人姓名與編號反查）
   function getReferrerChainInfo(targetMemberId) {
     const members = Array.isArray(memberCache) ? memberCache : [];
     const target = members.find(m => String(m.memberId || '').trim() === String(targetMemberId || '').trim());
@@ -12131,7 +12028,7 @@
     const kwElement = document.getElementById('filterMemberKeyword');
     const kw = kwElement ? kwElement.value.toLowerCase() : '';
 
-    
+    // 嚴格同一人驗證鐵律（同姓名 且 同電話）
     const activeDistPersonKeys = new Set();
     memberCache.forEach(item => {
       const itemId = String(item.memberId || '').trim().toUpperCase();
@@ -12151,7 +12048,7 @@
     const currentSession = getActiveDistributorSession();
     const currentMyId = String(currentSession.memberId || '').trim();
 
-    
+    // 🌟 嚴格權限過濾：總部看全體；經銷商僅看自己、兩代下線經銷商與自己直屬一般/VIP會員（排除上線經銷商）
     const bloodlineScopedMembers = bloodline.isHQ 
       ? memberCache 
       : memberCache.filter(m => {
@@ -12162,13 +12059,13 @@
           const isDist = !isGenMem && ((mType === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(mId) || mId.startsWith('TW-NAMIS'));
 
           if (isDist) {
-            
+            // 本人一定看得到
             if (mId === bloodline.myId) return true;
-            
+            // 下線經銷商（一代或二代）
             return (bloodline.gen1DistIds && bloodline.gen1DistIds.has(mId)) || 
                    (bloodline.gen2DistIds && bloodline.gen2DistIds.has(mId));
           } else {
-            
+            // 一般與 VIP 會員：嚴格只顯示自己直屬推薦的會員
             return (ref === bloodline.myId);
           }
         });
@@ -12187,13 +12084,13 @@
       return true;
     });
 
-    
+    // 🌟 本人鐵律：僅依唯一的 memberId 精確匹配，絕不使用 Email 避免共用信箱時誤判！
     const isSelfMember = (m) => {
       const mId = String(m.memberId || '').trim();
       return (currentMyId && mId === currentMyId);
     };
 
-    
+    // 排序：本人置頂，其餘維持時間排序
     deduplicatedList.sort((a, b) => {
       const aIsSelf = isSelfMember(a);
       const bIsSelf = isSelfMember(b);
@@ -12210,7 +12107,7 @@
       const isVip = (!isDist && memberType.includes('VIP'));
       const isNormal = (!isDist && !isVip);
 
-      
+      // 依選取之身分 Icon 進行精準過篩
       if (currentMemberTypeFilter === '經銷會員' && !isDist) return false;
       if (currentMemberTypeFilter === 'VIP會員' && !isVip) return false;
       if (currentMemberTypeFilter === '一般會員' && !isNormal) return false;
@@ -12242,7 +12139,7 @@
       const isVip = (!isDist && memberType.includes('VIP'));
       const isActive = (String(item.status || '有效').trim() !== '失效');
 
-      
+      // 取得推薦人階層資訊
       const refChain = getReferrerChainInfo(mId);
 
       let gen1Info = "無";
@@ -12259,7 +12156,7 @@
         }
       }
 
-      
+      // 1. 會員身分標籤樣式 (賈伯斯視覺層級)
       let badgeBg, badgeColor, badgeBorder, badgeIcon, displayType = memberType;
       if (isDist) {
         badgeBg = 'rgba(124, 58, 237, 0.08)';
@@ -12281,12 +12178,12 @@
         badgeIcon = '<i class="ph ph-user" style="vertical-align: middle; margin-right: 4px; font-size: 14px;"></i>';
       }
 
-      
+      // 2. 右側狀態徽章 (賈伯斯極致體驗：一般會員與 VIP 會員 100% 拔除「審核中」)
       const rawStatus = String(item.status || '有效').trim();
       let statusBadgeHtml = '';
 
       if (isDist) {
-        
+        // 唯有經銷夥伴才具有審核資格狀態
         if (rawStatus === '審核中') {
           statusBadgeHtml = `<span style="border: 1px solid #FDE68A; background: #FFFBEB; color: #D97706; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">審核中</span>`;
         } else if (rawStatus === '失效') {
@@ -12309,7 +12206,7 @@
           statusBadgeHtml = `<span style="border: 1px solid #FDE68A; background: #FFFBEB; color: #D97706; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; display:inline-flex; align-items:center; gap:3px;"><i class="ph ph-crown"></i> VIP會員</span>`;
         }
       } else {
-        
+        // 一般會員：一般純粹消費者，終身有效、免審核、無效期干擾
         statusBadgeHtml = `<span style="border: 1px solid #CBD5E1; background: #F8FAFC; color: #475569; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; display:inline-flex; align-items:center; gap:4px;"><i class="ph ph-check" style="color:var(--success); font-size:12px;"></i> 正常</span>`;
       }
 
@@ -12328,7 +12225,7 @@
         </div>
       `;
 
-      
+      // 推薦人資訊區塊（雙層推薦人結構：直屬上線 + 上上線）
       let referrerBlockHtml = '';
       if (refChain.isSecondGen) {
         referrerBlockHtml = `
@@ -12378,7 +12275,7 @@
           renderDetailRow('ph-cake', '生日資訊', bday)
         ].join('');
       } else if (isVip) {
-        
+        // VIP 會員：顯示晉升日期、VIP 到期日與年度滿額累計
         const vipStartDate = item.vipTime || item.vipDate || item.registerTime || '-';
         const vipExpireDate = (vipExp && vipExp !== '-') ? vipExp : '商城滿額展延中';
         timeDetailsHtml = [
@@ -12392,7 +12289,7 @@
           renderDetailRow('ph-cake', '生日資訊', bday)
         ].join('');
       } else {
-        
+        // 一般會員：終身無效期，完全移除過期焦慮
         timeDetailsHtml = [
           renderDetailRow('ph-phone', '聯絡電話', item.phone),
           referrerBlockHtml,
@@ -12449,7 +12346,7 @@
     }).join('');
   }
 
-  
+  // 原位二階段確認刪除（無 alert/confirm 彈窗）
   function askInlineDeleteMember(rowId) {
     const zone = document.getElementById(`mem-del-zone-${rowId}`);
     if (!zone) return;
@@ -12568,7 +12465,7 @@
       document.getElementById('memRegTime').value = item.registerTime || '';
       document.getElementById('memVipTime').value = item.vipTime || '';
 
-      
+      // 1. 可編輯欄位：總部帳號全面開放編輯，非總部唯讀
       const memNameEl = document.getElementById('memName');
       const memPhoneEl = document.getElementById('memPhone');
       const memEmailEl = document.getElementById('memEmail');
@@ -12592,7 +12489,7 @@
         else { memEmailEl.style.removeProperty('background'); memEmailEl.style.cursor = 'text'; }
       }
 
-      
+      // 2. 生日欄位控制：總部帳號開放編輯
       const bdayInput = document.getElementById('memBirthday');
       if (bdayInput) {
         bdayInput.value = item.birthday || '';
@@ -12606,14 +12503,14 @@
         }
       }
 
-      
+      // 3. 到期日
       const isDist = (item.memberType === '經銷會員' || String(item.memberId || '').startsWith('DIS-'));
       const expiryInput = document.getElementById('memExpiryDate');
       if (expiryInput) {
         expiryInput.value = isDist ? (item.distExpiry || '') : (item.vipExpiry || '');
       }
 
-      
+      // 4. 狀態欄位控制：總部帳號自由切換審核中/有效/失效
       const memStatusEl = document.getElementById('memStatus');
       const memStatusLockBadge = document.getElementById('badgeMemStatusLock');
       if (memStatusEl) {
@@ -12631,7 +12528,7 @@
         }
       }
 
-      
+      // 5. 儲存按鈕權限：總部帳號或經銷商編輯底下會員類型時顯示
       const btnSubmitMem = document.getElementById('btnSubmitMem');
       if (btnSubmitMem) {
         btnSubmitMem.style.display = (isHQ || canEditMemType) ? 'inline-flex' : 'none';
@@ -12640,7 +12537,7 @@
       if (memStatusEl) {
         memStatusEl.value = item.status || (isDistMember ? '審核中' : '有效');
 
-        
+        // 🔒 若為經銷會員且非總部帳號，狀態下拉選單強制封印不可編輯！
         if (isDistMember && !isHQ) {
           memStatusEl.disabled = true;
           memStatusEl.style.setProperty('background', 'var(--bg)', 'important');
@@ -12654,7 +12551,7 @@
         }
       }
 
-      
+      // 觸發自適應欄位顯示與標題切換（強制加權隱藏晉升）
       handleMemTypeChange();
 
       const memSec = document.getElementById('subSecMemLogs');
@@ -12704,7 +12601,7 @@
     const isVip = (memberType === 'VIP會員');
     const expiryVal = (document.getElementById('memExpiryDate')?.value || '').trim();
 
-    
+    // 依選擇的類型分流寫入試算表對應欄位：經銷商寫入 distExpiry (L欄)，VIP寫入 vipExpiry (J欄)
     let vipExpiry = "";
     let distExpiry = "";
     let vipTime = "";
@@ -12815,9 +12712,9 @@
   }
 
 
-  
-  
-  
+  // ==========================================
+  // 分頁 4：訂單管理全端常態定義（全局固化防禦，確保永遠不遺失報錯）
+  // ==========================================
   const ORDER_STATUSES = [
     { name: '選購', code: '01', color: '#64748B' },
     { name: '下訂', code: '02', color: '#D97706' },
@@ -12831,7 +12728,7 @@
   const CANCEL_STATUS = { name: '取消', code: '09', color: '#EF4444' };
   const ALL_ORDER_STATUS_LIST = [...ORDER_STATUSES, CANCEL_STATUS];
 
-  
+  // 雙重保險：掛載至 window 全域環境，杜絕任何局部作用域問題
   window.ORDER_STATUSES = ORDER_STATUSES;
   window.CANCEL_STATUS = CANCEL_STATUS;
   window.ALL_ORDER_STATUS_LIST = ALL_ORDER_STATUS_LIST;
@@ -12857,7 +12754,7 @@
         renderOrderList();
         renderLogisticsPendingBoard();
 
-        
+        // 核心連動：若當前正位於總覽分頁，資料載入完成即刻重新渲染儀表板
         const tab6 = document.getElementById('tab6');
         if (tab6 && tab6.classList.contains('active')) {
           initDashboardDatePickers();
@@ -12930,12 +12827,9 @@
     const targetStatus = stEl ? stEl.value : '';
 
     const bloodline = getDistributorBloodline();
-    const myIdUpper = String(bloodline.myId || '').trim().toUpperCase();
     const filtered = orderCache.filter(item => {
-      // 血緣過濾：排除經銷商自己向總部採購的訂單，僅顯示直屬消費會員訂單
+      // 🌟 血緣過濾：僅顯示歸屬於自身血緣網絡之訂單
       if (!bloodline.isHQ) {
-        const orderMemUpper = String(item.memberId || '').trim().toUpperCase();
-        if (myIdUpper && orderMemUpper === myIdUpper) return false;
         const memMatch = (memberCache || []).find(m => String(m.memberId || '').trim() === String(item.memberId || '').trim());
         const refId = item.referrerId || item.memberLineId || (memMatch ? (memMatch.lineId || memMatch.referrerId) : '');
         const isBelongsToBloodline = bloodline.hasAccess(item.memberId, refId, item.memberName || item.receiverName);
@@ -12993,7 +12887,7 @@
             </div>
            <div class="order-header-right" style="display: flex; gap: 8px; align-items: center;" onclick="event.stopPropagation()">
               <div style="display: flex; align-items: center; gap: 4px;">
-                <select class="filter-input" ${getTabPermission('tab4') === 'none' ? 'disabled style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; background: var(--bg) !important; cursor: not-allowed;"' : 'style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; cursor: pointer;"'} onchange="instantUpdateOrderStatus('${order.orderId}', this.value, this)">
+                <select class="filter-input" ${!canEditTab('tab4') ? 'disabled style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; background: var(--bg) !important; cursor: not-allowed;"' : 'style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; cursor: pointer;"'} onchange="instantUpdateOrderStatus('${order.orderId}', this.value, this)">
                   ${availableStatusList.map(s => `<option value="${s.name}" ${s.name === curStatus ? 'selected' : ''}>${s.name}</option>`).join('')}
                 </select>
                 <span id="status-spinner-${order.orderId}" style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;"></span>
@@ -13155,7 +13049,7 @@
       const isUnlocked = isOrderItemUnlocked;
       const isBundle = Boolean(it.productId && String(it.productId).startsWith('BUNDLE:'));
 
-      
+      // 組合套組配方解析引擎：解析出套組內各單品之進貨編號與件數
       let bundleSubItemsHtml = '';
       if (isBundle) {
         const rawRecipe = String(it.productId).replace('BUNDLE:', '').trim();
@@ -13194,7 +13088,7 @@
         `;
       }
 
-      
+      // 賈伯斯純淨美學：完全排除成份，聚焦「進貨編號、商品名稱、數量」
       const lockedHtml = `
         <div class="sealed-product-card" style="background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:10px; padding:14px; margin-bottom:12px; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
           <!-- 頂部：品名 + 編號晶片列 -->
@@ -13240,7 +13134,7 @@
         </div>
       `;
 
-      
+      // 解鎖編輯模式（同步拿掉成份輸入框，聚焦進貨編號、數量與價格）
       const unlockedHtml = `
         <div class="sealed-product-card unlocked" data-item-id="${it._rowId}">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -13291,25 +13185,16 @@
     if (!form) return;
 
     const isHQ = canEditTab('tab4');
-    const canChangeStatus = (getTabPermission('tab4') !== 'none');
     const btnSubmitOrder = document.getElementById('btnSubmitOrder');
     const btnLockItem = document.getElementById('btnToggleItemLock');
-    const btnClearOrder = form.querySelector("button[onclick*=\"clearForm('order')\"]");
     const orderInputs = form.querySelectorAll('input:not([type="hidden"]), select, textarea');
     orderInputs.forEach(el => {
-      const allowEdit = isHQ || (el.id === 'editOrderStatus' && canChangeStatus);
-      el.disabled = !allowEdit;
-      if (!allowEdit) {
-        el.style.setProperty('background', 'var(--bg)', 'important');
-        el.style.cursor = 'not-allowed';
-      } else {
-        el.style.removeProperty('background');
-        el.style.cursor = '';
-      }
+      el.disabled = !isHQ;
+      if (!isHQ) el.style.setProperty('background', 'var(--bg)', 'important');
+      else el.style.removeProperty('background');
     });
     if (btnSubmitOrder) btnSubmitOrder.style.display = isHQ ? 'inline-flex' : 'none';
     if (btnLockItem) btnLockItem.style.display = isHQ ? 'inline-flex' : 'none';
-    if (btnClearOrder) btnClearOrder.style.display = isHQ ? 'inline-flex' : 'none';
 
     if (card && card.classList.contains('editing')) {
       closeForm('order');
@@ -13333,7 +13218,7 @@
       setVal('editOrderTimeSlot', order.receiverTimeSlot || '09:00-11:30');
       setVal('editOrderNotes', order.notes || '');
 
-      
+      // 重置手風琴子區塊：預設皆先收合
       ['subSecItems', 'subSecShipping', 'subSecLogs'].forEach(secId => {
         const sec = document.getElementById(secId);
         if (sec) sec.classList.remove('open');
@@ -13341,7 +13226,7 @@
         if (iconSub) iconSub.className = 'ph ph-caret-down';
       });
 
-      
+      // 初始化商品內部編輯複本與封印狀態
       currentOrderItemsWorkingCopy = JSON.parse(JSON.stringify(order.items || []));
       currentOrderDeletedRowIds = [];
       currentOrderAddedItems = [];
@@ -13352,13 +13237,13 @@
       const panel = document.getElementById('orderAddItemPanel');
       if (panel) panel.style.display = 'none';
 
-      
+      // 1. 動態渲染流程圖（數字 100% 顯現＋第 10 態取消高亮）
       const stepperSlot = document.getElementById('orderFormStepperSlot');
       if (stepperSlot) {
         stepperSlot.innerHTML = getOrderStepperHtml(order.status || '選購');
       }
 
-      
+      // 2. 渲染購物人會員編號與資訊（唯讀保護，不可竄改）
       const buyerBox = document.getElementById('orderBuyerProfileBox');
       if (buyerBox) {
         buyerBox.innerHTML = `
@@ -13370,10 +13255,10 @@
         `;
       }
 
-      
+      // 3. 渲染商品清單（預設純檢視・支援解鎖增刪改）
       renderOrderItemsInForm();
 
-      
+      // 4. 渲染後台修改日誌（AH 欄：手機與電腦均以垂直卡片單行換行顯示，絕不擠壓）
       const logView = document.getElementById('orderFormLogView');
       if (logView) {
         if (!order.orderLog || order.orderLog.trim() === '') {
@@ -13415,7 +13300,7 @@
       return;
     }
 
-    
+    // 若商品處於解鎖狀態，同步抓取輸入欄位數值至 workingCopy
     if (isOrderItemUnlocked) {
       document.querySelectorAll('#orderFormItemsList .sealed-product-card.unlocked').forEach(card => {
         const itemId = card.getAttribute('data-item-id');
@@ -13432,13 +13317,13 @@
       });
     }
 
-    
+    // 準備後端同步 Payload（包含既有更新、刪除列號、新追加品項）
     const currentDist = getActiveDistributorSession();
     const payload = {
       orderId: orderId,
       _rowIds: rowIds,
-      operatorId: currentDist.memberId || 'TW-NAMIS',       
-      operatorName: currentDist.memberName || '經銷夥伴',  
+      operatorId: currentDist.memberId || 'TW-NAMIS',       // 🌟 登入之經銷編號
+      operatorName: currentDist.memberName || '經銷夥伴',  // 🌟 經銷商姓名
       status: document.getElementById('editOrderStatus').value,
       payMethod: document.getElementById('editOrderPayMethod').value.trim(),
       receiverName: document.getElementById('editOrderReceiverName').value.trim(),
@@ -13451,7 +13336,7 @@
       addedItems: currentOrderItemsWorkingCopy.filter(x => x.isNew)
     };
 
-    
+    // 樂觀 UI：先更新本地快取並重繪畫面
     const targetIdx = orderCache.findIndex(x => x.orderId === orderId);
     const backupCache = JSON.parse(JSON.stringify(orderCache));
 
@@ -13471,7 +13356,7 @@
       orderCache[targetIdx].totalAmount = currentOrderItemsWorkingCopy.reduce((s, it) => s + (Number(it.subtotal) || 0), 0);
     }
 
-    
+    // 原地微互動：按鈕轉圈圈
     btn.disabled = true;
     btn.innerHTML = '<i class="ph ph-circle-notch ph-spin" style="font-size: 20px;"></i>';
     if (statusEl) statusEl.innerText = "背景同步與寫入日誌中...";
@@ -13514,7 +13399,7 @@
     const spinner = document.getElementById(`status-spinner-${orderId}`);
     if (spinner) spinner.innerHTML = '<i class="ph ph-circle-notch ph-spin" style="color: var(--accent); font-size: 16px;"></i>';
 
-    
+    // 1. 樂觀 UI：訂單卡片徽章即時響應
     target.status = newStatus;
     const card = document.getElementById(`order-card-${orderId}`);
     if (card) {
@@ -13529,7 +13414,7 @@
       stepperSlot.innerHTML = getOrderStepperHtml(newStatus);
     }
 
-    
+    // 2. 💥 跨表連動：訂單狀態一變，立刻同步修正物流快取並重繪物流區畫面
     if (typeof logisticsCache !== 'undefined' && Array.isArray(logisticsCache)) {
       const cleanOrderId = String(orderId).replace(/\s+/g, '');
       logisticsCache.forEach(l => {
@@ -13549,12 +13434,12 @@
           }
         }
       });
-      
+      // 0 秒立即重繪物流工作台與配貨歷史清單
       if (typeof renderLogisticsPendingBoard === 'function') renderLogisticsPendingBoard();
       if (typeof renderLogisticsList === 'function') renderLogisticsList();
     }
 
-    
+    // 3. 背景同步後端試算表（雙向更新訂單管理與物流管理）
     try {
       const currentDist = getActiveDistributorSession();
       const res = await apiCall('updateOrderStatusInstant', {
@@ -13562,8 +13447,8 @@
         orderId: orderId,
         status: newStatus,
         oldStatus: oldStatus,
-        operatorId: currentDist.memberId || 'TW-NAMIS',      
-        operatorName: currentDist.memberName || '經銷夥伴' 
+        operatorId: currentDist.memberId || 'TW-NAMIS',      // 🌟 經銷編號
+        operatorName: currentDist.memberName || '經銷夥伴' // 🌟 經銷商姓名
       });
 
       if (res && res.status === 'success') {
@@ -13593,13 +13478,13 @@
     }
   }
 
-  
-  
-  
+  // ==========================================
+  // 分頁 5：物流管理全端互動（按鈕原位顯示%數・徹底拔除全螢幕遮罩大轉圈・純線條美學）
+  // ==========================================
 
-  let expandedDispatchOrders = new Set(); 
-  let expandedHistoryOrders = new Set();  
-  let pickingItemImagesMap = {};          
+  let expandedDispatchOrders = new Set(); // 記錄待交寄區中展開的訂單 ID
+  let expandedHistoryOrders = new Set();  // 記錄歷史配貨清單中展開的訂單 ID
+  let pickingItemImagesMap = {};          // 依「訂單ID_商品編號」記錄現場拍照照片 (最多10張)
 
   function getMallOfficialImage(mallPrdId, productId) {
     if (mallPrdId && typeof mallCache !== 'undefined') {
@@ -13661,12 +13546,12 @@
     }
   }
 
-  
-  
-  
+  // ==========================================
+  // 橫式 A4 1/8 雙單據預覽引擎 (移除口方框 ＋ 收件在上/寄件在下 ＋ 專屬 QR Code)
+  // ==========================================
   function getQrCodeUrl(dataStr, size = 130) {
-    
-    return `https:
+    // 注入標準白色靜區 margin=2 與高辨識糾錯 ecc=M
+    return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=2&ecc=M&data=${encodeURIComponent(dataStr)}`;
   }
 
   function openPickingSlipModal(orderId) {
@@ -13686,7 +13571,7 @@
     }
 
     const items = order.items || [];
-    
+    // 移除打勾的「口」，僅保留清晰品名、規格與數量
     const itemsRowsHtml = items.map(it => `
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #F1F5F9; padding:2px 0;">
         <div style="display:flex; align-items:center; gap:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:76%;">
@@ -13739,7 +13624,7 @@
 
     const outId = order.outId || ('OUT-' + Date.now());
     const qrData = `SHIP:${order.orderId}:${outId}`;
-    const qrImgUrl = `https:
+    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&margin=2&ecc=M&data=${encodeURIComponent(qrData)}`;
 
     if (watermark) watermark.innerText = "EXPRESS";
     if (footerLeft) footerLeft.innerText = "妍之馨生技有限公司 ‧ 出貨包裹外箱標準貼條";
@@ -13800,20 +13685,20 @@
     if (modal) modal.classList.add('active');
   }
 
-  
-  
-  
-  
-  
+  // ==========================================
+  // 相機即時 QR Code 掃描與狀態流轉引擎
+  // 1. 掃描 PICK:BUY-xxx ➔ 轉出貨
+  // 2. 掃描 SHIP:BUY-xxx:OUT-xxx ➔ 彈出核驗確認 ➔ 轉配貨
+  // ==========================================
   let qrScanStream = null;
   let qrScanTimer = null;
   let pendingDispatchConfirmData = null;
-  let currentScanMode = 'ALL';               
-  let checkedDispatchParcels = new Set();    
+  let currentScanMode = 'ALL';               // 'PICK' (撿貨單) 或 'SHIP' (外箱貼條)
+  let checkedDispatchParcels = new Set();    // 記錄待交寄中已勾選的包裹 ID
 
-  
-  
-  
+  // ==========================================
+  // 現場相機連續掃描流水線（自動復位・無縫連續掃描・已掃過智慧偵測）
+  // ==========================================
   let isQrScanningActive = false;
   let isQrScanCooldown = false;
   let lastProcessedQrCode = null;
@@ -13882,7 +13767,7 @@
       return;
     }
 
-    
+    // 冷卻期間暫緩探測，保護畫面回饋，但定時器持續守候下一循環
     if (isQrScanCooldown) {
       qrScanTimer = setTimeout(runActiveQrFrameDecodeLoop, 120);
       return;
@@ -13942,7 +13827,7 @@
       return;
     }
 
-    
+    // 若鏡頭持續停留在 2.5 秒內剛掃描過的同一條碼上，不重複震動，但保持定時器運轉
     if (rawCode === lastProcessedQrCode && (Date.now() - lastProcessedQrTime < 2500)) {
       if (isQrScanningActive) qrScanTimer = setTimeout(runActiveQrFrameDecodeLoop, 200);
       return;
@@ -13954,10 +13839,10 @@
       try { navigator.vibrate([60, 40, 60]); } catch(e) {}
     }
 
-    
+    // 執行業務流轉與狀態回饋呈現
     handleContinuousQrProcess(rawCode);
 
-    
+    // 1.5 秒後準時恢復等待掃碼狀態（瞄準框復位藍色、重置等待提示）
     setTimeout(() => {
       const reticle = document.querySelector('.qr-reticle');
       if (reticle) {
@@ -14023,8 +13908,8 @@
     }
 
     // ==========================================
-    
-    
+    // 流程 A：掃碼轉出貨 (PICK 模式)
+    // ==========================================
     if (currentScanMode === 'PICK') {
       if (codeText.startsWith('SHIP:')) {
         setFeedback('error', '異常：此為外箱貼條碼', '請至「出貨區」點擊掃碼');
@@ -14043,7 +13928,7 @@
         return;
       }
 
-      
+      // 💥 智慧偵測：同一二維碼若已轉過出貨或配送，顯示藍色提示卡與現況
       if (ord.status === '出貨' || ord.status === '配送') {
         const outInfo = ord.outId ? ` (出貨編號: ${ord.outId})` : '';
         setFeedback('info', 'ℹ️ 該訂單已轉過出貨', `訂單 ${targetOrderId}${outInfo} 現況為「${ord.status}」`);
@@ -14055,16 +13940,16 @@
       lastProcessedQrCode = codeText;
       lastProcessedQrTime = Date.now();
 
-      
+      // 0ms 樂觀推進更新並鎖定本機狀態 4 秒防競態覆蓋
       markOrderLogisticsLocalMutation();
       packOrderDispatched(targetOrderId);
       setFeedback('success', '正常：已轉出貨', `訂單 ${targetOrderId} 已移至出貨區待配`);
       return;
     }
 
-    
-    
-    
+    // ==========================================
+    // 流程 B：掃碼轉配貨 (SHIP 模式)
+    // ==========================================
     if (currentScanMode === 'SHIP') {
       if (codeText.startsWith('PICK:')) {
         setFeedback('error', '異常：此為撿貨單碼', '請至「撿貨區」點擊掃碼');
@@ -14085,7 +13970,7 @@
         return;
       }
 
-      
+      // 智慧偵測：同一二維碼若已轉過配貨，顯示提示卡
       if (ord.status === '配送' || ord.status === '到貨' || ord.status === '收貨') {
         setFeedback('info', '該包裹已轉過配貨', `包裹 ${targetOutId || ord.outId || ''} 訂單 ${targetOrderId} 現況為「${ord.status}」`);
         lastProcessedQrCode = codeText;
@@ -14096,7 +13981,7 @@
       lastProcessedQrCode = codeText;
       lastProcessedQrTime = Date.now();
 
-      
+      // 0ms 樂觀推進更新並鎖定本機狀態 4 秒防競態覆蓋
       markOrderLogisticsLocalMutation();
       executeDirectDispatch(targetOrderId, targetOutId);
       setFeedback('success', '正常：已轉配貨', `包裹 ${targetOutId} 已完成出庫進入配送`);
@@ -14106,7 +13991,7 @@
     setFeedback('error', '異常：未指定掃碼模式', codeText);
   }
 
-  
+  // 關閉相機（只有手動點右上角 X 才會觸發）
   function stopQrCodeScanner() {
     isQrScanningActive = false;
     isQrScanCooldown = false;
@@ -14123,7 +14008,7 @@
     if (modal) modal.classList.remove('active');
   }
 
-  
+  // 點擊出貨單一鍵穿透跳轉至訂單管理頁（單獨搜尋並展開查閱/編輯）
   function jumpToOrderDetail(orderId) {
     if (!orderId) return;
     switchTab('tab4');
@@ -14138,7 +14023,7 @@
     showToast(`已跳轉至訂單 ${orderId} 詳細資訊`);
   }
 
-  
+  // 備援照片手動解析
   function handleQrPhotoFile(input) {
     const file = input.files && input.files[0];
     if (!file) return;
@@ -14174,7 +14059,7 @@
     input.value = '';
   }
 
-  
+  // 包裹手動勾選切換
   function toggleParcelSelection(outId) {
     if (checkedDispatchParcels.has(outId)) {
       checkedDispatchParcels.delete(outId);
@@ -14184,7 +14069,7 @@
     renderLogisticsPendingBoard();
   }
 
-  
+  // 1. 批量確認出貨（收款 ➔ 出貨，打包進入待交寄）
   async function batchPackCheckedOrders() {
     const ordersToPack = pickingOrdersQueue.filter(pOrder => {
       const active = pOrder.items.filter(it => !it.isPacked);
@@ -14216,7 +14101,7 @@
     }
   }
 
-  
+  // 2. 批量確認進入配貨（出貨 ➔ 配送，出庫進入完成配貨）
   async function batchDispatchCheckedParcels() {
     if (checkedDispatchParcels.size === 0) {
       showToast('請先掃碼外箱或手動勾選欲配貨的包裹！');
@@ -14251,7 +14136,7 @@
     }
   }
 
-  
+  // 直接出庫進入配送（一個訂單一個包裹・所有品項一體配送）
   async function executeDirectDispatch(orderId, outId) {
     if (!orderId) return;
 
@@ -14264,7 +14149,7 @@
 
     const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
     
-    
+    // 💥 將該訂單所屬的所有商品品項全部統一包裹編號與配送時間
     let matchedCount = 0;
     (logisticsCache || []).forEach(l => {
       if (l.orderId === orderId) {
@@ -14275,7 +14160,7 @@
       }
     });
 
-    
+    // 移除殘留空殼 row (避免出現 進貨:- 架號:-)
     logisticsCache = (logisticsCache || []).filter(l => !(l.orderId === orderId && !l.productId && !l.mallPrdId && matchedCount > 1));
 
     if (matchedCount === 0) {
@@ -14461,21 +14346,21 @@
     if (modal) modal.classList.remove('active');
   }
 
-  
+  // 1. 待交寄隊列與收款訂單「自動直接進入撿貨區」
   function renderLogisticsPendingBoard() {
     const dispatchContainer = document.getElementById('logisticsDispatchBoardContainer');
     const dispatchCountEl = document.getElementById('pendingDispatchCount');
 
-    
+    // 抓取已生成出貨包 OUT- 但尚未完成交寄的訂單清單
     const pendingDispatchOrderIds = new Set(
       logisticsCache
         .filter(l => l.outId && String(l.outId).trim() !== '' && (!l.shipTime || String(l.shipTime).trim() === ''))
         .map(l => String(l.orderId).trim())
     );
 
-    
-    
-    
+    // ========================================================
+    // 💥 核心直通升級：凡狀態為「收款」之訂單，100% 自動直入撿貨區！(綁定血緣防護)
+    // ========================================================
     const bloodline = getDistributorBloodline();
     const paidOrders = orderCache.filter(o => {
       if (!bloodline.isHQ) {
@@ -14489,7 +14374,7 @@
       return (st === '收款') && !isAlreadyPacked;
     });
 
-    
+    // 將收款訂單同步注入 pickingOrdersQueue
     paidOrders.forEach(order => {
       if (!pickingOrdersQueue.some(pq => pq.orderId === order.orderId)) {
         const items = (order.items || []).map((it, idx) => {
@@ -14528,12 +14413,12 @@
       }
     });
 
-    
+    // 清除已不在收款狀態或已打包的隊列項目
     pickingOrdersQueue = pickingOrdersQueue.filter(pq => {
       return paidOrders.some(po => po.orderId === pq.orderId);
     });
 
-    
+    // 待交寄清單渲染（排除已進入配送之訂單，嚴格綁定血緣防護）
     const dispatchOrders = orderCache.filter(o => {
       if (!bloodline.isHQ) {
         const memMatch = (memberCache || []).find(m => String(m.memberId || '').trim() === String(o.memberId || '').trim());
@@ -17117,14 +17002,30 @@
 
     if (distStatusSelect) {
       distStatusSelect.value = currentStatus;
-      distStatusSelect.disabled = true;
-      distStatusSelect.style.setProperty('background', 'var(--bg)', 'important');
-      distStatusSelect.style.cursor = 'not-allowed';
-      if (distStatusLockBadge) {
-        distStatusLockBadge.innerHTML = '<i class="ph ph-lock-key"></i> 封印鎖定';
-        distStatusLockBadge.style.color = '#64748B';
-        distStatusLockBadge.style.borderColor = '#CBD5E1';
-        distStatusLockBadge.style.background = '#F1F5F9';
+      const isHQ = isHeadquartersUser();
+
+      if (isHQ) {
+        // 總部特權帳號登入：開放修改審核狀態
+        distStatusSelect.disabled = false;
+        distStatusSelect.style.background = '#FFFFFF';
+        distStatusSelect.style.cursor = 'pointer';
+        if (distStatusLockBadge) {
+          distStatusLockBadge.innerHTML = '<i class="ph ph-shield-check" style="color:var(--success);"></i> 總部特權可編輯';
+          distStatusLockBadge.style.color = 'var(--success)';
+          distStatusLockBadge.style.borderColor = '#A7F3D0';
+          distStatusLockBadge.style.background = '#ECFDF5';
+        }
+      } else {
+        // 普通經銷商本人：嚴格封印鎖定不可改
+        distStatusSelect.disabled = true;
+        distStatusSelect.style.setProperty('background', 'var(--bg)', 'important');
+        distStatusSelect.style.cursor = 'not-allowed';
+        if (distStatusLockBadge) {
+          distStatusLockBadge.innerHTML = '<i class="ph ph-lock-key"></i> 總部審核權限封印';
+          distStatusLockBadge.style.color = '#64748B';
+          distStatusLockBadge.style.borderColor = '#CBD5E1';
+          distStatusLockBadge.style.background = '#F1F5F9';
+        }
       }
     }
 
