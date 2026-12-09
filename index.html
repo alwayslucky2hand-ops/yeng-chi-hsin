@@ -24,18 +24,64 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     
+    html {
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
      
     body { 
       background-color: var(--bg); 
       font-family: 'Noto Serif TC', 'Songti TC', 'PingFang TC', -apple-system, BlinkMacSystemFont, serif; 
-      min-height: 100vh; 
-      padding: 24px 16px; 
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); 
       color: var(--text); 
       display: flex; 
-      justify-content: center; 
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, .icon-btn, .tab-btn, .auth-segment-btn, .auth-verify-btn, .auth-submit-btn {
+      touch-action: manipulation;
+      min-height: 40px;
     }
     
-    .app-shell { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 20px; }
+    .app-shell {
+      width: 100%;
+      max-width: 860px;
+      min-width: 0;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    #authenticatedAppShell,
+    .tab-content,
+    .settings-section,
+    .auth-shell,
+    .auth-card,
+    .order-sub-section,
+    .order-sub-body,
+    .profit-section-card,
+    .dist-node-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    img, svg, canvas, video {
+      max-width: 100%;
+    }
 
      
      
@@ -213,12 +259,16 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.75);
-      z-index: 10005;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: rgba(15, 23, 42, 0.78);
+      z-index: 10050;
       justify-content: center;
       align-items: center;
       padding: 16px;
       backdrop-filter: blur(4px);
+      overscroll-behavior: none;
     }
     .signature-modal.active {
       display: flex;
@@ -236,20 +286,35 @@
       overflow: hidden;
     }
     .signature-dialog-header {
-      padding: 12px 18px;
+      flex-shrink: 0;
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px 16px;
       background: #FFFFFF;
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .signature-dialog-header .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .signature-canvas-box {
       position: relative;
       background: #FAFAFA;
       width: 100%;
       height: 280px;
+      flex: 1 1 auto;
       touch-action: none !important;
+      -webkit-user-select: none;
+      user-select: none;
       cursor: crosshair;
+      overflow: hidden;
     }
     .signature-canvas-box canvas {
       width: 100%;
@@ -259,8 +324,8 @@
     }
     .signature-date-watermark {
       position: absolute;
-      right: 12px;
-      bottom: 8px;
+      right: 14px;
+      bottom: max(12px, env(safe-area-inset-bottom));
       font-size: 11px;
       font-family: monospace;
       color: #94A3B8;
@@ -272,7 +337,7 @@
       position: absolute;
       left: 24px;
       right: 24px;
-      bottom: 40px;
+      bottom: max(42px, calc(env(safe-area-inset-bottom) + 32px));
       height: 1px;
       border-bottom: 1px dashed #CBD5E1;
       pointer-events: none;
@@ -284,15 +349,17 @@
         padding: 0 !important;
       }
       .signature-dialog {
-        width: 100vw !important;
-        max-width: 100vw !important;
+        width: 100% !important;
+        max-width: 100% !important;
         height: 100vh !important;
-        max-height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
         border-radius: 0 !important;
         border: none !important;
       }
       .signature-canvas-box {
-        height: calc(100vh - 120px) !important;
+        height: auto !important;
+        flex: 1 1 auto !important;
       }
     }
 
@@ -5062,6 +5129,68 @@
 
           <div class="input-row">
             <div class="input-col">
+              <label class="form-label">證件號碼</label>
+              <input type="text" id="distSelfIdOrPassport" class="login-input" placeholder="身分證字號或護照號碼" style="text-transform:uppercase; font-family:monospace;" oninput="triggerDistSelfAutoSave()">
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-col">
+              <label class="form-label">公司抬頭</label>
+              <input type="text" id="distSelfCompanyTitle" class="login-input" placeholder="公司註冊請填寫完整法定名稱" oninput="triggerDistSelfAutoSave()">
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-col">
+              <label class="form-label">公司統編</label>
+              <input type="text" id="distSelfCompanyTaxId" class="login-input" maxlength="8" placeholder="8 碼統一編號" oninput="triggerDistSelfAutoSave()">
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-col">
+              <label class="form-label">負責人</label>
+              <input type="text" id="distSelfCompanyOwner" class="login-input" placeholder="公司法定代表人姓名" oninput="triggerDistSelfAutoSave()">
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-col">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label class="form-label" style="margin-bottom:0;">證件正反</label>
+                <button type="button" class="icon-btn" onclick="document.getElementById('fileDistSelfIdCard').click()" title="補件上傳證件正反面">
+                  <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                </button>
+              </div>
+              <input type="file" id="fileDistSelfIdCard" accept="image/*" multiple style="display:none;" onchange="handleDistSelfDocUpload(this, 'idCard')">
+              <div class="auth-file-box" style="background:#FAFBFD;">
+                <div id="previewDistSelfIdCard" class="auth-file-preview-strip">
+                  <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無照片</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-col">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label class="form-label" style="margin-bottom:0;">公司營登</label>
+                <button type="button" class="icon-btn" onclick="document.getElementById('fileDistSelfLicense').click()" title="補件上傳營登文件">
+                  <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                </button>
+              </div>
+              <input type="file" id="fileDistSelfLicense" accept="image/*,.pdf" multiple style="display:none;" onchange="handleDistSelfDocUpload(this, 'license')">
+              <div class="auth-file-box" style="background:#FAFBFD;">
+                <div id="previewDistSelfLicense" class="auth-file-preview-strip">
+                  <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無檔案</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-col">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                 <label class="form-label" style="margin-bottom:0;">存摺封面</label>
                 <div style="display:flex; gap:6px;">
@@ -5077,6 +5206,40 @@
               <input type="file" id="fileDistSelfBank" accept="image/*" multiple style="display:none;" onchange="handleDistSelfBankPhoto(this)">
               <div class="auth-file-box" style="background:#FAFBFD;">
                 <div id="previewDistSelfBank" class="auth-file-preview-strip">
+                  <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無照片</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-col">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label class="form-label" style="margin-bottom:0;">印鑑大小章</label>
+                <button type="button" class="icon-btn" onclick="document.getElementById('fileDistSelfSeal').click()" title="補件上傳印鑑章或公司大小章">
+                  <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                </button>
+              </div>
+              <input type="file" id="fileDistSelfSeal" accept="image/*" multiple style="display:none;" onchange="handleDistSelfDocUpload(this, 'seal')">
+              <div class="auth-file-box" style="background:#FAFBFD;">
+                <div id="previewDistSelfSeal" class="auth-file-preview-strip">
+                  <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無照片</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-col">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label class="form-label" style="margin-bottom:0;">正面自拍</label>
+                <button type="button" class="icon-btn" onclick="document.getElementById('fileDistSelfPhoto').click()" title="補件上傳正面自拍照">
+                  <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                </button>
+              </div>
+              <input type="file" id="fileDistSelfPhoto" accept="image/*" style="display:none;" onchange="handleDistSelfDocUpload(this, 'photo')">
+              <div class="auth-file-box" style="background:#FAFBFD;">
+                <div id="previewDistSelfPhoto" class="auth-file-preview-strip">
                   <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無照片</span>
                 </div>
               </div>
@@ -5895,7 +6058,7 @@
   </div> 
 
 
-<div id="signatureModal" class="signature-modal" onclick="closeSignaturePadModal()">
+<div id="signatureModal" class="signature-modal">
   <div class="signature-dialog" onclick="event.stopPropagation()">
     <div class="signature-dialog-header">
       <div style="font-weight:800; font-size:15px; color:var(--text); display:flex; align-items:center; gap:6px;">
@@ -6060,87 +6223,153 @@
   let sigCtx = null;
   let isSigDrawing = false;
   let hasSigDrawn = false;
+  let sigResizeHandler = null;
+
+  function resizeSignatureCanvasPreserve() {
+    sigCanvas = document.getElementById('signatureCanvas');
+    const box = document.getElementById('signatureCanvasBox');
+    if (!sigCanvas || !box) return;
+    const rect = box.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+
+    if (sigCanvas.width === targetW && sigCanvas.height === targetH) return;
+
+    let snapshot = null;
+    if (hasSigDrawn && sigCanvas.width > 0 && sigCanvas.height > 0) {
+      snapshot = sigCanvas.toDataURL('image/png');
+    }
+
+    sigCanvas.width = targetW;
+    sigCanvas.height = targetH;
+    sigCtx = sigCanvas.getContext('2d');
+    sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sigCtx.strokeStyle = '#0F172A';
+    sigCtx.lineWidth = 2.6;
+    sigCtx.lineCap = 'round';
+    sigCtx.lineJoin = 'round';
+
+    if (snapshot) {
+      const img = new Image();
+      img.onload = function() {
+        if (sigCtx) sigCtx.drawImage(img, 0, 0, rect.width, rect.height);
+      };
+      img.src = snapshot;
+    }
+  }
 
   function initSignatureCanvas() {
     sigCanvas = document.getElementById('signatureCanvas');
     if (!sigCanvas) return;
-    sigCtx = sigCanvas.getContext('2d');
+    resizeSignatureCanvasPreserve();
 
-    const box = document.getElementById('signatureCanvasBox');
-    const rect = box.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-
-    sigCanvas.width = rect.width * dpr;
-    sigCanvas.height = rect.height * dpr;
-    sigCtx.scale(dpr, dpr);
-
-    sigCtx.strokeStyle = '#0F172A';
-    sigCtx.lineWidth = 2.5;
-    sigCtx.lineCap = 'round';
-    sigCtx.lineJoin = 'round';
-
-    const getPos = (e) => {
+    const getPos = function(e) {
       const b = sigCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - b.left, y: clientY - b.top };
+      const clientX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+      const clientY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - b.left,
+        y: clientY - b.top
+      };
     };
 
-    const startDraw = (e) => {
+    const startDraw = function(e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.pointerId !== undefined && sigCanvas.setPointerCapture) {
+        try { sigCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+      }
       isSigDrawing = true;
       hasSigDrawn = true;
       const pos = getPos(e);
       sigCtx.beginPath();
       sigCtx.moveTo(pos.x, pos.y);
-      e.preventDefault();
+      sigCtx.lineTo(pos.x + 0.1, pos.y + 0.1);
+      sigCtx.stroke();
+      if (e.cancelable) e.preventDefault();
     };
 
-    const draw = (e) => {
+    const draw = function(e) {
       if (!isSigDrawing) return;
       const pos = getPos(e);
       sigCtx.lineTo(pos.x, pos.y);
       sigCtx.stroke();
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
     };
 
-    const stopDraw = () => { isSigDrawing = false; };
+    const stopDraw = function(e) {
+      if (!isSigDrawing) return;
+      isSigDrawing = false;
+      if (e && e.pointerId !== undefined && sigCanvas.releasePointerCapture) {
+        try { sigCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+    };
 
-    sigCanvas.onmousedown = startDraw;
-    sigCanvas.onmousemove = draw;
-    window.onmouseup = stopDraw;
+    if (window.PointerEvent) {
+      sigCanvas.onpointerdown = startDraw;
+      sigCanvas.onpointermove = draw;
+      sigCanvas.onpointerup = stopDraw;
+      sigCanvas.onpointercancel = stopDraw;
+    } else {
+      sigCanvas.onmousedown = startDraw;
+      sigCanvas.onmousemove = draw;
+      window.onmouseup = stopDraw;
+      sigCanvas.ontouchstart = startDraw;
+      sigCanvas.ontouchmove = draw;
+      window.ontouchend = stopDraw;
+    }
 
-    sigCanvas.ontouchstart = startDraw;
-    sigCanvas.ontouchmove = draw;
-    window.ontouchend = stopDraw;
+    if (sigResizeHandler) {
+      window.removeEventListener('resize', sigResizeHandler);
+      window.removeEventListener('orientationchange', sigResizeHandler);
+    }
+    sigResizeHandler = function() {
+      const modal = document.getElementById('signatureModal');
+      if (modal && modal.classList.contains('active')) {
+        resizeSignatureCanvasPreserve();
+      }
+    };
+    window.addEventListener('resize', sigResizeHandler);
+    window.addEventListener('orientationchange', sigResizeHandler);
   }
 
   function openSignaturePadModal() {
     const modal = document.getElementById('signatureModal');
     if (!modal) return;
     modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
 
-    
     const now = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    regSignatureWesternDate = `西元 ${now.getFullYear()} 年 ${pad(now.getMonth() + 1)} 月 ${pad(now.getDate())} 日 ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    const pad = function(n) { return String(n).padStart(2, '0'); };
+    regSignatureWesternDate = '西元 ' + now.getFullYear() + ' 年 ' + pad(now.getMonth() + 1) + ' 月 ' + pad(now.getDate()) + ' 日 ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
 
     const dateWatermark = document.getElementById('signatureCanvasDateStamp');
     if (dateWatermark) dateWatermark.innerText = regSignatureWesternDate;
 
-    setTimeout(() => {
-      initSignatureCanvas();
-      clearSignatureCanvas();
-    }, 60);
+    requestAnimationFrame(function() {
+      setTimeout(function() {
+        initSignatureCanvas();
+        clearSignatureCanvas();
+      }, 80);
+    });
   }
 
   function closeSignaturePadModal() {
     const modal = document.getElementById('signatureModal');
     if (modal) modal.classList.remove('active');
+    document.body.style.overflow = '';
   }
 
   function clearSignatureCanvas() {
     if (!sigCanvas || !sigCtx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    sigCtx.save();
+    sigCtx.setTransform(1, 0, 0, 1, 0, 0);
     sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    sigCtx.restore();
+    sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     hasSigDrawn = false;
   }
 
@@ -8012,118 +8241,173 @@
   
   
   
+  const REG_LOCAL_DRAFT_KEY = 'YCH_DISTRIBUTOR_REG_LOCAL_DRAFT_V1';
   let regAutoSaveTimer = null;
-  let regCurrentDraftRowId = null;
 
   function triggerRegAutoSaveDebounced() {
     const indicator = document.getElementById('regAutoSaveIndicator');
     if (indicator) {
-      indicator.innerHTML = '<span style="color:var(--text-muted);"><i class="ph ph-circle-notch ph-spin"></i> 輸入中...</span>';
+      indicator.innerHTML = '<span style="color:var(--text-muted);"><i class="ph ph-circle-notch ph-spin"></i> 暫存中...</span>';
     }
     if (regAutoSaveTimer) clearTimeout(regAutoSaveTimer);
-    regAutoSaveTimer = setTimeout(performSilentRegAutoSave, 1000);
+    regAutoSaveTimer = setTimeout(performSilentRegAutoSave, 400);
   }
 
-  async function performSilentRegAutoSave() {
-    const email = (document.getElementById('regEmail')?.value || '').trim();
-    const phone = (document.getElementById('regPhone')?.value || '').trim();
-    const memberName = (document.getElementById('regMemberName')?.value || '').trim();
-    const distId = document.getElementById('regDistributorId')?.value || '';
+  function performSilentRegAutoSave() {
     const indicator = document.getElementById('regAutoSaveIndicator');
+    const selCountry = document.getElementById('regCountryCode');
+    const selCountryOpt = selCountry ? selCountry.selectedOptions[0] : null;
+    const iso = selCountryOpt ? (selCountryOpt.getAttribute('data-iso') || 'TW') : 'TW';
 
-    const hasAnyFile = !!(
-      regIdCardFrontImage || regIdCardBackImage || regSelfieImage ||
-      (regLicenseImages && regLicenseImages.length > 0) ||
-      (regBankImages && regBankImages.length > 0) ||
-      (regCompanySealImages && regCompanySealImages.length > 0)
-    );
-    
-    if (!email && !phone && !memberName && !hasAnyFile) {
-      if (indicator) indicator.innerHTML = '';
-      return;
-    }
-
-    const countryCode = document.getElementById('regCountryCode')?.value || '+886';
-    const selCountryOpt = document.getElementById('regCountryCode')?.selectedOptions[0];
-    const iso = selCountryOpt ? selCountryOpt.getAttribute('data-iso') : 'TW';
-
-    const payload = {
-      _rowId: regCurrentDraftRowId,
+    const textDraft = {
       identityType: document.getElementById('regIdentityType')?.value || '個人',
-      memberName: memberName,
-      countryCode: iso,
-      phone: phone ? `(${countryCode})${phone}` : '',
-      email: email,
-      address: (document.getElementById('regAddress')?.value || '').trim(),
-      birthday: (document.getElementById('regBirthday')?.value || '').trim().replace(/-/g, '/'),
-      idOrPassportNumber: (document.getElementById('regIdOrPassportNumber')?.value || '').trim().toUpperCase(),
-      companyTitle: (document.getElementById('regCompanyTitle')?.value || '').trim(),
-      companyTaxId: (document.getElementById('regCompanyTaxId')?.value || '').trim(),
-      companyOwner: (document.getElementById('regCompanyOwner')?.value || '').trim(),
-      bankCode: (document.getElementById('regBankCode')?.value || '').trim(),
-      bankAccount: (document.getElementById('regBankAccount')?.value || '').trim(),
-      referrerId: (document.getElementById('regReferrerId')?.value || 'TW-NAMIS').trim(),
-      distId: distId,
-      contractSigned: document.getElementById('regContractAgreement')?.checked || false,
-      signatureImage: regSignatureImageBase64 || '',
-      idCardFrontImage: regIdCardFrontImage ? (regBase64ToDriveUrlMap.get(regIdCardFrontImage) || regIdCardFrontImage) : '',
-      idCardBackImage: regIdCardBackImage ? (regBase64ToDriveUrlMap.get(regIdCardBackImage) || regIdCardBackImage) : '',
-      idCardSync: true,
-      licenseImages: (regLicenseImages || []).map(src => regBase64ToDriveUrlMap.get(src) || src),
-      licenseSync: true,
-      bankImages: (regBankImages || []).map(src => regBase64ToDriveUrlMap.get(src) || src),
-      bankSync: true,
-      companySealImages: (regCompanySealImages || []).map(src => regBase64ToDriveUrlMap.get(src) || src),
-      companySealSync: true,
-      photoImage: regSelfieImage ? (regBase64ToDriveUrlMap.get(regSelfieImage) || regSelfieImage) : '',
-      photoSync: true,
-      isAutoSave: true
+      memberName: document.getElementById('regMemberName')?.value || '',
+      countryIso: iso,
+      phone: document.getElementById('regPhone')?.value || '',
+      email: document.getElementById('regEmail')?.value || '',
+      address: document.getElementById('regAddress')?.value || '',
+      birthday: document.getElementById('regBirthday')?.value || '',
+      idOrPassportNumber: document.getElementById('regIdOrPassportNumber')?.value || '',
+      companyTitle: document.getElementById('regCompanyTitle')?.value || '',
+      companyTaxId: document.getElementById('regCompanyTaxId')?.value || '',
+      companyOwner: document.getElementById('regCompanyOwner')?.value || '',
+      bankCode: document.getElementById('regBankCode')?.value || '',
+      bankAccount: document.getElementById('regBankAccount')?.value || '',
+      referrerId: document.getElementById('regReferrerId')?.value || 'TW-NAMIS',
+      contractAgreed: document.getElementById('regContractAgreement')?.checked || false,
+      signatureWesternDate: regSignatureWesternDate || ''
     };
-    if (indicator) {
-      indicator.innerHTML = '<span style="color:var(--accent);"><i class="ph ph-circle-notch ph-spin"></i> 自動儲存中...</span>';
-    }
+
+    const fullDraft = Object.assign({}, textDraft, {
+      idCardFrontImage: regIdCardFrontImage || '',
+      idCardBackImage: regIdCardBackImage || '',
+      licenseImages: regLicenseImages || [],
+      bankImages: regBankImages || [],
+      companySealImages: regCompanySealImages || [],
+      selfieImage: regSelfieImage || '',
+      signatureImage: regSignatureImageBase64 || ''
+    });
+
     try {
-      const res = await apiCall('autoSaveDistributorDraft', payload);
-      if (res && res.status === 'success' && res.data) {
-        if (res.data._rowId) regCurrentDraftRowId = res.data._rowId;
-        if (regIdCardFrontImage && regIdCardFrontImage.startsWith('data:image') && res.data.idCardFrontUrl) {
-          regBase64ToDriveUrlMap.set(regIdCardFrontImage, res.data.idCardFrontUrl);
-        }
-        if (regIdCardBackImage && regIdCardBackImage.startsWith('data:image') && res.data.idCardBackUrl) {
-          regBase64ToDriveUrlMap.set(regIdCardBackImage, res.data.idCardBackUrl);
-        }
-        if (Array.isArray(res.data.licenseUrlsList)) {
-          regLicenseImages.forEach((src, i) => {
-            if (src && src.startsWith('data:') && res.data.licenseUrlsList[i]) {
-              regBase64ToDriveUrlMap.set(src, res.data.licenseUrlsList[i]);
+      localStorage.setItem(REG_LOCAL_DRAFT_KEY, JSON.stringify(fullDraft));
+    } catch (quotaErr) {
+      try {
+        localStorage.setItem(REG_LOCAL_DRAFT_KEY, JSON.stringify(textDraft));
+      } catch (e2) {}
+    }
+
+    if (indicator) {
+      indicator.innerHTML = '<span style="color:var(--success); font-weight:700;"><i class="ph ph-check-circle"></i> 本機已暫存</span>';
+      setTimeout(function() { if (indicator) indicator.innerHTML = ''; }, 2500);
+    }
+  }
+
+  function restoreRegLocalDraft() {
+    try {
+      const raw = localStorage.getItem(REG_LOCAL_DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return;
+
+      const setVal = function(id, v) {
+        const el = document.getElementById(id);
+        if (el && v !== undefined && v !== null) el.value = v;
+      };
+
+      if (d.countryIso) {
+        const sel = document.getElementById('regCountryCode');
+        if (sel) {
+          for (let i = 0; i < sel.options.length; i++) {
+            if (sel.options[i].getAttribute('data-iso') === d.countryIso) {
+              sel.selectedIndex = i;
+              break;
             }
-          });
-        }
-        if (Array.isArray(res.data.bankUrlsList)) {
-          regBankImages.forEach((src, i) => {
-            if (src && src.startsWith('data:image') && res.data.bankUrlsList[i]) {
-              regBase64ToDriveUrlMap.set(src, res.data.bankUrlsList[i]);
-            }
-          });
-        }
-        if (Array.isArray(res.data.companySealUrlsList)) {
-          regCompanySealImages.forEach((src, i) => {
-            if (src && src.startsWith('data:image') && res.data.companySealUrlsList[i]) {
-              regBase64ToDriveUrlMap.set(src, res.data.companySealUrlsList[i]);
-            }
-          });
-        }
-        if (regSelfieImage && regSelfieImage.startsWith('data:image') && res.data.photoUrl) {
-          regBase64ToDriveUrlMap.set(regSelfieImage, res.data.photoUrl);
-        }
-        if (indicator) {
-          indicator.innerHTML = '<span style="color:var(--success); font-weight:700;"><i class="ph ph-check-circle"></i> 已自動同步</span>';
-          setTimeout(() => { if (indicator) indicator.innerHTML = ''; }, 3000);
+          }
         }
       }
-    } catch (e) {
-      if (indicator) indicator.innerHTML = '<span style="color:var(--text-muted);">本機已暫存</span>';
-    }
+
+      setVal('regIdentityType', d.identityType || '個人');
+      handleRegIdentityChange();
+      updateIdOrPassportFieldUI();
+
+      setVal('regMemberName', d.memberName || '');
+      setVal('regPhone', d.phone || '');
+      setVal('regEmail', d.email || '');
+      setVal('regAddress', d.address || '');
+      setVal('regBirthday', d.birthday || '');
+      setVal('regIdOrPassportNumber', d.idOrPassportNumber || '');
+      setVal('regCompanyTitle', d.companyTitle || '');
+      setVal('regCompanyTaxId', d.companyTaxId || '');
+      setVal('regCompanyOwner', d.companyOwner || '');
+      setVal('regBankCode', d.bankCode || '');
+      setVal('regBankAccount', d.bankAccount || '');
+      if (d.referrerId) setVal('regReferrerId', d.referrerId);
+
+      const agreeEl = document.getElementById('regContractAgreement');
+      if (agreeEl) agreeEl.checked = Boolean(d.contractAgreed);
+
+      if (d.idCardFrontImage) {
+        regIdCardFrontImage = d.idCardFrontImage;
+        renderSingleRegPreview('previewRegIdFront', regIdCardFrontImage, function() {
+          regIdCardFrontImage = '';
+          renderSingleRegPreview('previewRegIdFront', '', null);
+          triggerRegAutoSaveDebounced();
+        });
+      }
+      if (d.idCardBackImage) {
+        regIdCardBackImage = d.idCardBackImage;
+        renderSingleRegPreview('previewRegIdBack', regIdCardBackImage, function() {
+          regIdCardBackImage = '';
+          renderSingleRegPreview('previewRegIdBack', '', null);
+          triggerRegAutoSaveDebounced();
+        });
+      }
+      if (Array.isArray(d.licenseImages) && d.licenseImages.length > 0) {
+        regLicenseImages = d.licenseImages;
+        renderRegFileStrip('previewRegLicense', regLicenseImages);
+      }
+      if (Array.isArray(d.bankImages) && d.bankImages.length > 0) {
+        regBankImages = d.bankImages;
+        renderRegFileStrip('previewRegBank', regBankImages);
+      }
+      if (Array.isArray(d.companySealImages) && d.companySealImages.length > 0) {
+        regCompanySealImages = d.companySealImages;
+        renderRegFileStrip('previewRegCompanySeal', regCompanySealImages);
+      }
+      if (d.selfieImage) {
+        regSelfieImage = d.selfieImage;
+        renderSingleRegPreview('previewRegSelfie', regSelfieImage, function() {
+          regSelfieImage = '';
+          renderSingleRegPreview('previewRegSelfie', '', null);
+          triggerRegAutoSaveDebounced();
+        });
+      }
+      if (d.signatureImage) {
+        regSignatureImageBase64 = d.signatureImage;
+        regSignatureWesternDate = d.signatureWesternDate || '';
+        const previewBox = document.getElementById('signaturePreviewBox');
+        const thumbImg = document.getElementById('imgSignatureThumb');
+        const timeLabel = document.getElementById('signTimestampLabel');
+        const badgeStatus = document.getElementById('badgeSignStatus');
+        const btnPdf = document.getElementById('btnOpenContractPdf');
+        const dateStampText = document.getElementById('signDateStampText');
+        if (previewBox) previewBox.style.display = 'flex';
+        if (thumbImg) thumbImg.src = regSignatureImageBase64;
+        if (timeLabel) timeLabel.innerText = regSignatureWesternDate;
+        if (badgeStatus) {
+          badgeStatus.innerText = '已完成手寫簽名';
+          badgeStatus.style.color = 'var(--success)';
+          badgeStatus.style.background = '#ECFDF5';
+          badgeStatus.style.borderColor = '#A7F3D0';
+        }
+        if (btnPdf) btnPdf.style.display = 'inline-flex';
+        if (dateStampText) dateStampText.innerText = regSignatureWesternDate;
+      }
+    } catch (e) {}
+  }
+
+  function clearRegLocalDraft() {
+    try { localStorage.removeItem(REG_LOCAL_DRAFT_KEY); } catch (e) {}
   }
 
   
@@ -8340,6 +8624,7 @@
     try {
       const res = await apiCall('registerDistributor', payload);
       if (res && res.status === 'success') {
+        clearRegLocalDraft();
         showToast(res.data.message || '註冊成功！資料已提交審核');
         
         setTimeout(() => {
@@ -8374,6 +8659,57 @@
     tab9: '撥款'
   };
 
+  function isPendingAuditSession() {
+    const session = getActiveDistributorSession() || {};
+    const myId = String(session.memberId || '').trim();
+    if (!myId || isHeadquartersUser()) return false;
+    const matched = (typeof memberCache !== 'undefined' && Array.isArray(memberCache))
+      ? memberCache.find(function(m) { return String(m.memberId || '').trim() === myId; })
+      : null;
+    const st = String((matched && matched.status) || session.status || '').trim();
+    return (st === '審核中' || st === '失效');
+  }
+
+  function getSessionAuditStatus() {
+    const session = getActiveDistributorSession() || {};
+    const myId = String(session.memberId || '').trim();
+    if (!myId || isHeadquartersUser()) return '有效';
+    const matched = (typeof memberCache !== 'undefined' && Array.isArray(memberCache))
+      ? memberCache.find(function(m) { return String(m.memberId || '').trim() === myId; })
+      : null;
+    return String((matched && matched.status) || session.status || '審核中').trim();
+  }
+
+  function renderPendingAuditNoticeBanner() {
+    const appShell = document.getElementById('authenticatedAppShell');
+    if (!appShell) return;
+    const session = getActiveDistributorSession() || {};
+    const myId = String(session.memberId || '').trim();
+    const st = getSessionAuditStatus();
+    const isRestricted = (!isHeadquartersUser() && (st === '審核中' || st === '失效'));
+    let banner = document.getElementById('pendingAuditGlobalBanner');
+
+    if (!isRestricted) {
+      if (banner) banner.style.display = 'none';
+      return;
+    }
+
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'pendingAuditGlobalBanner';
+      banner.style.cssText = 'background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:10px; padding:12px 16px; display:flex; align-items:flex-start; gap:10px; color:#92400E; font-size:13px; line-height:1.6; box-shadow:0 2px 8px rgba(245, 158, 11, 0.12);';
+      appShell.insertBefore(banner, appShell.firstChild);
+    }
+    banner.style.display = 'flex';
+    if (st === '審核中') {
+      banner.innerHTML = '<i class="ph ph-clock-countdown" style="font-size:20px; color:#D97706; flex-shrink:0; margin-top:2px;"></i>' +
+        '<div><strong>帳號審核中通知：</strong>目前您的編號 <span style="font-family:monospace; font-weight:800; background:#FFFFFF; border:1px solid #FDE68A; padding:1px 6px; border-radius:4px;">' + myId + '</span> 還在審核中，僅開放「經銷」頁進行資料編輯與證照存摺補件，審核通過後將會自動開通系統其餘功能。</div>';
+    } else {
+      banner.innerHTML = '<i class="ph ph-warning-circle" style="font-size:20px; color:#DC2626; flex-shrink:0; margin-top:2px;"></i>' +
+        '<div><strong>帳號失效通知：</strong>目前您的編號 <span style="font-family:monospace; font-weight:800; background:#FFFFFF; border:1px solid #FECACA; padding:1px 6px; border-radius:4px;">' + myId + '</span> 為失效狀態，請聯繫總部人員協助確認。</div>';
+    }
+  }
+
   function getCurrentUserPermissions() {
     const session = getActiveDistributorSession() || {};
     const userId = String(session.memberId || '').trim().toUpperCase();
@@ -8382,16 +8718,26 @@
       ? { tab1: 'edit', tab2: 'edit', tab3: 'edit', tab4: 'edit', tab5: 'edit', tab6: 'edit', tab7: 'edit', tab8: 'edit', tab9: 'view' }
       : { tab1: 'view', tab2: 'view', tab3: 'view', tab4: 'view', tab5: 'edit', tab6: 'view', tab7: 'edit', tab8: 'none', tab9: 'none' };
 
-    if (session.permissions && typeof session.permissions === 'object') {
-      const merged = Object.assign({}, fallback, session.permissions);
-      if (!isHq) merged.tab8 = 'none';
-      if (userId === 'TW-NAMIS') {
-        merged.tab8 = 'edit';
-        merged.tab9 = 'edit';
-      }
-      return merged;
+    const st = getSessionAuditStatus();
+    
+    if (!isHq && st === '審核中') {
+      return { tab1: 'none', tab2: 'none', tab3: 'none', tab4: 'none', tab5: 'none', tab6: 'none', tab7: 'edit', tab8: 'none', tab9: 'none' };
     }
-    return fallback;
+    if (!isHq && st === '失效') {
+      return { tab1: 'none', tab2: 'none', tab3: 'none', tab4: 'none', tab5: 'none', tab6: 'none', tab7: 'view', tab8: 'none', tab9: 'none' };
+    }
+
+    let merged = Object.assign({}, fallback);
+    if (session.permissions && typeof session.permissions === 'object') {
+      merged = Object.assign({}, fallback, session.permissions);
+    }
+
+    if (!isHq) merged.tab8 = 'none';
+    if (userId === 'TW-NAMIS') {
+      merged.tab8 = 'edit';
+      merged.tab9 = 'edit';
+    }
+    return merged;
   }
 
   function getTabPermission(tabId) {
@@ -8438,12 +8784,19 @@
     if (authScreen) authScreen.style.display = 'none';
     if (appShell) {
       appShell.style.display = 'flex';
+      renderPendingAuditNoticeBanner();
       applyTabVisibilityAndPermissions();
       const perms = getCurrentUserPermissions();
-      const tabIds = ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6', 'tab7', 'tab8'];
+      const tabIds = ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6', 'tab7', 'tab8', 'tab9'];
       const firstTab = tabIds.find(t => (t === 'tab8' ? isHeadquartersUser() && perms[t] !== 'none' : perms[t] !== 'none')) || 'tab1';
       const targetBtn = document.querySelector(`.tab-btn[onclick*="'${firstTab}'"]`);
       switchTab(firstTab, targetBtn);
+      if (getSessionAuditStatus() === '審核中') {
+        const myId = (distributorInfo && distributorInfo.memberId) || (getActiveDistributorSession() || {}).memberId || '';
+        setTimeout(function() {
+          showToast('目前您的編號 [' + myId + '] 還在審核中，僅開放經銷頁編輯補件，審核後將會開通系統');
+        }, 400);
+      }
     }
   }
 
@@ -8464,6 +8817,7 @@
 
   function checkExistingSession() {
     initCountryCodeDropdowns();
+    restoreRegLocalDraft();
     autoComputeDistributorId();
     const sessionStr = localStorage.getItem('YCH_DISTRIBUTOR_SESSION');
     if (sessionStr) {
@@ -9909,9 +10263,10 @@
 
     const kwElement = document.getElementById('filterKeyword');
     const kw = kwElement ? kwElement.value.trim().toLowerCase() : '';
+    const isPending = isPendingAuditSession();
     const tab1Perm = getTabPermission('tab1');
-    const canEditInv = (tab1Perm === 'edit');
-    const canRestockInv = (tab1Perm === 'edit' || tab1Perm === 'view');
+    const canEditInv = !isPending && (tab1Perm === 'edit');
+    const canRestockInv = !isPending && (tab1Perm === 'edit' || tab1Perm === 'view');
 
     
     const masterList = getMasterInventoryItems();
@@ -10191,9 +10546,10 @@
 
     if (!form) return;
 
+    const isPending = isPendingAuditSession();
     const tab2Perm = getTabPermission('tab2');
-    const isHQ = (tab2Perm === 'edit');
-    const canViewMall = (tab2Perm === 'edit' || tab2Perm === 'view');
+    const isHQ = !isPending && (tab2Perm === 'edit');
+    const canViewMall = !isPending && (tab2Perm === 'edit' || tab2Perm === 'view');
     const btnSubmit = document.getElementById('btnSubmitMall');
     const eraserIcon = form.querySelector('.ph-eraser');
     const wandIcon = form.querySelector('.ph-magic-wand');
@@ -12375,17 +12731,21 @@
         isMemberLoaded = true;
         const curSession = getActiveDistributorSession();
         if (curSession && curSession.memberId) {
-          const me = memberCache.find(m => String(m.memberId || '').trim() === String(curSession.memberId || '').trim());
-          if (me && me.permissions) {
-            try {
-              const parsedPerms = (typeof me.permissions === 'string') ? JSON.parse(me.permissions) : me.permissions;
-              if (parsedPerms && typeof parsedPerms === 'object') {
-                curSession.permissions = parsedPerms;
-                localStorage.setItem('YCH_DISTRIBUTOR_SESSION', JSON.stringify(curSession));
-              }
-            } catch (e) {}
+          const me = memberCache.find(function(m) { return String(m.memberId || '').trim() === String(curSession.memberId || '').trim(); });
+          if (me) {
+            if (me.status) curSession.status = me.status;
+            if (me.permissions) {
+              try {
+                const parsedPerms = (typeof me.permissions === 'string') ? JSON.parse(me.permissions) : me.permissions;
+                if (parsedPerms && typeof parsedPerms === 'object') {
+                  curSession.permissions = parsedPerms;
+                }
+              } catch (e) {}
+            }
+            localStorage.setItem('YCH_DISTRIBUTOR_SESSION', JSON.stringify(curSession));
           }
         }
+        renderPendingAuditNoticeBanner();
         applyTabVisibilityAndPermissions();
         renderMemberList();
       } else {
@@ -13341,7 +13701,7 @@
             </div>
            <div class="order-header-right" style="display: flex; gap: 8px; align-items: center;" onclick="event.stopPropagation()">
               <div style="display: flex; align-items: center; gap: 4px;">
-                <select class="filter-input" ${getTabPermission('tab4') === 'none' ? 'disabled style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; background: var(--bg) !important; cursor: not-allowed;"' : 'style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; cursor: pointer;"'} onchange="instantUpdateOrderStatus('${order.orderId}', this.value, this)">
+                <select class="filter-input" ${(isPendingAuditSession() || getTabPermission('tab4') === 'none') ? 'disabled style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; background: var(--bg) !important; cursor: not-allowed;"' : 'style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; cursor: pointer;"'} onchange="instantUpdateOrderStatus('${order.orderId}', this.value, this)">
                   ${availableStatusList.map(s => `<option value="${s.name}" ${s.name === curStatus ? 'selected' : ''}>${s.name}</option>`).join('')}
                 </select>
                 <span id="status-spinner-${order.orderId}" style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;"></span>
@@ -13638,9 +13998,10 @@
 
     if (!form) return;
 
+    const isPending = isPendingAuditSession();
     const tab4Perm = getTabPermission('tab4');
-    const isFullEdit = (tab4Perm === 'edit');
-    const canChangeStatusOnly = (tab4Perm === 'view');
+    const isFullEdit = !isPending && (tab4Perm === 'edit');
+    const canChangeStatusOnly = !isPending && (tab4Perm === 'view');
     const btnSubmitOrder = document.getElementById('btnSubmitOrder');
     const btnLockItem = document.getElementById('btnToggleItemLock');
     const eraserIcon = form.querySelector('.ph-eraser');
@@ -17298,11 +17659,17 @@
     const statusEl = document.getElementById('distRefreshStatus');
     if (statusEl) statusEl.innerHTML = '<i class="ph ph-circle-notch ph-spin"></i> 同步中...';
 
-    // 🔒 確保個人帳號檔案卡片預設維持收合狀態
+    // 審核中經銷商自動展開「個人檔案」方便立即編輯補件；已通過審核則預設維持收合
     const secProfile = document.getElementById('secDistSelfProfile');
     const iconProfile = document.getElementById('iconSecDistSelfProfile');
-    if (secProfile) secProfile.classList.remove('open');
-    if (iconProfile) iconProfile.className = 'ph ph-caret-down';
+    const isAuditPending = (getSessionAuditStatus() === '審核中');
+    if (secProfile) {
+      if (isAuditPending) secProfile.classList.add('open');
+      else secProfile.classList.remove('open');
+    }
+    if (iconProfile) {
+      iconProfile.className = isAuditPending ? 'ph ph-caret-up' : 'ph ph-caret-down';
+    }
 
     // 確保會員與訂單快取就緒
     if (!isMemberLoaded || forceReload) await loadMemberList(forceReload);
@@ -17489,15 +17856,45 @@
     // 回填修改歷程日誌 (K 欄)
     renderGenericLogBox('distSelfLogView', me.memLog || '');
 
-    // 狀態徽章
+    // 回填補件欄位與圖檔預覽（允許「審核中」與「有效」經銷商編輯補件，僅「失效」帳號封印）
+    setEditableVal('distSelfIdOrPassport', me.idOrPassportNumber || '');
+    setEditableVal('distSelfCompanyTitle', me.companyTitle || '');
+    setEditableVal('distSelfCompanyTaxId', me.companyTaxId || '');
+    setEditableVal('distSelfCompanyOwner', me.companyOwner || '');
+    initDistSelfSupplementFiles(me);
+
+    const st = me.status || '有效';
+    const isSelfLocked = (!isHeadquartersUser() && st === '失效');
+    const profileSec = document.getElementById('secDistSelfProfile');
+    if (profileSec) {
+      ['distSelfName', 'distSelfPhone', 'distSelfEmail', 'distSelfAddress', 'distSelfBirthday', 'distSelfBankCode', 'distSelfBankAccount', 'distSelfIdOrPassport', 'distSelfCompanyTitle', 'distSelfCompanyTaxId', 'distSelfCompanyOwner'].forEach(function(fldId) {
+        const el = document.getElementById(fldId);
+        if (el) {
+          el.disabled = isSelfLocked;
+          if (isSelfLocked) {
+            el.style.setProperty('background', 'var(--bg)', 'important');
+            el.style.cursor = 'not-allowed';
+          } else {
+            el.style.removeProperty('background');
+            el.style.cursor = '';
+          }
+        }
+      });
+      const btnSaveSelf = document.getElementById('btnSaveDistSelf');
+      if (btnSaveSelf) btnSaveSelf.style.display = isSelfLocked ? 'none' : 'inline-flex';
+    }
+
     const badgeStatus = document.getElementById('badgeDistStatusChip');
     if (badgeStatus) {
-      const st = me.status || '有效';
       badgeStatus.innerText = st;
       if (st === '有效') {
         badgeStatus.style.background = '#ECFDF5';
         badgeStatus.style.color = '#059669';
         badgeStatus.style.borderColor = '#A7F3D0';
+      } else if (st === '審核中') {
+        badgeStatus.style.background = '#FFFBEB';
+        badgeStatus.style.color = '#D97706';
+        badgeStatus.style.borderColor = '#FDE68A';
       } else {
         badgeStatus.style.background = '#FEF2F2';
         badgeStatus.style.color = '#EF4444';
@@ -18212,6 +18609,127 @@
     triggerDistSelfAutoSave();
   }
 
+  let distSelfIdCardWorkingArray = [];
+  let distSelfLicenseWorkingArray = [];
+  let distSelfSealWorkingArray = [];
+  let distSelfPhotoWorkingArray = [];
+
+  function parseDriveUrlsList(rawStr) {
+    return String(rawStr || '').split('\n').map(function(u) { return u.trim(); }).filter(function(u) { return u.startsWith('http'); });
+  }
+
+  function toDriveThumbPreview(url) {
+    if (!url || !url.startsWith('http')) return url;
+    const m = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/file\/d\/([a-zA-Z0-9_-]+)/);
+    return (m && m[1]) ? ('https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w800') : url;
+  }
+
+  function initDistSelfSupplementFiles(me) {
+    if (distSelfIdCardWorkingArray.length === 0 && me.idCardUrls) {
+      distSelfIdCardWorkingArray = parseDriveUrlsList(me.idCardUrls);
+    }
+    if (distSelfLicenseWorkingArray.length === 0 && me.licenseUrls) {
+      distSelfLicenseWorkingArray = parseDriveUrlsList(me.licenseUrls);
+    }
+    if (distSelfSealWorkingArray.length === 0 && me.companySealUrls) {
+      distSelfSealWorkingArray = parseDriveUrlsList(me.companySealUrls);
+    }
+    if (distSelfPhotoWorkingArray.length === 0 && me.photoUrls) {
+      distSelfPhotoWorkingArray = parseDriveUrlsList(me.photoUrls);
+    }
+    renderDistSelfDocStrip('previewDistSelfIdCard', distSelfIdCardWorkingArray, 'idCard', '尚無照片');
+    renderDistSelfDocStrip('previewDistSelfLicense', distSelfLicenseWorkingArray, 'license', '尚無檔案');
+    renderDistSelfDocStrip('previewDistSelfSeal', distSelfSealWorkingArray, 'seal', '尚無照片');
+    renderDistSelfDocStrip('previewDistSelfPhoto', distSelfPhotoWorkingArray, 'photo', '尚無照片');
+  }
+
+  function renderDistSelfDocStrip(boxId, arr, docType, emptyText) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    box.innerHTML = '';
+    if (!arr || arr.length === 0) {
+      const emptySpan = document.createElement('span');
+      emptySpan.style.cssText = 'font-size:11px; color:var(--text-muted); padding:6px 0;';
+      emptySpan.textContent = emptyText;
+      box.appendChild(emptySpan);
+      return;
+    }
+    arr.forEach(function(src, idx) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative; width:54px; height:54px; flex-shrink:0;';
+
+      const isFolderOrPdf = src.indexOf('/folders/') !== -1 || src.indexOf('data:application/pdf') === 0 || /\.pdf(\?|$)/i.test(src);
+      if (isFolderOrPdf) {
+        const link = document.createElement('a');
+        link.href = src;
+        link.target = '_blank';
+        link.style.cssText = 'width:54px; height:54px; border-radius:6px; border:1px solid #CBD5E1; background:#F8FAFC; color:var(--accent); display:flex; flex-direction:column; align-items:center; justify-content:center; text-decoration:none; font-size:10px; font-weight:700;';
+        link.innerHTML = '<i class="ph ph-folder-open" style="font-size:20px;"></i><span>檔案</span>';
+        wrap.appendChild(link);
+      } else {
+        const previewUrl = toDriveThumbPreview(src);
+        const img = document.createElement('img');
+        img.src = previewUrl;
+        img.className = 'auth-file-thumb';
+        img.onclick = function() { openImageModal(previewUrl); };
+        wrap.appendChild(img);
+      }
+
+      const delBtn = document.createElement('span');
+      delBtn.style.cssText = 'position:absolute; top:-4px; right:-4px; width:16px; height:16px; background:#EF4444; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; cursor:pointer;';
+      delBtn.innerHTML = '<i class="ph ph-x"></i>';
+      delBtn.onclick = function() { removeDistSelfDocItem(docType, idx); };
+      wrap.appendChild(delBtn);
+
+      box.appendChild(wrap);
+    });
+  }
+
+  function handleDistSelfDocUpload(input, docType) {
+    const files = Array.from(input.files || []);
+    if (files.length === 0) return;
+    files.forEach(function(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const b64 = e.target.result;
+        if (docType === 'idCard') {
+          distSelfIdCardWorkingArray.push(b64);
+          renderDistSelfDocStrip('previewDistSelfIdCard', distSelfIdCardWorkingArray, 'idCard', '尚無照片');
+        } else if (docType === 'license') {
+          distSelfLicenseWorkingArray.push(b64);
+          renderDistSelfDocStrip('previewDistSelfLicense', distSelfLicenseWorkingArray, 'license', '尚無檔案');
+        } else if (docType === 'seal') {
+          distSelfSealWorkingArray.push(b64);
+          renderDistSelfDocStrip('previewDistSelfSeal', distSelfSealWorkingArray, 'seal', '尚無照片');
+        } else if (docType === 'photo') {
+          distSelfPhotoWorkingArray = [b64];
+          renderDistSelfDocStrip('previewDistSelfPhoto', distSelfPhotoWorkingArray, 'photo', '尚無照片');
+        }
+        triggerDistSelfAutoSave();
+      };
+      reader.readAsDataURL(file);
+    });
+    input.value = '';
+    showToast('補件檔案已載入，點擊儲存即可同步至資料庫');
+  }
+
+  function removeDistSelfDocItem(docType, idx) {
+    if (docType === 'idCard') {
+      distSelfIdCardWorkingArray.splice(idx, 1);
+      renderDistSelfDocStrip('previewDistSelfIdCard', distSelfIdCardWorkingArray, 'idCard', '尚無照片');
+    } else if (docType === 'license') {
+      distSelfLicenseWorkingArray.splice(idx, 1);
+      renderDistSelfDocStrip('previewDistSelfLicense', distSelfLicenseWorkingArray, 'license', '尚無檔案');
+    } else if (docType === 'seal') {
+      distSelfSealWorkingArray.splice(idx, 1);
+      renderDistSelfDocStrip('previewDistSelfSeal', distSelfSealWorkingArray, 'seal', '尚無照片');
+    } else if (docType === 'photo') {
+      distSelfPhotoWorkingArray.splice(idx, 1);
+      renderDistSelfDocStrip('previewDistSelfPhoto', distSelfPhotoWorkingArray, 'photo', '尚無照片');
+    }
+    triggerDistSelfAutoSave();
+  }
+
   // ============================================================
   // 經銷頁全套核心演算法：五大區塊收益戰報、5%營業稅切分、月份切換
   // ============================================================
@@ -18692,12 +19210,20 @@
       email: (document.getElementById('distSelfEmail')?.value || '').trim(),
       address: (document.getElementById('distSelfAddress')?.value || '').trim(),
       birthday: (document.getElementById('distSelfBirthday')?.value || '').trim(),
+      idOrPassportNumber: (document.getElementById('distSelfIdOrPassport')?.value || '').trim().toUpperCase(),
+      companyTitle: (document.getElementById('distSelfCompanyTitle')?.value || '').trim(),
+      companyTaxId: (document.getElementById('distSelfCompanyTaxId')?.value || '').trim(),
+      companyOwner: (document.getElementById('distSelfCompanyOwner')?.value || '').trim(),
       bankCode: (document.getElementById('distSelfBankCode')?.value || '').trim(),
       bankAccount: (document.getElementById('distSelfBankAccount')?.value || '').trim(),
-      bankImages: distSelfBankImagesWorkingArray || []
+      idCardImages: distSelfIdCardWorkingArray || [],
+      licenseImages: distSelfLicenseWorkingArray || [],
+      bankImages: distSelfBankImagesWorkingArray || [],
+      companySealImages: distSelfSealWorkingArray || [],
+      photoImages: distSelfPhotoWorkingArray || []
     };
 
-    if (tip) tip.innerHTML = '<span style="color:var(--accent);"><i class="ph ph-circle-notch ph-spin"></i> 同步試算表中...</span>';
+    if (tip) tip.innerHTML = '<span style="color:var(--accent);"><i class="ph ph-circle-notch ph-spin"></i> 同步資料庫中...</span>';
     if (btn) {
       btn.disabled = true;
       btn.innerHTML = '<i class="ph ph-circle-notch ph-spin" style="font-size:18px;"></i>';
@@ -18716,7 +19242,7 @@
           tip.innerHTML = '<span style="color:var(--success); font-weight:700;"><i class="ph ph-check-circle"></i> 資料已儲存</span>';
           setTimeout(() => { if (tip) tip.innerHTML = ''; }, 3000);
         }
-        showToast('經銷個人資料已同步寫入試算表！');
+        showToast('經銷個人資料已同步寫入資料庫！');
       } else {
         throw new Error(res?.data?.message || '後端同步未完成');
       }
@@ -19080,7 +19606,7 @@
         permissions: templatePerms
       });
       if (res && res.status === 'success') {
-        showToast((res.data && res.data.message) || '試算表群組權限已秒速同步完成！');
+        showToast((res.data && res.data.message) || '資料庫群組權限已秒速同步完成！');
       } else {
         throw new Error((res && res.data && res.data.message) || '同步失敗');
       }
