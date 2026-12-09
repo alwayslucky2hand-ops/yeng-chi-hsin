@@ -8353,7 +8353,7 @@
     const isHq = isHeadquartersUser();
     const fallback = isHq
       ? { tab1: 'edit', tab2: 'edit', tab3: 'edit', tab4: 'edit', tab5: 'edit', tab6: 'edit', tab7: 'edit', tab8: 'edit', tab9: 'view' }
-      : { tab1: 'edit', tab2: 'view', tab3: 'view', tab4: 'view', tab5: 'edit', tab6: 'view', tab7: 'edit', tab8: 'none', tab9: 'none' };
+      : { tab1: 'view', tab2: 'view', tab3: 'view', tab4: 'view', tab5: 'edit', tab6: 'view', tab7: 'edit', tab8: 'none', tab9: 'none' };
 
     if (session.permissions && typeof session.permissions === 'object') {
       const merged = Object.assign({}, fallback, session.permissions);
@@ -9487,54 +9487,61 @@
     const container = document.getElementById('invImgPreviewContainer');
     if (!container) return;
     container.innerHTML = '';
+    const canEditInv = canEditTab('tab1');
 
     invImageStateArray.forEach((imgSrc, index) => {
       const box = document.createElement('div');
       box.className = 'draggable-img-box';
-      box.draggable = true;
-      box.title = index === 0 ? "主圖 (拖曳可調整順序)" : `第 ${index + 1} 張 (拖曳可調整順序)`;
-      box.ondragstart = (e) => handleImgDragStart(e, 'inv', index);
-      box.ondragover = (e) => handleImgDragOver(e, index);
-      box.ondragleave = (e) => handleImgDragLeave(e);
-      box.ondrop = (e) => handleImgDrop(e, 'inv', index);
-      box.ondragend = (e) => handleImgDragEnd(e);
+      box.draggable = canEditInv;
+      box.title = canEditInv
+        ? (index === 0 ? "主圖 (拖曳可調整順序)" : `第 ${index + 1} 張 (拖曳可調整順序)`)
+        : "點擊放大預覽";
+      if (canEditInv) {
+        box.ondragstart = (e) => handleImgDragStart(e, 'inv', index);
+        box.ondragover = (e) => handleImgDragOver(e, index);
+        box.ondragleave = (e) => handleImgDragLeave(e);
+        box.ondrop = (e) => handleImgDrop(e, 'inv', index);
+        box.ondragend = (e) => handleImgDragEnd(e);
+      }
 
       const img = document.createElement('img');
       img.src = imgSrc;
       img.className = 'draggable-img-thumb';
       img.onclick = () => openImageModal(imgSrc);
-
-      const delBtn = document.createElement('div');
-      delBtn.innerHTML = '<i class="ph ph-x"></i>';
-      delBtn.style.position = 'absolute';
-      delBtn.style.top = '-5px';
-      delBtn.style.right = '-5px';
-      delBtn.style.width = '18px';
-      delBtn.style.height = '18px';
-      delBtn.style.backgroundColor = '#ffffff';
-      delBtn.style.color = 'var(--text-muted)';
-      delBtn.style.borderRadius = '50%';
-      delBtn.style.display = 'flex';
-      delBtn.style.alignItems = 'center';
-      delBtn.style.justifyContent = 'center';
-      delBtn.style.cursor = 'pointer';
-      delBtn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.2)';
-      delBtn.style.fontSize = '11px';
-      delBtn.onclick = (e) => { e.stopPropagation(); removeInvImage(index); };
-
-      const replaceBtn = document.createElement('div');
-      replaceBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i>';
-      replaceBtn.title = '替換此張照片';
-      replaceBtn.style.cssText = 'position:absolute; bottom:-5px; right:-5px; width:18px; height:18px; background:#ffffff; color:var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.2); font-size:11px;';
-      replaceBtn.onclick = (e) => { e.stopPropagation(); triggerReplaceImage('inv', index); };
-
       box.appendChild(img);
-      box.appendChild(delBtn);
-      box.appendChild(replaceBtn);
+
+      if (canEditInv) {
+        const delBtn = document.createElement('div');
+        delBtn.innerHTML = '<i class="ph ph-x"></i>';
+        delBtn.style.position = 'absolute';
+        delBtn.style.top = '-5px';
+        delBtn.style.right = '-5px';
+        delBtn.style.width = '18px';
+        delBtn.style.height = '18px';
+        delBtn.style.backgroundColor = '#ffffff';
+        delBtn.style.color = 'var(--text-muted)';
+        delBtn.style.borderRadius = '50%';
+        delBtn.style.display = 'flex';
+        delBtn.style.alignItems = 'center';
+        delBtn.style.justifyContent = 'center';
+        delBtn.style.cursor = 'pointer';
+        delBtn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.2)';
+        delBtn.style.fontSize = '11px';
+        delBtn.onclick = (e) => { e.stopPropagation(); removeInvImage(index); };
+
+        const replaceBtn = document.createElement('div');
+        replaceBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i>';
+        replaceBtn.title = '替換此張照片';
+        replaceBtn.style.cssText = 'position:absolute; bottom:-5px; right:-5px; width:18px; height:18px; background:#ffffff; color:var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.2); font-size:11px;';
+        replaceBtn.onclick = (e) => { e.stopPropagation(); triggerReplaceImage('inv', index); };
+
+        box.appendChild(delBtn);
+        box.appendChild(replaceBtn);
+      }
       container.appendChild(box);
     });
 
-    if (invImageStateArray.length < 10) {
+    if (canEditInv && invImageStateArray.length < 10) {
       const addBtn = document.createElement('div');
       addBtn.onclick = () => document.getElementById('invFileInput').click();
       addBtn.style.width = '72px';
@@ -9771,24 +9778,51 @@
     }
   }
 
+  function getEffectiveInvView(item) {
+    if (!item) return { stockQty: 0, availableStock: 0, invLog: '' };
+    if (isHeadquartersUser()) {
+      return {
+        stockQty: Number(item.stockQty || 0),
+        availableStock: Number(item.availableStock !== undefined && item.availableStock !== '' ? item.availableStock : (item.stockQty || 0)),
+        invLog: item.invLog || ''
+      };
+    }
+    const session = getActiveDistributorSession() || {};
+    const myId = String(session.memberId || '').trim();
+    const distMap = (item.distInventoryMap && typeof item.distInventoryMap === 'object') ? item.distInventoryMap : {};
+    const mine = myId ? distMap[myId] : null;
+    if (mine && typeof mine === 'object') {
+      return {
+        stockQty: Number(mine.stockQty || 0),
+        availableStock: Number(mine.availableStock !== undefined ? mine.availableStock : (mine.stockQty || 0)),
+        invLog: mine.invLog || ''
+      };
+    }
+    return {
+      stockQty: 0,
+      availableStock: 0,
+      invLog: ''
+    };
+  }
+
   function renderInventoryList() {
     // 重要防護：重繪列表前，務必將進貨表單搬回頂部安全插槽，避免被 innerHTML 覆寫銷毀
     closeForm('inv');
 
-    const bloodline = getDistributorBloodline();
     const kwElement = document.getElementById('filterKeyword');
     const kw = kwElement ? kwElement.value.trim().toLowerCase() : '';
+    const tab1Perm = getTabPermission('tab1');
+    const canEditInv = (tab1Perm === 'edit');
+    const canRestockInv = (tab1Perm === 'edit' || tab1Perm === 'view');
+
+    
     const filtered = inventoryCache.filter(item => {
-      
-      if (!bloodline.isHQ) {
-        const rec = String(item.recorder || '').trim();
-        const log = String(item.invLog || '');
-        const isMyInv = (rec === bloodline.myId) || bloodline.bloodlineNames.has(rec) || log.includes(bloodline.myId);
-        if (!isMyInv) return false;
-      }
       if (!kw) return true;
-      
-      const rowText = (item._raw || Object.values(item).filter(v => v !== null && v !== undefined && typeof v !== 'object').join(' ')).toLowerCase();
+      const eff = getEffectiveInvView(item);
+      const rowText = (
+        (item._raw || Object.values(item).filter(v => v !== null && v !== undefined && typeof v !== 'object').join(' ')) +
+        ' ' + eff.availableStock + ' ' + eff.invLog
+      ).toLowerCase();
       const words = kw.split(/\s+/).filter(Boolean);
       return words.every(w => rowText.includes(w));
     });
@@ -9803,7 +9837,8 @@
     container.innerHTML = filtered.map(item => {
       const specText = item.spec || '-';
       const ingText = item.ingredients || '-';
-      const curStock = Number(item.availableStock || item.stockQty || 0);
+      const eff = getEffectiveInvView(item);
+      const curStock = Number(eff.availableStock || 0);
       return `
         <div class="inv-card" id="inv-card-${item._rowId}" onclick="toggleInvEdit(${item._rowId})">
           <div class="inv-header">
@@ -9816,10 +9851,12 @@
               </div>
             </div>
             <div style="display:flex; gap:6px; align-items:center;" onclick="event.stopPropagation()">
-              ${canEditTab('tab1') ? `
+              ${canRestockInv ? `
                 <button type="button" class="icon-btn" onclick="openRestockModal(${item._rowId})" title="商品補貨登記" style="color:var(--accent); border-color:var(--accent); padding:6px 8px;">
                   <i class="ph ph-plus-circle" style="font-size: 18px;"></i>
                 </button>
+              ` : ''}
+              ${canEditInv ? `
                 <button type="button" class="icon-btn" onclick="copyInvItem(${item._rowId})" title="複製新增品項" style="padding:6px 8px;">
                   <i class="ph ph-copy" style="font-size: 18px;"></i>
                 </button>
@@ -9829,7 +9866,7 @@
                   </button>
                 </span>
               ` : ''}
-              <button type="button" class="icon-btn" onclick="toggleInvEdit(${item._rowId})" title="規格編輯與日誌" style="padding:6px 8px;">
+              <button type="button" class="icon-btn" onclick="toggleInvEdit(${item._rowId})" title="${canEditInv ? '規格編輯與日誌' : '檢視同步規格與補貨紀錄'}" style="padding:6px 8px;">
                 <i class="ph ph-caret-down" id="icon-inv-${item._rowId}" style="font-size: 18px;"></i>
               </button>
             </div>
@@ -9862,9 +9899,9 @@
 
   function toggleInvEdit(rowId) {
     const form = document.getElementById('addFormContainer');
-    const slot = document.getElementById(`form-slot-inv-${rowId}`);
-    const card = document.getElementById(`inv-card-${rowId}`);
-    const icon = document.getElementById(`icon-inv-${rowId}`);
+    const slot = document.getElementById('form-slot-inv-' + rowId);
+    const card = document.getElementById('inv-card-' + rowId);
+    const icon = document.getElementById('icon-inv-' + rowId);
 
     if (!form) return;
 
@@ -9881,22 +9918,49 @@
     const canEditInv = canEditTab('tab1');
     const btnSubmitInv = document.getElementById('btnSubmitInv');
     const btnAiAnalyze = document.getElementById('btnAiAnalyze');
-    form.querySelectorAll('input:not([type="hidden"]), select, textarea').forEach(el => {
+    const eraserIcon = form.querySelector('.ph-eraser');
+    const wandIcon = form.querySelector('.ph-magic-wand');
+    const btnClearInv = eraserIcon ? eraserIcon.parentElement : null;
+    const btnAutoIdInv = wandIcon ? wandIcon.parentElement : null;
+    const actionFooter = btnSubmitInv ? btnSubmitInv.parentElement : null;
+
+    form.querySelectorAll('input:not([type="hidden"]), select, textarea').forEach(function(el) {
       el.disabled = !canEditInv;
-      if (!canEditInv) el.style.setProperty('background', 'var(--bg)', 'important');
-      else el.style.removeProperty('background');
+      if (!canEditInv) {
+        el.style.setProperty('background', 'var(--bg)', 'important');
+        el.style.cursor = 'not-allowed';
+      } else {
+        el.style.removeProperty('background');
+        el.style.cursor = '';
+      }
     });
     if (btnSubmitInv) btnSubmitInv.style.display = canEditInv ? 'flex' : 'none';
     if (btnAiAnalyze) btnAiAnalyze.style.display = canEditInv ? 'inline-flex' : 'none';
+    if (btnClearInv) btnClearInv.style.display = canEditInv ? 'inline-flex' : 'none';
+    if (btnAutoIdInv) btnAutoIdInv.style.display = canEditInv ? 'inline-flex' : 'none';
+    if (actionFooter) actionFooter.style.display = canEditInv ? 'flex' : 'none';
+
+    let sealTag = document.getElementById('invFormSealBadge');
+    if (!sealTag) {
+      sealTag = document.createElement('span');
+      sealTag.id = 'invFormSealBadge';
+      sealTag.className = 'sealed-badge';
+      sealTag.innerHTML = '<i class="ph ph-lock-key"></i> 總部同步・封印不可編輯';
+      const headerBar = form.firstElementChild;
+      if (headerBar) headerBar.appendChild(sealTag);
+    }
+    sealTag.style.display = canEditInv ? 'none' : 'inline-flex';
 
     document.getElementById('editRowId').value = rowId;
-    const item = inventoryCache.find(x => Number(x._rowId) === Number(rowId));
+    const item = inventoryCache.find(function(x) { return Number(x._rowId) === Number(rowId); });
     if (item) {
+      const eff = getEffectiveInvView(item);
+      const session = getActiveDistributorSession() || {};
       document.getElementById('invId').value = item.productId || '';
       const invNameEl = document.getElementById('invName');
       if (invNameEl) {
         const targetName = String(item.productName || '').trim();
-        if (targetName && !Array.from(invNameEl.options).some(o => o.value === targetName)) {
+        if (targetName && !Array.from(invNameEl.options).some(function(o) { return o.value === targetName; })) {
           const opt = document.createElement('option');
           opt.value = targetName;
           opt.text = targetName + ' (既有)';
@@ -9909,25 +9973,27 @@
       document.getElementById('invColor').value = item.color || '';
       document.getElementById('invSpec').value = item.spec || '';
       document.getElementById('invIngredients').value = item.ingredients || '';
-      document.getElementById('invQty').value = item.stockQty || item.availableStock || 0;
+      document.getElementById('invQty').value = eff.availableStock;
       document.getElementById('invStatus').value = item.status || '正常';
-      document.getElementById('invRecorder').value = item.recorder || '';
+      document.getElementById('invRecorder').value = isHeadquartersUser()
+        ? (item.recorder || '')
+        : ((session.memberId || '') + '_' + (session.memberName || ''));
       if (item.imageUrl && !item.imageUrl.includes('No+Img')) {
-        const urls = item.imageUrl.split('\n').filter(u => u.trim() !== '');
-        invImageStateArray = urls.map(url => {
-          let match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/file\/d\/([a-zA-Z0-9_-]+)/);
+        const urls = item.imageUrl.split('\n').filter(function(u) { return u.trim() !== ''; });
+        invImageStateArray = urls.map(function(url) {
+          const match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/file\/d\/([a-zA-Z0-9_-]+)/);
           return (match && match[1]) ? 'https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w800' : url;
         });
       } else {
         invImageStateArray = [];
       }
       renderInvImages();
-      
+
       const invSec = document.getElementById('subSecInvLogs');
       if (invSec) invSec.classList.remove('open');
       const invIcon = document.getElementById('iconSubSecInvLogs');
       if (invIcon) invIcon.className = 'ph ph-caret-down';
-      renderGenericLogBox('invFormLogView', item.invLog || '');
+      renderGenericLogBox('invFormLogView', eff.invLog || '');
     }
     if (slot) {
       slot.appendChild(form);
@@ -10532,8 +10598,9 @@
     const metaEl = document.getElementById('restockProductMeta');
     if (metaEl) metaEl.textContent = `編號: ${item.productId || '-'} · 規格: ${item.spec || '標準'}`;
 
+    const effStock = getEffectiveInvView(item);
     const stockEl = document.getElementById('restockCurrentStock');
-    if (stockEl) stockEl.textContent = `庫存 ${item.availableStock || item.stockQty || 0} 件`;
+    if (stockEl) stockEl.textContent = `庫存 ${effStock.availableStock} 件`;
 
     // 2. 表單欄位重設
     const qtyInput = document.getElementById('restockQuantityInput');
@@ -10771,26 +10838,42 @@
     const btnSubmit = document.getElementById('btnSubmitRestock');
     if (btnSubmit) btnSubmit.disabled = true;
 
-    // 樂觀 UI：本地快取即刻秒加數量，畫面 0ms 立即更新
+    // 樂觀 UI：區分總部與經銷商各自獨立庫存，0ms 立即更新
     const rowId = currentRestockItem._rowId;
     const targetIdx = (inventoryCache || []).findIndex(x => Number(x._rowId) === Number(rowId));
     const backupCache = JSON.parse(JSON.stringify(inventoryCache || []));
+    const curDistRestock = getActiveDistributorSession();
+    const isHq = isHeadquartersUser();
+    const myDistId = String(curDistRestock.memberId || '').trim();
 
     if (targetIdx !== -1) {
-      const oldStock = Number(inventoryCache[targetIdx].stockQty) || 0;
-      const oldAvail = Number(inventoryCache[targetIdx].availableStock) || 0;
-      inventoryCache[targetIdx].stockQty = oldStock + qty;
-      inventoryCache[targetIdx].availableStock = oldAvail + qty;
-      inventoryCache[targetIdx].recorder = operator;
+      if (isHq) {
+        const oldStock = Number(inventoryCache[targetIdx].stockQty) || 0;
+        const oldAvail = Number(inventoryCache[targetIdx].availableStock) || 0;
+        inventoryCache[targetIdx].stockQty = oldStock + qty;
+        inventoryCache[targetIdx].availableStock = oldAvail + qty;
+        inventoryCache[targetIdx].recorder = operator;
+      } else if (myDistId) {
+        if (!inventoryCache[targetIdx].distInventoryMap || typeof inventoryCache[targetIdx].distInventoryMap !== 'object') {
+          inventoryCache[targetIdx].distInventoryMap = {};
+        }
+        const prev = inventoryCache[targetIdx].distInventoryMap[myDistId] || { inQty: 0, salesQty: 0, stockQty: 0, availableStock: 0, invLog: '' };
+        inventoryCache[targetIdx].distInventoryMap[myDistId] = {
+          ...prev,
+          inQty: Number(prev.inQty || 0) + qty,
+          stockQty: Number(prev.stockQty || 0) + qty,
+          availableStock: Number(prev.availableStock || 0) + qty
+        };
+      }
     }
 
     renderInventoryList();
     showRestockToast('正在上傳照片並寫入入庫資料...', 'info');
 
-    const curDistRestock = getActiveDistributorSession();
     const payload = {
       _rowId: Number(rowId),
-      operatorId: curDistRestock.memberId || '',
+      isHQ: isHq,
+      operatorId: myDistId,
       operatorName: curDistRestock.memberName || '',
       restockQty: qty,
       recorder: operator,
@@ -10804,10 +10887,15 @@
       if (res && res.status === 'success') {
         const resData = res.data || {};
         if (targetIdx !== -1) {
-          if (resData.stockQty !== undefined) inventoryCache[targetIdx].stockQty = resData.stockQty;
-          if (resData.availableStock !== undefined) inventoryCache[targetIdx].availableStock = resData.availableStock;
-          if (resData.invLog) inventoryCache[targetIdx].invLog = resData.invLog;
-          if (resData.imageUrl) inventoryCache[targetIdx].imageUrl = resData.imageUrl;
+          if (resData.distInventoryMap) {
+            inventoryCache[targetIdx].distInventoryMap = resData.distInventoryMap;
+          }
+          if (isHq) {
+            if (resData.stockQty !== undefined) inventoryCache[targetIdx].stockQty = resData.stockQty;
+            if (resData.availableStock !== undefined) inventoryCache[targetIdx].availableStock = resData.availableStock;
+            if (resData.invLog) inventoryCache[targetIdx].invLog = resData.invLog;
+            if (resData.imageUrl) inventoryCache[targetIdx].imageUrl = resData.imageUrl;
+          }
         }
         renderInventoryList();
         showRestockToast(`補貨成功！已入庫 ${qty} 件，並存檔 ${restockImagesArray.length} 張存證照片`, 'success');
@@ -10851,7 +10939,8 @@
     if (!container) return;
     container.innerHTML = '';
 
-    const rawHistory = item.invLog || item.history || item.log || '';
+    const eff = getEffectiveInvView(item);
+    const rawHistory = eff.invLog || '';
     if (!rawHistory || rawHistory.trim() === '') {
       container.innerHTML = '<div style="font-size:11px; color:#94A3B8; text-align:center; padding:8px 0;">尚無歷史入庫記錄</div>';
       return;
