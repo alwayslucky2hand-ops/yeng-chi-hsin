@@ -4755,16 +4755,21 @@
       
       <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:14px; margin-bottom:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <i class="ph ph-calendar" style="font-size:18px; color:var(--text-muted);"></i>
-            <span style="font-size:13px; font-weight:700; color:var(--text);">時間範圍</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="icon-btn" onclick="stepDashMonth(-1)" title="上月" style="padding:5px 8px;">
+              <i class="ph ph-caret-left" style="font-size:16px;"></i>
+            </button>
+            <span id="lblDashSelectedMonth" style="font-size:15px; font-weight:800; color:var(--text); font-family:monospace; letter-spacing:0.5px;">-- 年 -- 月</span>
+            <button type="button" class="icon-btn" onclick="stepDashMonth(1)" title="下月" style="padding:5px 8px;">
+              <i class="ph ph-caret-right" style="font-size:16px;"></i>
+            </button>
             
             <div style="display:flex; gap:6px; margin-left:6px;">
               <button type="button" class="icon-btn" onclick="setDashboardDateRange('thisMonth')" title="篩選本月區間" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">
                 本月
               </button>
-              <button type="button" class="icon-btn" onclick="setDashboardDateRange('lastMonth')" title="篩選上月區間" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">
-                上月
+              <button type="button" class="icon-btn" onclick="setDashboardDateRange('thisYear')" title="篩選本年度區間" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">
+                年度
               </button>
               <button type="button" class="icon-btn" onclick="setDashboardDateRange('all')" title="篩選全部歷史" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">
                 全部
@@ -5092,6 +5097,7 @@
 
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <div style="display:flex; gap:4px;">
+              <button type="button" class="icon-btn" onclick="setDistDateRange('thisMonth')" title="篩選本月" style="padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px;">本月</button>
               <button type="button" class="icon-btn" onclick="setDistDateRange('thisYear')" title="篩選年度" style="padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px;">年度</button>
               <button type="button" class="icon-btn" onclick="setDistDateRange('all')" title="篩選全部" style="padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px;">全部</button>
             </div>
@@ -8608,6 +8614,39 @@
   
   let dashSelectedStatus = '';       
   let dashActiveSegment = 'ALL';     
+  let dashActiveYear = new Date().getFullYear();
+  let dashActiveMonth = new Date().getMonth();
+
+  function stepDashMonth(delta) {
+    dashActiveMonth += delta;
+    if (dashActiveMonth < 0) {
+      dashActiveMonth = 11;
+      dashActiveYear -= 1;
+    } else if (dashActiveMonth > 11) {
+      dashActiveMonth = 0;
+      dashActiveYear += 1;
+    }
+    updateDashMonthDisplayAndCompute(true);
+  }
+
+  function updateDashMonthDisplayAndCompute(triggerNotify) {
+    const startInput = document.getElementById('dashStartDate');
+    const endInput = document.getElementById('dashEndDate');
+    const lbl = document.getElementById('lblDashSelectedMonth');
+    if (lbl) {
+      lbl.innerText = dashActiveYear + ' 年 ' + (dashActiveMonth + 1) + ' 月';
+    }
+    const pad = function(n) { return String(n).padStart(2, '0'); };
+    const firstDay = new Date(dashActiveYear, dashActiveMonth, 1);
+    const lastDay = new Date(dashActiveYear, dashActiveMonth + 1, 0);
+    const formatYMD = function(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    if (startInput) startInput.value = formatYMD(firstDay);
+    if (endInput) endInput.value = formatYMD(lastDay);
+    syncDashDateDisplay();
+    if (triggerNotify) {
+      applyDashboardDateFilter();
+    }
+  }
 
   function initDashboardDatePickers() {
     const startInput = document.getElementById('dashStartDate');
@@ -8621,28 +8660,30 @@
     }
   }
 
-  function setDashboardDateRange(type, triggerRefresh = true) {
+  function setDashboardDateRange(type, triggerRefresh) {
+    if (triggerRefresh === undefined) triggerRefresh = true;
     const startInput = document.getElementById('dashStartDate');
     const endInput = document.getElementById('dashEndDate');
+    const lbl = document.getElementById('lblDashSelectedMonth');
     if (!startInput || !endInput) return;
 
     const now = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    const formatYMD = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const pad = function(n) { return String(n).padStart(2, '0'); };
+    const formatYMD = function(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 
     if (type === 'thisMonth') {
-      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0); 
-      startInput.value = formatYMD(firstDay);
-      endInput.value = formatYMD(lastDay);
-    } else if (type === 'lastMonth') {
-      const firstDayLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      const lastDayLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-      startInput.value = formatYMD(firstDayLastMonth);
-      endInput.value = formatYMD(lastDayLastMonth);
+      dashActiveYear = now.getFullYear();
+      dashActiveMonth = now.getMonth();
+      updateDashMonthDisplayAndCompute(triggerRefresh);
+      return;
+    } else if (type === 'thisYear') {
+      startInput.value = formatYMD(new Date(now.getFullYear(), 0, 1));
+      endInput.value = formatYMD(new Date(now.getFullYear(), 11, 31));
+      if (lbl) lbl.innerText = now.getFullYear() + ' 全年度';
     } else if (type === 'all') {
       startInput.value = '2020-01-01';
-      endInput.value = '2030-12-31';
+      endInput.value = '2035-12-31';
+      if (lbl) lbl.innerText = '全部期間';
     }
 
     
@@ -8659,12 +8700,12 @@
     const eInput = document.getElementById('dashEndDate');
     const sDisplay = document.getElementById('dashStartDateDisplay');
     const eDisplay = document.getElementById('dashEndDateDisplay');
-    const pad = (n) => String(n).padStart(2, '0');
-    const formatTo8Slash = (str) => {
+    const pad = function(n) { return String(n).padStart(2, '0'); };
+    const formatTo8Slash = function(str) {
       if (!str) return '';
       const parts = str.split(/[-/]/);
       if (parts.length >= 3) {
-        return `${parts[0]}/${pad(parts[1])}/${pad(parts[2])}`;
+        return parts[0] + '/' + pad(parts[1]) + '/' + pad(parts[2]);
       }
       return str.replace(/-/g, '/');
     };
@@ -8674,11 +8715,18 @@
 
   function syncDashDateChange(type, val) {
     if (!val) return;
-    const pad = (n) => String(n).padStart(2, '0');
+    const pad = function(n) { return String(n).padStart(2, '0'); };
     const parts = val.split(/[-/]/);
-    const slashVal = parts.length >= 3 ? `${parts[0]}/${pad(parts[1])}/${pad(parts[2])}` : val.replace(/-/g, '/');
+    const slashVal = parts.length >= 3 ? (parts[0] + '/' + pad(parts[1]) + '/' + pad(parts[2])) : val.replace(/-/g, '/');
     const displayEl = document.getElementById(type === 'start' ? 'dashStartDateDisplay' : 'dashEndDateDisplay');
     if (displayEl) displayEl.value = slashVal;
+
+    const sDisp = document.getElementById('dashStartDateDisplay');
+    const eDisp = document.getElementById('dashEndDateDisplay');
+    const lbl = document.getElementById('lblDashSelectedMonth');
+    if (lbl && sDisp && eDisp && sDisp.value && eDisp.value) {
+      lbl.innerText = sDisp.value + ' ~ ' + eDisp.value;
+    }
     applyDashboardDateFilter();
   }
 
@@ -9566,58 +9614,65 @@
     const container = document.getElementById('mallImgPreviewContainer');
     if (!container) return;
     container.innerHTML = '';
+    const canEditMall = canEditTab('tab2');
 
-    mallImageStateArray.forEach((imgSrc, index) => {
+    mallImageStateArray.forEach(function(imgSrc, index) {
       const box = document.createElement('div');
       box.className = 'draggable-img-box';
-      box.draggable = true;
-      box.title = index === 0 ? "主圖 (拖曳可調整順序)" : `第 ${index + 1} 張 (拖曳可調整順序)`;
-      box.ondragstart = (e) => handleImgDragStart(e, 'mall', index);
-      box.ondragover = (e) => handleImgDragOver(e, index);
-      box.ondragleave = (e) => handleImgDragLeave(e);
-      box.ondrop = (e) => handleImgDrop(e, 'mall', index);
-      box.ondragend = (e) => handleImgDragEnd(e);
+      box.draggable = canEditMall;
+      box.title = canEditMall
+        ? (index === 0 ? '主圖 (拖曳可調整順序)' : '第 ' + (index + 1) + ' 張 (拖曳可調整順序)')
+        : '點擊放大預覽';
+      if (canEditMall) {
+        box.ondragstart = function(e) { handleImgDragStart(e, 'mall', index); };
+        box.ondragover = function(e) { handleImgDragOver(e, index); };
+        box.ondragleave = function(e) { handleImgDragLeave(e); };
+        box.ondrop = function(e) { handleImgDrop(e, 'mall', index); };
+        box.ondragend = function(e) { handleImgDragEnd(e); };
+      }
 
       const img = document.createElement('img');
       img.src = imgSrc;
       img.className = 'draggable-img-thumb';
       img.style.objectFit = 'contain';
       img.style.backgroundColor = '#FFFFFF';
-      img.onclick = () => openImageModal(imgSrc);
-
-      const delBtn = document.createElement('div');
-      delBtn.innerHTML = '<i class="ph ph-x"></i>';
-      delBtn.style.position = 'absolute';
-      delBtn.style.top = '-5px';
-      delBtn.style.right = '-5px';
-      delBtn.style.width = '18px';
-      delBtn.style.height = '18px';
-      delBtn.style.backgroundColor = '#ffffff';
-      delBtn.style.color = 'var(--text-muted)';
-      delBtn.style.borderRadius = '50%';
-      delBtn.style.display = 'flex';
-      delBtn.style.alignItems = 'center';
-      delBtn.style.justifyContent = 'center';
-      delBtn.style.cursor = 'pointer';
-      delBtn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.2)';
-      delBtn.style.fontSize = '11px';
-      delBtn.onclick = (e) => { e.stopPropagation(); removeMallImage(index); };
-
-      const replaceBtn = document.createElement('div');
-      replaceBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i>';
-      replaceBtn.title = '替換此張照片';
-      replaceBtn.style.cssText = 'position:absolute; bottom:-5px; right:-5px; width:18px; height:18px; background:#ffffff; color:var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.2); font-size:11px;';
-      replaceBtn.onclick = (e) => { e.stopPropagation(); triggerReplaceImage('mall', index); };
-
+      img.onclick = function() { openImageModal(imgSrc); };
       box.appendChild(img);
-      box.appendChild(delBtn);
-      box.appendChild(replaceBtn);
+
+      if (canEditMall) {
+        const delBtn = document.createElement('div');
+        delBtn.innerHTML = '<i class="ph ph-x"></i>';
+        delBtn.style.position = 'absolute';
+        delBtn.style.top = '-5px';
+        delBtn.style.right = '-5px';
+        delBtn.style.width = '18px';
+        delBtn.style.height = '18px';
+        delBtn.style.backgroundColor = '#ffffff';
+        delBtn.style.color = 'var(--text-muted)';
+        delBtn.style.borderRadius = '50%';
+        delBtn.style.display = 'flex';
+        delBtn.style.alignItems = 'center';
+        delBtn.style.justifyContent = 'center';
+        delBtn.style.cursor = 'pointer';
+        delBtn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.2)';
+        delBtn.style.fontSize = '11px';
+        delBtn.onclick = function(e) { e.stopPropagation(); removeMallImage(index); };
+
+        const replaceBtn = document.createElement('div');
+        replaceBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i>';
+        replaceBtn.title = '替換此張照片';
+        replaceBtn.style.cssText = 'position:absolute; bottom:-5px; right:-5px; width:18px; height:18px; background:#ffffff; color:var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.2); font-size:11px;';
+        replaceBtn.onclick = function(e) { e.stopPropagation(); triggerReplaceImage('mall', index); };
+
+        box.appendChild(delBtn);
+        box.appendChild(replaceBtn);
+      }
       container.appendChild(box);
     });
 
-    if (mallImageStateArray.length < 10) {
+    if (canEditMall && mallImageStateArray.length < 10) {
       const addBtn = document.createElement('div');
-      addBtn.onclick = () => document.getElementById('mallFileInput').click();
+      addBtn.onclick = function() { document.getElementById('mallFileInput').click(); };
       addBtn.style.width = '72px';
       addBtn.style.height = '72px';
       addBtn.style.border = '1px dashed var(--border)';
@@ -10002,25 +10057,128 @@
     }
   }
 
+  function getEffectiveMallView(item) {
+    if (!item) {
+      return { status: '上架中', startDate: '', endDate: '', shelfQty: 0, remainQty: 0, soldQty: 0, mallLog: '' };
+    }
+    const isHq = isHeadquartersUser();
+    const session = getActiveDistributorSession() || {};
+    const myId = String(session.memberId || '').trim();
+    const distMallMap = (item.distMallMap && typeof item.distMallMap === 'object') ? item.distMallMap : {};
+    const myMallPref = (!isHq && myId && distMallMap[myId]) ? distMallMap[myId] : null;
+
+    if (isHq) {
+      return {
+        status: item.status || '上架中',
+        startDate: item.startDate || '',
+        endDate: item.endDate || '',
+        shelfQty: Number(item.shelfQty || 0),
+        remainQty: Number(item.remainQty !== undefined && item.remainQty !== '' ? item.remainQty : (item.shelfQty || 0)),
+        soldQty: Number(item.soldQty || 0),
+        mallLog: item.mallLog || ''
+      };
+    }
+
+    // 經銷商：起迄日期絕不繼承總部預設（未自行設定前一律空白），上下架狀態依經銷商自身設定（未設定時同步總部）
+    const distStart = myMallPref && myMallPref.startDate ? myMallPref.startDate : '';
+    const distEnd = myMallPref && myMallPref.endDate ? myMallPref.endDate : '';
+    const distStatus = myMallPref && myMallPref.status ? myMallPref.status : (item.status || '上架中');
+    const distLog = myMallPref && myMallPref.mallLog ? myMallPref.mallLog : '';
+
+    // 依經銷商各自的進銷存帳本計算可售數量與已售數量
+    const rawPid = String(item.productId || '').trim();
+    let distRemain = 0;
+    let distInTotal = 0;
+    let distSoldTotal = 0;
+
+    if (rawPid.startsWith('BUNDLE:')) {
+      const recipe = rawPid.replace('BUNDLE:', '').trim();
+      const parts = recipe.split('+');
+      let minSets = 999999;
+      parts.forEach(function(p) {
+        const seg = p.split('*');
+        const subPid = String(seg[0] || '').trim();
+        const ratio = Number(seg[1]) || 1;
+        const invMatch = (inventoryCache || []).find(function(x) { return String(x.productId || '').trim() === subPid; });
+        const effInv = invMatch ? getEffectiveInvView(invMatch) : { availableStock: 0, stockQty: 0 };
+        const possible = Math.floor(Number(effInv.availableStock || 0) / ratio);
+        if (possible < minSets) minSets = possible;
+      });
+      distRemain = (minSets === 999999) ? 0 : minSets;
+      distInTotal = distRemain;
+      distSoldTotal = myMallPref ? Number(myMallPref.soldQty || 0) : 0;
+    } else if (rawPid && rawPid !== '待進貨' && rawPid !== '-') {
+      const invMatch = (inventoryCache || []).find(function(x) { return String(x.productId || '').trim() === rawPid; });
+      const distMap = (invMatch && invMatch.distInventoryMap && typeof invMatch.distInventoryMap === 'object') ? invMatch.distInventoryMap : {};
+      const mine = myId ? distMap[myId] : null;
+      if (mine) {
+        distRemain = Number(mine.availableStock || 0);
+        distInTotal = Number(mine.inQty || distRemain);
+        distSoldTotal = Number(mine.salesQty || 0);
+      }
+    }
+
+    return {
+      status: distStatus,
+      startDate: distStart,
+      endDate: distEnd,
+      shelfQty: distInTotal,
+      remainQty: distRemain,
+      soldQty: distSoldTotal,
+      mallLog: distLog
+    };
+  }
+
   function toggleMallEdit(rowId) {
     const form = document.getElementById('mallAddFormContainer');
-    const slot = document.getElementById(`form-slot-mall-${rowId}`);
-    const card = document.getElementById(`mall-card-${rowId}`);
-    const icon = document.getElementById(`icon-mall-${rowId}`);
+    const slot = document.getElementById('form-slot-mall-' + rowId);
+    const card = document.getElementById('mall-card-' + rowId);
+    const icon = document.getElementById('icon-mall-' + rowId);
 
     if (!form) return;
 
-    const isHQ = canEditTab('tab2');
+    const tab2Perm = getTabPermission('tab2');
+    const isHQ = (tab2Perm === 'edit');
+    const canViewMall = (tab2Perm === 'edit' || tab2Perm === 'view');
     const btnSubmit = document.getElementById('btnSubmitMall');
+    const eraserIcon = form.querySelector('.ph-eraser');
+    const wandIcon = form.querySelector('.ph-magic-wand');
+    const btnClearMall = eraserIcon ? eraserIcon.parentElement : null;
+    const btnWandMall = wandIcon ? wandIcon.parentElement : null;
+    const modeSeg = document.getElementById('btnMallModeSingle') ? document.getElementById('btnMallModeSingle').parentElement : null;
+    const actionFooter = btnSubmit ? btnSubmit.parentElement : null;
+
+    // 檢視權限下僅解鎖：mallStatus (上下架)、mallStartDate (起日)、mallEndDate (迄日)，其餘全面封印
+    const allowedInViewIds = new Set(['editMallRowId', 'mallStatus', 'mallStartDate', 'mallEndDate']);
     const mallInputs = form.querySelectorAll('input, select, textarea');
-    mallInputs.forEach(el => {
-      if (el.id !== 'editMallRowId') {
-        el.disabled = !isHQ;
-        if (!isHQ) el.style.setProperty('background', 'var(--bg)', 'important');
-        else el.style.removeProperty('background');
+    mallInputs.forEach(function(el) {
+      const canModifyThisField = isHQ || (canViewMall && allowedInViewIds.has(el.id));
+      el.disabled = !canModifyThisField;
+      if (!canModifyThisField) {
+        el.style.setProperty('background', 'var(--bg)', 'important');
+        el.style.cursor = 'not-allowed';
+      } else {
+        el.style.removeProperty('background');
+        el.style.cursor = '';
       }
     });
-    if (btnSubmit) btnSubmit.style.display = isHQ ? 'inline-flex' : 'none';
+
+    if (btnSubmit) btnSubmit.style.display = canViewMall ? 'inline-flex' : 'none';
+    if (btnClearMall) btnClearMall.style.display = isHQ ? 'inline-flex' : 'none';
+    if (btnWandMall) btnWandMall.style.display = isHQ ? 'inline-flex' : 'none';
+    if (modeSeg) modeSeg.style.display = isHQ ? 'flex' : 'none';
+    if (actionFooter) actionFooter.style.display = canViewMall ? 'flex' : 'none';
+
+    let mallSealTag = document.getElementById('mallFormSealBadge');
+    if (!mallSealTag) {
+      mallSealTag = document.createElement('span');
+      mallSealTag.id = 'mallFormSealBadge';
+      mallSealTag.className = 'sealed-badge';
+      mallSealTag.innerHTML = '<i class="ph ph-lock-key"></i> 總部同步・僅可調整上下架與起迄日';
+      const headerBar = form.firstElementChild;
+      if (headerBar) headerBar.appendChild(mallSealTag);
+    }
+    mallSealTag.style.display = isHQ ? 'none' : 'inline-flex';
 
     if (card && card.classList.contains('editing')) {
       closeForm('mall');
@@ -10032,28 +10190,31 @@
     if (icon) icon.className = 'ph ph-caret-up';
 
     document.getElementById('editMallRowId').value = rowId;
-    const item = mallCache.find(x => Number(x._rowId) === Number(rowId));
+    const item = mallCache.find(function(x) { return Number(x._rowId) === Number(rowId); });
     if (item) {
+      const effMall = getEffectiveMallView(item);
       if (document.getElementById('mallProductName')) document.getElementById('mallProductName').value = item.productName || '';
       if (document.getElementById('mallCategory')) document.getElementById('mallCategory').value = item.category || '';
       if (document.getElementById('mallInProductId')) document.getElementById('mallInProductId').value = item.productId || '待進貨';
 
-      // 💥 智慧偵測：若此商品為組合套組 (BUNDLE: 開頭)，一秒還原套組配方
       if (item.productId && item.productId.startsWith('BUNDLE:')) {
         switchMallMode('bundle');
         mallBundleWorkingItems = [];
         const rawRecipe = item.productId.replace('BUNDLE:', '').trim();
         const parts = rawRecipe.split('+');
-        parts.forEach(part => {
-          const [pid, qtyStr] = part.split('*');
-          const invItem = (inventoryCache || []).find(x => x.productId === pid);
-          const mallRef = (mallCache || []).find(m => m.productId === pid);
+        parts.forEach(function(part) {
+          const seg = part.split('*');
+          const pid = seg[0];
+          const qtyStr = seg[1];
+          const invItem = (inventoryCache || []).find(function(x) { return x.productId === pid; });
+          const mallRef = (mallCache || []).find(function(m) { return m.productId === pid; });
           if (invItem) {
+            const effSub = getEffectiveInvView(invItem);
             mallBundleWorkingItems.push({
               productId: invItem.productId,
               productName: invItem.productName || '商品',
               spec: invItem.spec || '標準',
-              stockQty: Number(invItem.availableStock || invItem.stockQty || 0),
+              stockQty: Number(effSub.availableStock || 0),
               price: mallRef ? Number(mallRef.price || 0) : 0,
               qty: Number(qtyStr) || 1
             });
@@ -10064,7 +10225,7 @@
         switchMallMode('single');
         const sel = document.getElementById('mallSelectProduct');
         if (sel) {
-          if (item.productId && item.productId !== '待進貨' && Array.from(sel.options).some(o => o.value === item.productId)) {
+          if (item.productId && item.productId !== '待進貨' && Array.from(sel.options).some(function(o) { return o.value === item.productId; })) {
             sel.value = item.productId;
           } else {
             sel.value = '';
@@ -10073,10 +10234,10 @@
       }
 
       const mallIdSelect = document.getElementById('mallPrdId');
-      if (mallIdSelect && item.mallPrdId && !Array.from(mallIdSelect.options).some(opt => opt.value === item.mallPrdId)) {
+      if (mallIdSelect && item.mallPrdId && !Array.from(mallIdSelect.options).some(function(opt) { return opt.value === item.mallPrdId; })) {
         const newOpt = document.createElement('option');
         newOpt.value = item.mallPrdId;
-        newOpt.text = item.mallPrdId + " (既有)";
+        newOpt.text = item.mallPrdId + ' (既有)';
         mallIdSelect.add(newOpt);
       }
       if (mallIdSelect) mallIdSelect.value = item.mallPrdId || '';
@@ -10084,7 +10245,7 @@
       document.getElementById('mallColor').value = item.color || '';
       document.getElementById('mallSpec').value = item.spec || '';
       document.getElementById('mallIngredients').value = item.ingredients || '';
-      document.getElementById('mallShelfQty').value = item.shelfQty || 0;
+      document.getElementById('mallShelfQty').value = effMall.remainQty;
       document.getElementById('mallVisibility').value = item.visibility || '公開展售';
 
       const priceFld = document.getElementById('mallPrice');
@@ -10125,18 +10286,18 @@
         }
       }
 
-      const fmtDate = (dStr) => { try { return dStr ? dStr.split(' ')[0].replace(/\//g, '-') : ""; } catch(e) { return dStr; } };
+      const fmtDate = function(dStr) { try { return dStr ? String(dStr).split(' ')[0].replace(/\//g, '-') : ''; } catch(e) { return ''; } };
       const startEl = document.getElementById('mallStartDate');
-      if (startEl) startEl.value = fmtDate(item.startDate);
+      if (startEl) startEl.value = fmtDate(effMall.startDate);
       const endEl = document.getElementById('mallEndDate');
-      if (endEl) endEl.value = fmtDate(item.endDate);
+      if (endEl) endEl.value = fmtDate(effMall.endDate);
       document.getElementById('mallDesc').value = item.description || '';
-      document.getElementById('mallStatus').value = item.status || '上架中';
+      document.getElementById('mallStatus').value = effMall.status || '上架中';
 
       if (item.imageUrl && !item.imageUrl.includes('No+Img')) {
-        const urls = item.imageUrl.split('\n').filter(u => u.trim() !== '');
-        mallImageStateArray = urls.map(url => {
-          let match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/file\/d\/([a-zA-Z0-9_-]+)/);
+        const urls = item.imageUrl.split('\n').filter(function(u) { return u.trim() !== ''; });
+        mallImageStateArray = urls.map(function(url) {
+          const match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/file\/d\/([a-zA-Z0-9_-]+)/);
           return (match && match[1]) ? 'https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w800' : url;
         });
       } else {
@@ -10148,7 +10309,7 @@
       if (mallSec) mallSec.classList.remove('open');
       const mallIcon = document.getElementById('iconSubSecMallLogs');
       if (mallIcon) mallIcon.className = 'ph ph-caret-down';
-      renderGenericLogBox('mallFormLogView', item.mallLog || '');
+      renderGenericLogBox('mallFormLogView', effMall.mallLog || '');
     }
     if (slot) {
       slot.appendChild(form);
@@ -11286,67 +11447,75 @@
     // 重要防護：重繪列表前，先確保商城編輯表單已歸位至安全插槽
     closeForm('mall');
 
-    const bloodline = getDistributorBloodline();
+    const canEditMall = canEditTab('tab2');
     const kwElement = document.getElementById('filterMallKeyword');
     const kw = kwElement ? kwElement.value.trim().toLowerCase() : '';
 
-    const filtered = mallCache.filter(item => {
-      // 🌟 血緣隔離：總部看全表；經銷商看自己架位或全館公開展售品
-      if (!bloodline.isHQ) {
-        const log = String(item.mallLog || '');
-        const isMyMall = log.includes(bloodline.myId) || bloodline.bloodlineNames.has(item.productName);
-        if (!isMyMall && item.visibility !== '公開展售') return false;
-      }
+    // 同步顯示總部所設定的所有商城商品，經銷商各自依進銷存計算可售量與上下架日期
+    const filtered = mallCache.filter(function(item) {
       if (!kw) return true;
-      // 完整比對「商城上下架」工作表該列所有欄位
-      const rowText = (item._raw || Object.values(item).filter(v => v !== null && v !== undefined && typeof v !== 'object').join(' ')).toLowerCase();
+      const eff = getEffectiveMallView(item);
+      const rowText = (
+        (item._raw || Object.values(item).filter(function(v) { return v !== null && v !== undefined && typeof v !== 'object'; }).join(' ')) +
+        ' ' + eff.status + ' ' + eff.startDate + ' ' + eff.endDate
+      ).toLowerCase();
       const words = kw.split(/\s+/).filter(Boolean);
-      return words.every(w => rowText.includes(w));
+      return words.every(function(w) { return rowText.includes(w); });
     });
 
     const container = document.getElementById('mallListContainer');
     if (filtered.length === 0) {
-      container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);">無符合條件的商城商品</div>`;
+      container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted);">無符合條件的商城商品</div>';
       return;
     }
 
     const grouped = {};
-    filtered.forEach(item => {
+    filtered.forEach(function(item) {
       const gId = item.mallPrdId || '未分配架號';
       if (!grouped[gId]) grouped[gId] = [];
       grouped[gId].push(item);
     });
 
-    // 整個 .inv-card 長條框綁定 onclick="toggleMallEdit(...)"，點選長條框任意位置皆可展開或收合
-    container.innerHTML = Object.keys(grouped).map((shelfId, idx) => {
-      const groupDomId = `shelf-group-${idx}`;
-      const itemsHtml = grouped[shelfId].map(item => `
-        <div class="inv-card" id="mall-card-${item._rowId}" onclick="toggleMallEdit(${item._rowId})">
-          <div class="inv-header">
-            <div style="font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span style="background:${item.visibility === 'VIP限定' ? '#f59e0b20' : 'var(--accent-soft)'}; color:${item.visibility === 'VIP限定' ? 'var(--warning)' : 'var(--accent)'}; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:700;">${item.visibility || '未設定'}</span>
-              <span style="color:var(--text);">${item.productName}</span>
-              <span class="id-chip" style="font-size:11px;" title="商品編號"><i class="ph ph-barcode"></i> ${item.productId || '-'}</span>
+    container.innerHTML = Object.keys(grouped).map(function(shelfId, idx) {
+      const groupDomId = 'shelf-group-' + idx;
+      const itemsHtml = grouped[shelfId].map(function(item) {
+        const eff = getEffectiveMallView(item);
+        const startText = eff.startDate ? String(eff.startDate).split(' ')[0] : '未設定';
+        const endText = eff.endDate ? String(eff.endDate).split(' ')[0] : '無';
+        const isListed = (eff.status === '上架中');
+        const statusBadgeStyle = isListed
+          ? 'background:#ECFDF5; color:#059669; border:1px solid #A7F3D0;'
+          : 'background:#FEF2F2; color:#EF4444; border:1px solid #FECACA;';
+
+        return `
+          <div class="inv-card" id="mall-card-${item._rowId}" onclick="toggleMallEdit(${item._rowId})">
+            <div class="inv-header">
+              <div style="font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="background:${item.visibility === 'VIP限定' ? '#f59e0b20' : 'var(--accent-soft)'}; color:${item.visibility === 'VIP限定' ? 'var(--warning)' : 'var(--accent)'}; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:700;">${item.visibility || '未設定'}</span>
+                <span style="${statusBadgeStyle} padding:2px 8px; border-radius:12px; font-size:11px; font-weight:700;">${eff.status}</span>
+                <span style="color:var(--text);">${item.productName}</span>
+                <span class="id-chip" style="font-size:11px;" title="商品編號"><i class="ph ph-barcode"></i> ${item.productId || '-'}</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                ${canEditMall ? `
+                  <button type="button" class="icon-btn" onclick="event.stopPropagation(); copyMallItem(${item._rowId});" title="複製新增"><i class="ph ph-copy" style="font-size: 20px;"></i></button>
+                  <button type="button" class="icon-btn danger" onclick="event.stopPropagation(); deleteFrontendMallItem(${item._rowId});" title="刪除"><i class="ph ph-trash" style="font-size: 20px;"></i></button>
+                ` : ''}
+                <button type="button" class="icon-btn" title="點擊展開或收合"><i class="ph ph-caret-down" id="icon-mall-${item._rowId}" style="font-size: 20px;"></i></button>
+              </div>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              ${bloodline.isHQ ? `
-                <button type="button" class="icon-btn" onclick="event.stopPropagation(); copyMallItem(${item._rowId});" title="複製新增"><i class="ph ph-copy" style="font-size: 20px;"></i></button>
-                <button type="button" class="icon-btn danger" onclick="event.stopPropagation(); deleteFrontendMallItem(${item._rowId});" title="刪除"><i class="ph ph-trash" style="font-size: 20px;"></i></button>
-              ` : ''}
-              <button type="button" class="icon-btn" title="點擊展開或收合"><i class="ph ph-caret-down" id="icon-mall-${item._rowId}" style="font-size: 20px;"></i></button>
+            <div class="card-readonly-content" style="display: flex; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--border-subtle);">
+              <div style="flex-shrink: 0;">${getThumbnailHtml(item.imageUrl)}</div>
+              <div style="font-size:13px; color:var(--text-muted); line-height:1.6; flex-grow: 1;">
+                原價：$${item.price} | VIP價：$${item.vipPrice} <br>
+                進貨累計：${eff.shelfQty} | 剩餘可用量：<strong style="color:${eff.remainQty > 0 ? 'var(--accent)' : 'var(--danger)'};">${eff.remainQty}</strong> <br>
+                期間：${startText} ~ ${endText}
+              </div>
             </div>
+            <div id="form-slot-mall-${item._rowId}"></div>
           </div>
-          <div class="card-readonly-content" style="display: flex; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--border-subtle);">
-            <div style="flex-shrink: 0;">${getThumbnailHtml(item.imageUrl)}</div>
-            <div style="font-size:13px; color:var(--text-muted); line-height:1.6; flex-grow: 1;">
-              原價：$${item.price} | VIP價：$${item.vipPrice} <br>
-              上架量：${item.shelfQty} | 剩餘量：${item.remainQty || item.shelfQty} <br>
-              期間：${item.startDate ? item.startDate.split(' ')[0] : ''} ~ ${item.endDate ? item.endDate.split(' ')[0] : '無'}
-            </div>
-          </div>
-          <div id="form-slot-mall-${item._rowId}"></div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       return `
         <div class="mall-shelf-group" id="${groupDomId}" style="background: #ffffff; border: 2px solid var(--accent); border-radius: 12px; margin-bottom: 24px; padding: 20px; box-shadow: 0 4px 12px rgba(49, 117, 181, 0.08);">
@@ -11356,7 +11525,7 @@
               <span style="font-family: monospace; font-weight: 800;">${shelfId}</span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;" onclick="event.stopPropagation()">
-              ${bloodline.isHQ ? `
+              ${canEditMall ? `
                 <button type="button" class="icon-btn" onclick="addNewItemToShelf('${shelfId}')" title="新增同架位商品規格項目" style="padding: 6px 8px; color: var(--accent); border-color: var(--accent);">
                   <i class="ph ph-plus" style="font-size: 18px;"></i>
                 </button>
@@ -11723,29 +11892,52 @@
     if (!rowId) return;
 
     const target = mallCache.find(function(x) { return Number(x._rowId) === Number(rowId); });
-    const oldStatus = target ? target.status : '上架中';
-    if (target) target.status = newStatus;
-    showToast("已切換狀態為：" + newStatus);
+    const isHq = isHeadquartersUser();
+    const curDistMallSt = getActiveDistributorSession() || {};
+    const myId = String(curDistMallSt.memberId || '').trim();
+    const effBefore = target ? getEffectiveMallView(target) : { status: '上架中' };
+    const oldStatus = effBefore.status;
+
+    if (target) {
+      if (isHq) {
+        target.status = newStatus;
+      } else if (myId) {
+        if (!target.distMallMap || typeof target.distMallMap !== 'object') target.distMallMap = {};
+        const prev = target.distMallMap[myId] || { status: oldStatus, startDate: '', endDate: '', mallLog: '' };
+        target.distMallMap[myId] = Object.assign({}, prev, { status: newStatus });
+      }
+    }
+    showToast('已切換狀態為：' + newStatus);
 
     try {
-      const curDistMallSt = getActiveDistributorSession();
       const res = await apiCall('updateMallItemStatus', {
         _rowId: Number(rowId),
         status: newStatus,
-        operatorId: curDistMallSt.memberId || '',
+        isHQ: isHq,
+        operatorId: myId,
         operatorName: curDistMallSt.memberName || ''
       });
       if (res && res.status === 'success') {
-        showToast("試算表狀態已同步：" + newStatus);
+        if (target && res.data) {
+          if (res.data.distMallMap) target.distMallMap = res.data.distMallMap;
+          if (isHq && res.data.mallLog) target.mallLog = res.data.mallLog;
+        }
+        showToast('試算表狀態已同步：' + newStatus);
       } else {
-        if (target) target.status = oldStatus;
+        if (target) {
+          if (isHq) target.status = oldStatus;
+          else if (myId && target.distMallMap && target.distMallMap[myId]) target.distMallMap[myId].status = oldStatus;
+        }
         document.getElementById('mallStatus').value = oldStatus;
-        showToast("狀態更新失敗已還原");
+        showToast('狀態更新失敗已還原');
       }
     } catch (e) {
-      if (target) target.status = oldStatus;
+      if (target) {
+        if (isHq) target.status = oldStatus;
+        else if (myId && target.distMallMap && target.distMallMap[myId]) target.distMallMap[myId].status = oldStatus;
+      }
       document.getElementById('mallStatus').value = oldStatus;
-      showToast("連線異常已還原");
+      showToast('連線異常已還原');
     }
   }
 
@@ -11756,7 +11948,72 @@
     const btn = document.getElementById('btnSubmitMall');
     const rowId = document.getElementById('editMallRowId').value;
     const sel = document.getElementById('mallSelectProduct');
-    const currentDist = getActiveDistributorSession();
+    const currentDist = getActiveDistributorSession() || {};
+    const isHq = isHeadquartersUser();
+    const tab2Perm = getTabPermission('tab2');
+
+    // 經銷商（或檢視權限）僅儲存上下架狀態與起迄日期，絕不修改總部商品設定
+    if (!isHq || tab2Perm === 'view') {
+      if (!rowId) {
+        showToast('您目前沒有新增上架權限');
+        return;
+      }
+      const myId = String(currentDist.memberId || '').trim();
+      const newStatus = document.getElementById('mallStatus').value || '上架中';
+      const newStartDate = document.getElementById('mallStartDate') ? document.getElementById('mallStartDate').value : '';
+      const newEndDate = document.getElementById('mallEndDate') ? document.getElementById('mallEndDate').value : '';
+      const backupCache = JSON.parse(JSON.stringify(mallCache));
+      const idx = mallCache.findIndex(function(x) { return Number(x._rowId) === Number(rowId); });
+
+      if (idx !== -1 && myId) {
+        if (!mallCache[idx].distMallMap || typeof mallCache[idx].distMallMap !== 'object') {
+          mallCache[idx].distMallMap = {};
+        }
+        const prev = mallCache[idx].distMallMap[myId] || {};
+        mallCache[idx].distMallMap[myId] = Object.assign({}, prev, {
+          status: newStatus,
+          startDate: newStartDate,
+          endDate: newEndDate
+        });
+      }
+
+      closeForm('mall');
+      renderMallList();
+      showToast('已更新上下架與起迄日期（同步中...）');
+      btn.disabled = true;
+
+      try {
+        const res = await apiCall('updateMallItemFull', {
+          _rowId: Number(rowId),
+          isHQ: false,
+          operatorId: myId,
+          operatorName: currentDist.memberName || '',
+          distId: myId,
+          distName: currentDist.memberName || '',
+          status: newStatus,
+          startDate: newStartDate,
+          endDate: newEndDate
+        });
+        if (res && res.status === 'success') {
+          if (idx !== -1 && res.data && res.data.distMallMap) {
+            mallCache[idx].distMallMap = res.data.distMallMap;
+          }
+          renderMallList();
+          showToast('試算表已同步完成！');
+        } else {
+          mallCache = backupCache;
+          renderMallList();
+          showToast('同步失敗已還原：' + ((res && res.data && res.data.message) || '權限或連線錯誤'));
+        }
+      } catch (e) {
+        mallCache = backupCache;
+        renderMallList();
+        showToast('連線異常已還原');
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
 
     let inProductId = '待進貨';
     let defaultProductName = '';
@@ -12976,7 +13233,7 @@
             </div>
            <div class="order-header-right" style="display: flex; gap: 8px; align-items: center;" onclick="event.stopPropagation()">
               <div style="display: flex; align-items: center; gap: 4px;">
-                <select class="filter-input" ${!canEditTab('tab4') ? 'disabled style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; background: var(--bg) !important; cursor: not-allowed;"' : 'style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; cursor: pointer;"'} onchange="instantUpdateOrderStatus('${order.orderId}', this.value, this)">
+                <select class="filter-input" ${getTabPermission('tab4') === 'none' ? 'disabled style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; background: var(--bg) !important; cursor: not-allowed;"' : 'style="padding: 5px 8px; font-size: 12px; border-radius: 6px; font-weight: 600; cursor: pointer;"'} onchange="instantUpdateOrderStatus('${order.orderId}', this.value, this)">
                   ${availableStatusList.map(s => `<option value="${s.name}" ${s.name === curStatus ? 'selected' : ''}>${s.name}</option>`).join('')}
                 </select>
                 <span id="status-spinner-${order.orderId}" style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;"></span>
@@ -13267,23 +13524,48 @@
 
   function toggleOrderEdit(orderId) {
     const form = document.getElementById('orderAddFormContainer');
-    const slot = document.getElementById(`form-slot-order-${orderId}`);
-    const card = document.getElementById(`order-card-${orderId}`);
-    const icon = document.getElementById(`icon-order-${orderId}`);
+    const slot = document.getElementById('form-slot-order-' + orderId);
+    const card = document.getElementById('order-card-' + orderId);
+    const icon = document.getElementById('icon-order-' + orderId);
 
     if (!form) return;
 
-    const isHQ = canEditTab('tab4');
+    const tab4Perm = getTabPermission('tab4');
+    const isFullEdit = (tab4Perm === 'edit');
+    const canChangeStatusOnly = (tab4Perm === 'view');
     const btnSubmitOrder = document.getElementById('btnSubmitOrder');
     const btnLockItem = document.getElementById('btnToggleItemLock');
+    const eraserIcon = form.querySelector('.ph-eraser');
+    const btnClearOrder = eraserIcon ? eraserIcon.parentElement : null;
+    const actionFooter = btnSubmitOrder ? btnSubmitOrder.parentElement : null;
+
     const orderInputs = form.querySelectorAll('input:not([type="hidden"]), select, textarea');
-    orderInputs.forEach(el => {
-      el.disabled = !isHQ;
-      if (!isHQ) el.style.setProperty('background', 'var(--bg)', 'important');
-      else el.style.removeProperty('background');
+    orderInputs.forEach(function(el) {
+      const canModifyThisField = isFullEdit || (canChangeStatusOnly && el.id === 'editOrderStatus');
+      el.disabled = !canModifyThisField;
+      if (!canModifyThisField) {
+        el.style.setProperty('background', 'var(--bg)', 'important');
+        el.style.cursor = 'not-allowed';
+      } else {
+        el.style.removeProperty('background');
+        el.style.cursor = '';
+      }
     });
-    if (btnSubmitOrder) btnSubmitOrder.style.display = isHQ ? 'inline-flex' : 'none';
-    if (btnLockItem) btnLockItem.style.display = isHQ ? 'inline-flex' : 'none';
+    if (btnSubmitOrder) btnSubmitOrder.style.display = (isFullEdit || canChangeStatusOnly) ? 'inline-flex' : 'none';
+    if (btnLockItem) btnLockItem.style.display = isFullEdit ? 'inline-flex' : 'none';
+    if (btnClearOrder) btnClearOrder.style.display = isFullEdit ? 'inline-flex' : 'none';
+    if (actionFooter) actionFooter.style.display = (isFullEdit || canChangeStatusOnly) ? 'flex' : 'none';
+
+    let orderSealTag = document.getElementById('orderFormSealBadge');
+    if (!orderSealTag) {
+      orderSealTag = document.createElement('span');
+      orderSealTag.id = 'orderFormSealBadge';
+      orderSealTag.className = 'sealed-badge';
+      orderSealTag.innerHTML = '<i class="ph ph-lock-key"></i> 檢視權限・僅可修改訂單狀態';
+      const headerBar = form.firstElementChild;
+      if (headerBar) headerBar.appendChild(orderSealTag);
+    }
+    orderSealTag.style.display = canChangeStatusOnly ? 'inline-flex' : 'none';
 
     if (card && card.classList.contains('editing')) {
       closeForm('order');
@@ -13386,6 +13668,37 @@
 
     if (!orderId) {
       showToast("查無訂單主鍵，無法儲存");
+      return;
+    }
+
+    const tab4Perm = getTabPermission('tab4');
+    if (tab4Perm === 'none') {
+      showToast("您目前沒有訂單操作權限");
+      return;
+    }
+
+    // 檢視權限下僅允許修改訂單狀態，直接調用狀態即時更新 API 並防止修改其餘欄位
+    if (tab4Perm === 'view') {
+      const targetOrd = orderCache.find(function(x) { return x.orderId === orderId; });
+      const newStatus = document.getElementById('editOrderStatus').value;
+      if (!targetOrd) return;
+      if (targetOrd.status === newStatus) {
+        closeForm('order');
+        showToast("訂單狀態無變動");
+        return;
+      }
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ph ph-circle-notch ph-spin" style="font-size: 20px;"></i>';
+      if (statusEl) statusEl.innerText = "狀態同步中...";
+      try {
+        await instantUpdateOrderStatus(orderId, newStatus, null);
+        closeForm('order');
+        renderOrderList();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ph ph-floppy-disk" style="font-size: 24px;"></i>';
+        if (statusEl) statusEl.innerText = "";
+      }
       return;
     }
 
@@ -17164,27 +17477,34 @@
     }
   }
 
-  function setDistDateRange(type, triggerCompute = true) {
+  function setDistDateRange(type, triggerCompute) {
+    if (triggerCompute === undefined) triggerCompute = true;
     const sInput = document.getElementById('distStartDate');
     const eInput = document.getElementById('distEndDate');
+    const lbl = document.getElementById('lblDistSelectedMonth');
     if (!sInput || !eInput) return;
 
     const now = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const pad = function(n) { return String(n).padStart(2, '0'); };
+    const fmt = function(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 
     if (type === 'thisMonth') {
-      sInput.value = fmt(new Date(now.getFullYear(), now.getMonth(), 1));
-      eInput.value = fmt(new Date(now.getFullYear(), now.getMonth() + 1, 0));
-    } else if (type === 'lastMonth') {
-      sInput.value = fmt(new Date(now.getFullYear(), now.getMonth() - 1, 1));
-      eInput.value = fmt(new Date(now.getFullYear(), now.getMonth(), 0));
+      distActiveYear = now.getFullYear();
+      distActiveMonth = now.getMonth();
+      updateDistMonthDisplayAndCompute();
+      if (triggerCompute) {
+        computeDistributorTierAnalysis(String((getActiveDistributorSession() || {}).memberId || '').trim());
+        showToast('已切換至本月區間');
+      }
+      return;
     } else if (type === 'thisYear') {
       sInput.value = fmt(new Date(now.getFullYear(), 0, 1));
       eInput.value = fmt(new Date(now.getFullYear(), 11, 31));
+      if (lbl) lbl.innerText = now.getFullYear() + ' 全年度';
     } else if (type === 'all') {
       sInput.value = '2020-01-01';
       eInput.value = '2035-12-31';
+      if (lbl) lbl.innerText = '全部期間';
     }
 
     syncDistDateDisplay();
