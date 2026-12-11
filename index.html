@@ -2699,11 +2699,246 @@
      
      
      
+    .unified-date-filter-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--accent-line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .unified-date-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+    .unified-date-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .unified-date-range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .unified-date-input-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex: 1 1 0%;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .unified-date-display {
+      padding: 7px 6px !important;
+      font-size: 12.5px !important;
+      font-family: monospace !important;
+      font-weight: 700 !important;
+      width: 100% !important;
+      text-align: center !important;
+      background: #FFFFFF !important;
+      pointer-events: none !important;
+    }
     .dist-tree-wrapper {
       display: flex;
       flex-direction: column;
       gap: 16px;
       width: 100%;
+    }
+     
+    .org-tree-scroll-viewport {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      padding: 16px 12px 24px 12px;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 10px;
+      box-sizing: border-box;
+    }
+    .org-tree-canvas {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 100%;
+    }
+    .org-tree-children-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+      padding-top: 20px;
+    }
+    .org-tree-branch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      padding: 0 10px;
+    }
+     
+    .org-tree-branch::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      width: 1.5px;
+      height: 20px;
+      background: #94A3B8;
+      transform: translateX(-50%);
+    }
+     
+    .org-tree-branch::after {
+      content: '';
+      position: absolute;
+      top: -20px;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      background: #94A3B8;
+    }
+    .org-tree-branch:first-child::after {
+      left: 50%;
+    }
+    .org-tree-branch:last-child::after {
+      right: 50%;
+    }
+    .org-tree-branch:only-child::after {
+      display: none;
+    }
+    .org-tree-stem-down {
+      width: 1.5px;
+      height: 20px;
+      background: #94A3B8;
+      margin: 0 auto;
+    }
+     
+    .org-tree-node-box {
+      min-width: 164px;
+      max-width: 196px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--accent-line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 3px 10px rgba(44, 82, 130, 0.08);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+      box-sizing: border-box;
+    }
+    .org-tree-node-box:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(44, 82, 130, 0.16);
+    }
+    .org-tree-node-box.is-root {
+      background: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+    }
+    .org-tree-node-box.is-gen2 {
+      border-color: #C4B5FD;
+      background: #FAF5FF;
+    }
+    .org-tree-node-id {
+      font-size: 11px;
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+    .org-tree-node-box.is-root .org-tree-node-id {
+      color: #90BEE0;
+    }
+    .org-tree-node-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .org-tree-node-box.is-root .org-tree-node-name {
+      color: #FFFFFF;
+    }
+    .org-tree-status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+     
+    .unified-date-filter-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--accent-line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .unified-date-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+    .unified-date-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .unified-date-range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .unified-date-input-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex: 1 1 0%;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .unified-date-display {
+      padding: 7px 6px !important;
+      font-size: 12.5px !important;
+      font-family: monospace !important;
+      font-weight: 700 !important;
+      width: 100% !important;
+      text-align: center !important;
+      background: #FFFFFF !important;
+      pointer-events: none !important;
     }
     .dist-node-card {
       background: #FFFFFF;
@@ -3100,8 +3335,10 @@
       flex-shrink: 0;
     }
     .mem-notify-list {
-      max-height: 400px;
-      overflow-y: auto;
+      max-height: 420px;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
@@ -3111,12 +3348,17 @@
     }
     @media (max-width: 768px) {
       .mem-notify-list {
-        max-height: calc(100dvh - 200px) !important;
+        max-height: calc(100dvh - 190px) !important;
         padding: 10px !important;
         gap: 10px !important;
       }
     }
     .mem-notify-item {
+      flex: 0 0 auto !important;
+      flex-shrink: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
       background: #FFFFFF;
       padding: 12px 14px;
       border: 1px solid #CBD5E1;
@@ -3124,7 +3366,7 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
       text-align: left;
       box-sizing: border-box;
@@ -4582,11 +4824,18 @@
           <button type="button" class="icon-btn" id="pillMemTypeNormal" onclick="setMemberTypeFilter('一般會員')" style="padding: 7px 11px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="僅篩選一般會員（再按一次取消）">
             <i class="ph ph-user" style="font-size: 16px;"></i>
           </button>
+          <span style="width: 1px; height: 18px; background: #CBD5E1; margin: 0 2px;"></span>
           <button type="button" class="icon-btn" id="pillMemStatusAudit" onclick="setMemberStatusFilter('審核中')" style="padding: 7px 11px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="僅篩選審核中名單（再按一次取消）">
             <i class="ph ph-clock-countdown" style="font-size: 16px;"></i>
           </button>
           <button type="button" class="icon-btn" id="pillMemStatusSupplement" onclick="setMemberStatusFilter('補件中')" style="padding: 7px 11px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="僅篩選補件中名單（再按一次取消）">
             <i class="ph ph-envelope-open" style="font-size: 16px;"></i>
+          </button>
+          <button type="button" class="icon-btn" id="pillMemStatusActive" onclick="setMemberStatusFilter('有效')" style="padding: 7px 11px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="僅篩選有效名單（再按一次取消）">
+            <i class="ph ph-check-circle" style="font-size: 16px;"></i>
+          </button>
+          <button type="button" class="icon-btn" id="pillMemStatusInactive" onclick="setMemberStatusFilter('失效')" style="padding: 7px 11px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="僅篩選失效名單（再按一次取消）">
+            <i class="ph ph-prohibit" style="font-size: 16px;"></i>
           </button>
         </div>
       </div>
@@ -5346,43 +5595,38 @@
       </div>
 
       
-      <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:14px; margin-bottom:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="icon-btn" onclick="stepDashMonth(-1)" title="上月" style="padding:5px 8px;">
+      <div class="unified-date-filter-box">
+        <div class="unified-date-top-row">
+          <div class="unified-date-stepper">
+            <button type="button" class="icon-btn" onclick="stepDashMonth(-1)" title="上一期" style="padding:5px 8px;">
               <i class="ph ph-caret-left" style="font-size:16px;"></i>
             </button>
             <span id="lblDashSelectedMonth" style="font-size:15px; font-weight:800; color:var(--text); font-family:monospace; letter-spacing:0.5px;">-- 年 -- 月</span>
-            <button type="button" class="icon-btn" onclick="stepDashMonth(1)" title="下月" style="padding:5px 8px;">
+            <button type="button" class="icon-btn" onclick="stepDashMonth(1)" title="下一期" style="padding:5px 8px;">
               <i class="ph ph-caret-right" style="font-size:16px;"></i>
             </button>
-            
-            <div style="display:flex; gap:6px; margin-left:6px;">
-              <button type="button" class="icon-btn" onclick="setDashboardDateRange('thisMonth')" title="篩選本月區間" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">
-                本月
-              </button>
-              <button type="button" class="icon-btn" onclick="setDashboardDateRange('all')" title="篩選全部歷史" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">
-                全部
-              </button>
+            <div style="display:flex; gap:5px; margin-left:4px;">
+              <button type="button" class="icon-btn" id="btnDashRangeMonth" onclick="setDashboardDateRange('thisMonth')" title="切換月份模式" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px; background:var(--accent-soft); color:var(--accent); border-color:var(--accent);">本月</button>
+              <button type="button" class="icon-btn" id="btnDashRangeYear" onclick="setDashboardDateRange('thisYear')" title="切換全年度模式（01/01~12/31）" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">年度</button>
+              <button type="button" class="icon-btn" id="btnDashRangeAll" onclick="setDashboardDateRange('all')" title="加入日至今全部期間" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">全部</button>
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted);">
-            <span>本月全館累積銷售：</span>
+            <span>區間累積銷售：</span>
             <strong id="dashMonthTotalSales" style="font-size:14px; font-family:monospace; color:var(--text);">NT$ 0</strong>
           </div>
         </div>
-
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <div style="position:relative; display:inline-flex; align-items:center; flex:1; min-width:130px; cursor:pointer;">
-            <input type="text" id="dashStartDateDisplay" readonly class="login-input" style="padding:6px 10px; font-size:12px; font-family:monospace; font-weight:700; width:100%; text-align:center; background:#FFFFFF; pointer-events:none;" placeholder="yyyy/mm/dd">
+        <div class="unified-date-range-row">
+          <div class="unified-date-input-wrap">
+            <input type="text" id="dashStartDateDisplay" readonly class="login-input unified-date-display" placeholder="yyyy/mm/dd">
             <input type="date" id="dashStartDate" class="date-picker-overlay-input" onchange="syncDashDateChange('start', this.value)">
           </div>
-          <span style="color:var(--text-muted); font-size:12px;">至</span>
-          <div style="position:relative; display:inline-flex; align-items:center; flex:1; min-width:130px; cursor:pointer;">
-            <input type="text" id="dashEndDateDisplay" readonly class="login-input" style="padding:6px 10px; font-size:12px; font-family:monospace; font-weight:700; width:100%; text-align:center; background:#FFFFFF; pointer-events:none;" placeholder="yyyy/mm/dd">
+          <span style="color:var(--text-muted); font-size:12px; flex-shrink:0;">至</span>
+          <div class="unified-date-input-wrap">
+            <input type="text" id="dashEndDateDisplay" readonly class="login-input unified-date-display" placeholder="yyyy/mm/dd">
             <input type="date" id="dashEndDate" class="date-picker-overlay-input" onchange="syncDashDateChange('end', this.value)">
           </div>
-          <button type="button" class="icon-btn" onclick="applyDashboardDateFilter()" title="執行篩選" style="padding:6px 12px; background:var(--accent); color:#fff; border-color:var(--accent);">
+          <button type="button" class="icon-btn" onclick="applyDashboardDateFilter()" title="執行篩選" style="padding:6px 12px; background:var(--accent); color:#fff; border-color:var(--accent); flex-shrink:0;">
             <i class="ph ph-funnel" style="font-size:16px;"></i>
           </button>
         </div>
@@ -5795,37 +6039,36 @@
       </div>
 
       
-      <div style="background:#FFFFFF; border:1.5px solid var(--accent-line); border-radius:10px; padding:12px 14px; margin-bottom:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="icon-btn" onclick="stepDistMonth(-1)" title="上月" style="padding:5px 8px;">
+      <div class="unified-date-filter-box">
+        <div class="unified-date-top-row">
+          <div class="unified-date-stepper">
+            <button type="button" class="icon-btn" onclick="stepDistMonth(-1)" title="上一期" style="padding:5px 8px;">
               <i class="ph ph-caret-left" style="font-size:16px;"></i>
             </button>
             <span id="lblDistSelectedMonth" style="font-size:15px; font-weight:800; color:var(--text); font-family:monospace; letter-spacing:0.5px;">-- 年 -- 月</span>
-            <button type="button" class="icon-btn" onclick="stepDistMonth(1)" title="下月" style="padding:5px 8px;">
+            <button type="button" class="icon-btn" onclick="stepDistMonth(1)" title="下一期" style="padding:5px 8px;">
               <i class="ph ph-caret-right" style="font-size:16px;"></i>
-          </div>
-
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <div style="display:flex; gap:4px;">
-              <button type="button" class="icon-btn" onclick="setDistDateRange('thisMonth')" title="篩選本月" style="padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px;">本月</button>
-              <button type="button" class="icon-btn" onclick="setDistDateRange('all')" title="篩選全部" style="padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px;">全部</button>
-            </div>
-            <div style="display:flex; align-items:center; gap:4px;">
-              <div style="position:relative; display:inline-flex; align-items:center; cursor:pointer;">
-                <input type="text" id="distStartDateDisplay" readonly class="login-input" style="padding:5px 6px; font-size:12px; font-family:monospace; font-weight:700; width:96px; text-align:center; background:#FFFFFF; pointer-events:none;" placeholder="yyyy/mm/dd">
-                <input type="date" id="distStartDate" class="date-picker-overlay-input" onchange="syncDistDateChange('start', this.value)">
-              </div>
-              <span style="font-size:11px; color:var(--text-muted);">至</span>
-              <div style="position:relative; display:inline-flex; align-items:center; cursor:pointer;">
-                <input type="text" id="distEndDateDisplay" readonly class="login-input" style="padding:5px 6px; font-size:12px; font-family:monospace; font-weight:700; width:96px; text-align:center; background:#FFFFFF; pointer-events:none;" placeholder="yyyy/mm/dd">
-                <input type="date" id="distEndDate" class="date-picker-overlay-input" onchange="syncDistDateChange('end', this.value)">
-              </div>
-              <button type="button" class="icon-btn" onclick="applyDistCustomDateFilter()" title="執行過篩" style="padding:5px 8px; background:var(--accent); color:#fff; border-color:var(--accent);">
-                <i class="ph ph-funnel" style="font-size:14px;"></i>
-              </button>
+            </button>
+            <div style="display:flex; gap:5px; margin-left:4px;">
+              <button type="button" class="icon-btn" id="btnDistRangeMonth" onclick="setDistDateRange('thisMonth')" title="切換月份模式" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px; background:var(--accent-soft); color:var(--accent); border-color:var(--accent);">本月</button>
+              <button type="button" class="icon-btn" id="btnDistRangeYear" onclick="setDistDateRange('thisYear')" title="切換全年度模式（01/01~12/31）" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">年度</button>
+              <button type="button" class="icon-btn" id="btnDistRangeAll" onclick="setDistDateRange('all')" title="加入日至今全部期間" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">全部</button>
             </div>
           </div>
+        </div>
+        <div class="unified-date-range-row">
+          <div class="unified-date-input-wrap">
+            <input type="text" id="distStartDateDisplay" readonly class="login-input unified-date-display" placeholder="yyyy/mm/dd">
+            <input type="date" id="distStartDate" class="date-picker-overlay-input" onchange="syncDistDateChange('start', this.value)">
+          </div>
+          <span style="font-size:12px; color:var(--text-muted); flex-shrink:0;">至</span>
+          <div class="unified-date-input-wrap">
+            <input type="text" id="distEndDateDisplay" readonly class="login-input unified-date-display" placeholder="yyyy/mm/dd">
+            <input type="date" id="distEndDate" class="date-picker-overlay-input" onchange="syncDistDateChange('end', this.value)">
+          </div>
+          <button type="button" class="icon-btn" onclick="applyDistCustomDateFilter()" title="執行過篩" style="padding:6px 12px; background:var(--accent); color:#fff; border-color:var(--accent); flex-shrink:0;">
+            <i class="ph ph-funnel" style="font-size:16px;"></i>
+          </button>
         </div>
       </div>
 
@@ -6197,38 +6440,36 @@
       </div>
 
       
-      <div style="background:#FFFFFF; border:1.5px solid var(--accent-line); border-radius:10px; padding:12px 14px; margin-bottom:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="icon-btn" onclick="stepTab9Month(-1)" title="上月" style="padding:5px 8px;">
+      <div class="unified-date-filter-box">
+        <div class="unified-date-top-row">
+          <div class="unified-date-stepper">
+            <button type="button" class="icon-btn" onclick="stepTab9Month(-1)" title="上一期" style="padding:5px 8px;">
               <i class="ph ph-caret-left" style="font-size:16px;"></i>
             </button>
             <span id="lblTab9SelectedMonth" style="font-size:15px; font-weight:800; color:var(--text); font-family:monospace; letter-spacing:0.5px;">-- 年 -- 月</span>
-            <button type="button" class="icon-btn" onclick="stepTab9Month(1)" title="下月" style="padding:5px 8px;">
+            <button type="button" class="icon-btn" onclick="stepTab9Month(1)" title="下一期" style="padding:5px 8px;">
               <i class="ph ph-caret-right" style="font-size:16px;"></i>
             </button>
-          </div>
-
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:100%;">
-            <div style="display:flex; gap:4px;">
-              <button type="button" class="icon-btn" onclick="setTab9DateRange('thisMonth')" title="篩選本月" style="padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px;">本月</button>
-              <button type="button" class="icon-btn" onclick="setTab9DateRange('all')" title="篩選全部" style="padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px;">全部</button>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px; width:100%; margin-top:2px;">
-              <div style="position:relative; display:inline-flex; align-items:center; flex:1; min-width:0; cursor:pointer;">
-                <input type="text" id="tab9StartDateDisplay" readonly class="login-input" style="padding:7px 6px !important; font-size:12px !important; font-family:monospace; font-weight:700; width:100% !important; text-align:center; background:#FFFFFF !important; pointer-events:none;" placeholder="yyyy/mm/dd">
-                <input type="date" id="tab9StartDate" class="date-picker-overlay-input" onchange="syncTab9DateChange('start', this.value)">
-              </div>
-              <span style="font-size:11px; color:var(--text-muted); flex-shrink:0;">至</span>
-              <div style="position:relative; display:inline-flex; align-items:center; flex:1; min-width:0; cursor:pointer;">
-                <input type="text" id="tab9EndDateDisplay" readonly class="login-input" style="padding:7px 6px !important; font-size:12px !important; font-family:monospace; font-weight:700; width:100% !important; text-align:center; background:#FFFFFF !important; pointer-events:none;" placeholder="yyyy/mm/dd">
-                <input type="date" id="tab9EndDate" class="date-picker-overlay-input" onchange="syncTab9DateChange('end', this.value)">
-              </div>
-              <button type="button" class="icon-btn" onclick="applyTab9CustomDateFilter()" title="執行過篩" style="padding:7px 10px; background:var(--accent); color:#fff; border-color:var(--accent); flex-shrink:0;">
-                <i class="ph ph-funnel" style="font-size:15px;"></i>
-              </button>
+            <div style="display:flex; gap:5px; margin-left:4px;">
+              <button type="button" class="icon-btn" id="btnTab9RangeMonth" onclick="setTab9DateRange('thisMonth')" title="切換月份模式" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px; background:var(--accent-soft); color:var(--accent); border-color:var(--accent);">本月</button>
+              <button type="button" class="icon-btn" id="btnTab9RangeYear" onclick="setTab9DateRange('thisYear')" title="切換全年度模式（01/01~12/31）" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">年度</button>
+              <button type="button" class="icon-btn" id="btnTab9RangeAll" onclick="setTab9DateRange('all')" title="加入日至今全部期間" style="padding:5px 9px; font-size:12px; font-weight:700; border-radius:6px;">全部</button>
             </div>
           </div>
+        </div>
+        <div class="unified-date-range-row">
+          <div class="unified-date-input-wrap">
+            <input type="text" id="tab9StartDateDisplay" readonly class="login-input unified-date-display" placeholder="yyyy/mm/dd">
+            <input type="date" id="tab9StartDate" class="date-picker-overlay-input" onchange="syncTab9DateChange('start', this.value)">
+          </div>
+          <span style="font-size:12px; color:var(--text-muted); flex-shrink:0;">至</span>
+          <div class="unified-date-input-wrap">
+            <input type="text" id="tab9EndDateDisplay" readonly class="login-input unified-date-display" placeholder="yyyy/mm/dd">
+            <input type="date" id="tab9EndDate" class="date-picker-overlay-input" onchange="syncTab9DateChange('end', this.value)">
+          </div>
+          <button type="button" class="icon-btn" onclick="applyTab9CustomDateFilter()" title="執行過篩" style="padding:6px 12px; background:var(--accent); color:#fff; border-color:var(--accent); flex-shrink:0;">
+            <i class="ph ph-funnel" style="font-size:16px;"></i>
+          </button>
         </div>
       </div>
 
@@ -10051,7 +10292,60 @@
   let dashActiveYear = new Date().getFullYear();
   let dashActiveMonth = new Date().getMonth();
 
+  var dashStepGranularity = 'month'; 
+
+  function getActiveMemberJoinIsoDate() {
+    var session = getActiveDistributorSession() || {};
+    var myId = String(session.memberId || '').trim().toUpperCase();
+    var me = (Array.isArray(memberCache) ? memberCache : []).find(function(m) {
+      return String(m.memberId || '').trim().toUpperCase() === myId;
+    }) || session;
+    var raw = String(me.registerTime || me.registerDate || me.timestamp || '').trim();
+    var m = raw.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+    if (m) {
+      return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+    }
+    var now = new Date();
+    return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  }
+
+  function getTodayIsoDate() {
+    var now = new Date();
+    return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  }
+
+  function highlightRangePillButtons(prefix, activeMode) {
+    var modes = [
+      { id: prefix + 'Month', mode: 'month' },
+      { id: prefix + 'Year', mode: 'year' },
+      { id: prefix + 'All', mode: 'all' }
+    ];
+    for (var i = 0; i < modes.length; i++) {
+      var btn = document.getElementById(modes[i].id);
+      if (!btn) continue;
+      var isAct = (modes[i].mode === activeMode);
+      btn.style.background = isAct ? 'var(--accent-soft)' : '#FFFFFF';
+      btn.style.color = isAct ? 'var(--accent)' : 'var(--text-muted)';
+      btn.style.borderColor = isAct ? 'var(--accent)' : 'var(--border)';
+    }
+  }
+
   function stepDashMonth(delta) {
+    if (dashStepGranularity === 'year') {
+      dashActiveYear += delta;
+      highlightRangePillButtons('btnDashRange', 'year');
+      var startInput = document.getElementById('dashStartDate');
+      var endInput = document.getElementById('dashEndDate');
+      var lbl = document.getElementById('lblDashSelectedMonth');
+      if (startInput) startInput.value = dashActiveYear + '-01-01';
+      if (endInput) endInput.value = dashActiveYear + '-12-31';
+      if (lbl) lbl.innerText = dashActiveYear + ' 年';
+      syncDashDateDisplay();
+      applyDashboardDateFilter();
+      return;
+    }
+    dashStepGranularity = 'month';
+    highlightRangePillButtons('btnDashRange', 'month');
     dashActiveMonth += delta;
     if (dashActiveMonth < 0) {
       dashActiveMonth = 11;
@@ -10086,10 +10380,13 @@
     const startInput = document.getElementById('dashStartDate');
     const endInput = document.getElementById('dashEndDate');
     if (!startInput || !endInput) return;
-
     if (!startInput.value || !endInput.value) {
       setDashboardDateRange('thisMonth', false);
     } else {
+      if (dashStepGranularity === 'all') {
+        startInput.value = getActiveMemberJoinIsoDate();
+        endInput.value = getTodayIsoDate();
+      }
       syncDashDateDisplay();
     }
   }
@@ -10100,29 +10397,29 @@
     const endInput = document.getElementById('dashEndDate');
     const lbl = document.getElementById('lblDashSelectedMonth');
     if (!startInput || !endInput) return;
-
     const now = new Date();
-    const pad = function(n) { return String(n).padStart(2, '0'); };
-    const formatYMD = function(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-
     if (type === 'thisMonth') {
+      dashStepGranularity = 'month';
+      highlightRangePillButtons('btnDashRange', 'month');
       dashActiveYear = now.getFullYear();
       dashActiveMonth = now.getMonth();
       updateDashMonthDisplayAndCompute(triggerRefresh);
       return;
     } else if (type === 'thisYear') {
-      startInput.value = formatYMD(new Date(now.getFullYear(), 0, 1));
-      endInput.value = formatYMD(new Date(now.getFullYear(), 11, 31));
-      if (lbl) lbl.innerText = now.getFullYear() + ' 全年度';
+      dashStepGranularity = 'year';
+      highlightRangePillButtons('btnDashRange', 'year');
+      dashActiveYear = now.getFullYear();
+      startInput.value = dashActiveYear + '-01-01';
+      endInput.value = dashActiveYear + '-12-31';
+      if (lbl) lbl.innerText = dashActiveYear + ' 年';
     } else if (type === 'all') {
-      startInput.value = '2020-01-01';
-      endInput.value = '2035-12-31';
-      if (lbl) lbl.innerText = '全部期間';
+      dashStepGranularity = 'all';
+      highlightRangePillButtons('btnDashRange', 'all');
+      startInput.value = getActiveMemberJoinIsoDate();
+      endInput.value = getTodayIsoDate();
+      if (lbl) lbl.innerText = '加入日至今';
     }
-
-    
     syncDashDateDisplay();
-
     if (triggerRefresh) {
       applyDashboardDateFilter();
     }
@@ -14103,9 +14400,8 @@
   }
 
   // 會員類型與審核狀態雙重過篩狀態機
-  let currentMemberTypeFilter = ''; // '' | '經銷會員' | 'VIP會員' | '一般會員'
-  let currentMemberStatusFilter = ''; // '' | '審核中' | '補件中'
-
+  var currentMemberTypeFilter = ''; // '' | '經銷會員' | 'VIP會員' | '一般會員'
+  var currentMemberStatusFilter = ''; // '' | '審核中' | '補件中' | '有效' | '失效'
   function setMemberTypeFilter(type) {
     if (currentMemberTypeFilter === type) {
       currentMemberTypeFilter = '';
@@ -14115,7 +14411,6 @@
     updateMemberTypeFilterUI();
     renderMemberList();
   }
-
   function setMemberStatusFilter(status) {
     if (currentMemberStatusFilter === status) {
       currentMemberStatusFilter = '';
@@ -14125,19 +14420,22 @@
     updateMemberTypeFilterUI();
     renderMemberList();
   }
-
   function updateMemberTypeFilterUI() {
-    const btnDist = document.getElementById('pillMemTypeDist');
-    const btnVip = document.getElementById('pillMemTypeVip');
-    const btnNormal = document.getElementById('pillMemTypeNormal');
-    const btnAudit = document.getElementById('pillMemStatusAudit');
-    const btnSupplement = document.getElementById('pillMemStatusSupplement');
+    var btnDist = document.getElementById('pillMemTypeDist');
+    var btnVip = document.getElementById('pillMemTypeVip');
+    var btnNormal = document.getElementById('pillMemTypeNormal');
+    var btnAudit = document.getElementById('pillMemStatusAudit');
+    var btnSupplement = document.getElementById('pillMemStatusSupplement');
+    var btnActive = document.getElementById('pillMemStatusActive');
+    var btnInactive = document.getElementById('pillMemStatusInactive');
 
-    const isDist = (currentMemberTypeFilter === '經銷會員');
-    const isVip = (currentMemberTypeFilter === 'VIP會員');
-    const isNormal = (currentMemberTypeFilter === '一般會員');
-    const isAudit = (currentMemberStatusFilter === '審核中');
-    const isSupp = (currentMemberStatusFilter === '補件中');
+    var isDist = (currentMemberTypeFilter === '經銷會員');
+    var isVip = (currentMemberTypeFilter === 'VIP會員');
+    var isNormal = (currentMemberTypeFilter === '一般會員');
+    var isAudit = (currentMemberStatusFilter === '審核中');
+    var isSupp = (currentMemberStatusFilter === '補件中');
+    var isAct = (currentMemberStatusFilter === '有效');
+    var isInact = (currentMemberStatusFilter === '失效');
 
     if (btnDist) {
       btnDist.style.background = isDist ? 'rgba(124, 58, 237, 0.12)' : '#FFFFFF';
@@ -14163,6 +14461,16 @@
       btnSupplement.style.background = isSupp ? '#EFF6FF' : '#FFFFFF';
       btnSupplement.style.color = isSupp ? '#2563EB' : '#64748B';
       btnSupplement.style.borderColor = isSupp ? '#3B82F6' : '#CBD5E1';
+    }
+    if (btnActive) {
+      btnActive.style.background = isAct ? '#ECFDF5' : '#FFFFFF';
+      btnActive.style.color = isAct ? '#059669' : '#64748B';
+      btnActive.style.borderColor = isAct ? '#10B981' : '#CBD5E1';
+    }
+    if (btnInactive) {
+      btnInactive.style.background = isInact ? '#FEF2F2' : '#FFFFFF';
+      btnInactive.style.color = isInact ? '#DC2626' : '#64748B';
+      btnInactive.style.borderColor = isInact ? '#EF4444' : '#CBD5E1';
     }
   }
 
@@ -14274,36 +14582,142 @@
       return (currentMyId && mId === currentMyId);
     };
 
-    // 排序：本人置頂，其餘維持時間排序
-    deduplicatedList.sort((a, b) => {
-      const aIsSelf = isSelfMember(a);
-      const bIsSelf = isSelfMember(b);
-      if (aIsSelf && !bIsSelf) return -1;
-      if (!aIsSelf && bIsSelf) return 1;
-      return 0;
+    // 解析加入／註冊時間戳記（支援 yyyy/MM/dd-HH:mm:ss 與 yyyy/MM/dd HH:mm:ss）
+    var parseMemberJoinMs = function(m) {
+      var raw = String((m && (m.registerTime || m.registerDate || m.timestamp)) || '').trim();
+      var match = raw.match(/(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[\sT-]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+      if (match) {
+        return new Date(
+          Number(match[1]),
+          Number(match[2]) - 1,
+          Number(match[3]),
+          Number(match[4] || 0),
+          Number(match[5] || 0),
+          Number(match[6] || 0)
+        ).getTime();
+      }
+      return Number(m && m._rowId) || 0;
+    };
+
+    // 1. 分群萃取：本人、總部其他帳號、自己直屬消費會員（排除下線經銷商推薦之消費會員）、一代經銷、二代經銷
+    var selfItem = null;
+    var otherHqItems = [];
+    var directConsumerItems = [];
+    var gen1DistItems = [];
+    var gen2ByParentMap = {};
+    var currentMyIdUpper = currentMyId.toUpperCase();
+
+    for (var i = 0; i < deduplicatedList.length; i++) {
+      var item = deduplicatedList[i];
+      var mId = String(item.memberId || '').trim();
+      var mIdUpper = mId.toUpperCase();
+      var mType = String(item.memberType || '一般會員').trim();
+      var refUpper = String(item.lineId || item.referrerId || '').trim().toUpperCase();
+      var isGenMem = /^(?:[A-Z]{2}-)?MEM-/.test(mIdUpper);
+      var isHqAcc = (mIdUpper === 'TW-NAMIS' || mIdUpper.indexOf('TW-NAMIS-') === 0 || mIdUpper === 'HQ' || mIdUpper === 'ADMIN' || mType === '總部人員');
+      var isDistAcc = !isGenMem && !isHqAcc && (mType === '經銷會員' || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(mIdUpper));
+
+      if (isSelfMember(item)) {
+        selfItem = item;
+        continue;
+      }
+
+      if (isHqAcc) {
+        otherHqItems.push(item);
+      } else if (isDistAcc) {
+        var isGen1OfMe = bloodline.isHQ
+          ? (refUpper === '' || refUpper === 'TW-NAMIS' || refUpper.indexOf('TW-NAMIS-') === 0 || refUpper === currentMyIdUpper)
+          : (refUpper === currentMyIdUpper);
+        if (isGen1OfMe) {
+          gen1DistItems.push(item);
+        } else {
+          if (!gen2ByParentMap[refUpper]) {
+            gen2ByParentMap[refUpper] = [];
+          }
+          gen2ByParentMap[refUpper].push(item);
+        }
+      } else {
+        // 消費會員（一般／VIP）：只保留自己直屬推薦者，一代與二代經銷商以下的消費會員一律不顯示
+        var isMyDirectConsumer = bloodline.isHQ
+          ? (refUpper === '' || refUpper === 'TW-NAMIS' || refUpper.indexOf('TW-NAMIS-') === 0 || refUpper === currentMyIdUpper)
+          : (refUpper === currentMyIdUpper);
+        if (isMyDirectConsumer) {
+          directConsumerItems.push(item);
+        }
+      }
+    }
+
+    // 2. 各層級內部嚴格依「加入日期越晚越上面（時間近到遠）」降冪排序
+    var sortNewestFirst = function(a, b) {
+      var ta = parseMemberJoinMs(a);
+      var tb = parseMemberJoinMs(b);
+      if (tb !== ta) return tb - ta;
+      return (Number(b._rowId) || 0) - (Number(a._rowId) || 0);
+    };
+
+    otherHqItems.sort(sortNewestFirst);
+    directConsumerItems.sort(sortNewestFirst);
+    gen1DistItems.sort(sortNewestFirst);
+    Object.keys(gen2ByParentMap).forEach(function(parentKey) {
+      gen2ByParentMap[parentKey].sort(sortNewestFirst);
     });
 
-    const filtered = deduplicatedList.filter(item => {
-      const memberType = String(item.memberType || '一般會員').trim();
-      const mId = String(item.memberId || '').trim().toUpperCase();
-      const isGenMem = /^(?:[A-Z]{2}-)?MEM-/.test(mId);
-      const isDist = !isGenMem && ((memberType === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(mId) || mId.startsWith('TW-NAMIS'));
-      const isVip = (!isDist && memberType.includes('VIP'));
-      const isNormal = (!isDist && !isVip);
+    // 3. 組合樹狀顯示序列：本人(1) -> 總部人員 -> 本人直屬消費會員(近到遠) -> 一代經銷商(近到遠) + 該一代名下二代經銷商(近到遠)
+    var orderedMembers = [];
+    if (selfItem) orderedMembers.push(selfItem);
+    for (var h = 0; h < otherHqItems.length; h++) orderedMembers.push(otherHqItems[h]);
+    for (var c = 0; c < directConsumerItems.length; c++) orderedMembers.push(directConsumerItems[c]);
 
-      // 依選取之身分 Icon 與審核狀態進行精準過篩
+    var placedGen2Ids = {};
+    for (var g1 = 0; g1 < gen1DistItems.length; g1++) {
+      var g1Item = gen1DistItems[g1];
+      orderedMembers.push(g1Item);
+      var g1IdUpper = String(g1Item.memberId || '').trim().toUpperCase();
+      var children = gen2ByParentMap[g1IdUpper] || [];
+      for (var g2 = 0; g2 < children.length; g2++) {
+        orderedMembers.push(children[g2]);
+        placedGen2Ids[String(children[g2].memberId || '').trim().toUpperCase()] = true;
+      }
+    }
+    // 補掛上線不在目前一代清單內的孤兒二代經銷（亦維持時間近到遠）
+    var remainingGen2 = [];
+    Object.keys(gen2ByParentMap).forEach(function(pKey) {
+      var arr = gen2ByParentMap[pKey] || [];
+      for (var r = 0; r < arr.length; r++) {
+        var rIdUp = String(arr[r].memberId || '').trim().toUpperCase();
+        if (!placedGen2Ids[rIdUp]) remainingGen2.push(arr[r]);
+      }
+    });
+    remainingGen2.sort(sortNewestFirst);
+    for (var rem = 0; rem < remainingGen2.length; rem++) {
+      orderedMembers.push(remainingGen2[rem]);
+    }
+
+    // 4. 兩段過篩（身分 ＋ 狀態）與關鍵字過篩：本人帳號永遠保留在第一位不被過篩掉
+    var filtered = orderedMembers.filter(function(item) {
+      if (isSelfMember(item)) return true;
+
+      var memberType = String(item.memberType || '一般會員').trim();
+      var mId = String(item.memberId || '').trim().toUpperCase();
+      var isGenMem = /^(?:[A-Z]{2}-)?MEM-/.test(mId);
+      var isHqRow = (mId === 'TW-NAMIS' || mId.indexOf('TW-NAMIS-') === 0 || mId === 'HQ' || mId === 'ADMIN' || memberType === '總部人員');
+      var isDist = !isGenMem && !isHqRow && ((memberType === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(mId));
+      var isVip = (!isDist && !isHqRow && memberType.indexOf('VIP') !== -1);
+      var isNormal = (!isDist && !isHqRow && !isVip);
+
       if (currentMemberTypeFilter === '經銷會員' && !isDist) return false;
       if (currentMemberTypeFilter === 'VIP會員' && !isVip) return false;
       if (currentMemberTypeFilter === '一般會員' && !isNormal) return false;
+
       if (currentMemberStatusFilter) {
-        const curSt = String(item.status || '有效').trim();
+        var curSt = String(item.status || '有效').trim();
         if (curSt !== currentMemberStatusFilter) return false;
       }
 
       if (!kw) return true;
-      const rowText = (item._raw || Object.values(item).filter(v => v !== null && v !== undefined && typeof v !== 'object').join(' ')).toLowerCase();
-      const words = kw.split(/\s+/).filter(Boolean);
-      return words.every(w => rowText.includes(w));
+      var rowText = (item._raw || Object.values(item).filter(function(v) { return v !== null && v !== undefined && typeof v !== 'object'; }).join(' ')).toLowerCase();
+      var words = kw.split(/\s+/).filter(Boolean);
+      return words.every(function(w) { return rowText.indexOf(w) !== -1; });
     });
 
     updateMemberTypeFilterUI();
@@ -19974,8 +20388,16 @@ ${loginGuideText}
     renderDistributorGenealogy();
     if (typeof updateDistPayoutBellUI === 'function') updateDistPayoutBellUI();
 
-    // 💥 啟動當月五大獲利戰報與 5% 營業稅精算
-    resetDistCurrentMonth();
+    // 依目前選定模式（本月 / 年度 / 全部）初始化或重算五大獲利戰報，絕不強迫洗回月份
+    const distStartEl = document.getElementById('distStartDate');
+    const distEndEl = document.getElementById('distEndDate');
+    if (!distStartEl || !distEndEl || !distStartEl.value || !distEndEl.value) {
+      resetDistCurrentMonth();
+    } else if (distStepGranularity === 'all') {
+      setDistDateRange('all', true);
+    } else {
+      applyDistCustomDateFilter();
+    }
 
     if (statusEl) {
       statusEl.innerHTML = '<i class="ph ph-check" style="color:var(--success);"></i> 已更新';
@@ -20280,6 +20702,8 @@ ${loginGuideText}
     const slashVal = val.replace(/-/g, '/');
     const displayEl = document.getElementById(type === 'start' ? 'distStartDateDisplay' : 'distEndDateDisplay');
     if (displayEl) displayEl.value = slashVal;
+    distStepGranularity = 'custom';
+    highlightRangePillButtons('btnDistRange', 'custom');
     applyDistCustomDateFilter();
   }
 
@@ -20302,10 +20726,10 @@ ${loginGuideText}
     if (!sInput || !eInput) return;
 
     const now = new Date();
-    const pad = function(n) { return String(n).padStart(2, '0'); };
-    const fmt = function(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 
     if (type === 'thisMonth') {
+      distStepGranularity = 'month';
+      highlightRangePillButtons('btnDistRange', 'month');
       distActiveYear = now.getFullYear();
       distActiveMonth = now.getMonth();
       updateDistMonthDisplayAndCompute();
@@ -20315,17 +20739,20 @@ ${loginGuideText}
       }
       return;
     } else if (type === 'thisYear') {
-      sInput.value = fmt(new Date(now.getFullYear(), 0, 1));
-      eInput.value = fmt(new Date(now.getFullYear(), 11, 31));
-      if (lbl) lbl.innerText = now.getFullYear() + ' 全年度';
+      distStepGranularity = 'year';
+      highlightRangePillButtons('btnDistRange', 'year');
+      distActiveYear = now.getFullYear();
+      sInput.value = distActiveYear + '-01-01';
+      eInput.value = distActiveYear + '-12-31';
+      if (lbl) lbl.innerText = distActiveYear + ' 年';
     } else if (type === 'all') {
-      sInput.value = '2020-01-01';
-      eInput.value = '2035-12-31';
-      if (lbl) lbl.innerText = '全部期間';
+      distStepGranularity = 'all';
+      highlightRangePillButtons('btnDistRange', 'all');
+      sInput.value = getActiveMemberJoinIsoDate();
+      eInput.value = getTodayIsoDate();
+      if (lbl) lbl.innerText = '加入日至今';
     }
-
     syncDistDateDisplay();
-
     if (triggerCompute) {
       applyDistDateFilter();
     }
@@ -20625,14 +21052,209 @@ ${loginGuideText}
     };
   }
 
-  // 3. 渲染兩代組織族譜（直屬一代 ＆ 推薦二代）
+  function parseOrgJoinMs(m) {
+    var raw = String((m && (m.registerTime || m.registerDate || m.timestamp)) || '').trim();
+    var match = raw.match(/(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[\sT-]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+    if (match) {
+      return new Date(
+        Number(match[1]),
+        Number(match[2]) - 1,
+        Number(match[3]),
+        Number(match[4] || 0),
+        Number(match[5] || 0),
+        Number(match[6] || 0)
+      ).getTime();
+    }
+    return Number(m && m._rowId) || 0;
+  }
+
+  function ensureOrgNodeDetailModal() {
+    var existing = document.getElementById('orgNodeDetailModal');
+    if (existing) return existing;
+
+    var modal = document.createElement('div');
+    modal.id = 'orgNodeDetailModal';
+    modal.className = 'supplement-mail-modal';
+    modal.onclick = function() { closeOrgNodeDetailModal(); };
+
+    var dialog = document.createElement('div');
+    dialog.className = 'supplement-mail-dialog';
+    dialog.onclick = function(e) { if (e) e.stopPropagation(); };
+
+    var header = document.createElement('div');
+    header.className = 'supplement-mail-header';
+
+    var titleBox = document.createElement('div');
+    titleBox.id = 'orgModalHeaderTitle';
+    titleBox.style.cssText = 'display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px; color:var(--text);';
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'icon-btn';
+    closeBtn.title = '關閉視窗';
+    closeBtn.style.cssText = 'border:none; padding:6px;';
+    closeBtn.onclick = function() { closeOrgNodeDetailModal(); };
+    var closeIcon = document.createElement('i');
+    closeIcon.className = 'ph ph-x';
+    closeIcon.style.fontSize = '20px';
+    closeBtn.appendChild(closeIcon);
+
+    header.appendChild(titleBox);
+    header.appendChild(closeBtn);
+
+    var body = document.createElement('div');
+    body.id = 'orgModalDetailBody';
+    body.className = 'supplement-mail-body';
+
+    dialog.appendChild(header);
+    dialog.appendChild(body);
+    modal.appendChild(dialog);
+    document.body.appendChild(modal);
+    return modal;
+  }
+
+  function closeOrgNodeDetailModal() {
+    var modal = document.getElementById('orgNodeDetailModal');
+    if (modal) modal.classList.remove('active');
+  }
+
+  function openOrgNodeDetailModal(memberObj, genLevel) {
+    if (!memberObj) return;
+    var modal = ensureOrgNodeDetailModal();
+    var titleBox = document.getElementById('orgModalHeaderTitle');
+    var body = document.getElementById('orgModalDetailBody');
+    if (!titleBox || !body) return;
+
+    var mId = String(memberObj.memberId || '').trim();
+    var mName = String(memberObj.memberName || '經銷夥伴').trim();
+    var statusText = String(memberObj.status || '有效').trim();
+    var joinDate = memberObj.registerTime || memberObj.timestamp || '-';
+    var expDate = memberObj.distExpiry || memberObj.vipExpiry || '常態有效';
+    var phoneText = memberObj.phone || '-';
+    var genLabel = genLevel === 0 ? '本人帳號' : (genLevel === 1 ? '直推一代' : '推薦二代');
+
+    var sales = calculateSalesForDistributor(mId);
+    var orgCounts = calculateOrgCountsForDistributor(mId);
+    var fmtMoney = function(n) { return 'NT$ ' + Number(n || 0).toLocaleString(); };
+
+    titleBox.innerHTML = '';
+    var tIcon = document.createElement('i');
+    tIcon.className = 'ph ph-user-circle';
+    tIcon.style.cssText = 'font-size:20px; color:var(--accent);';
+    var tSpan = document.createElement('span');
+    tSpan.textContent = mName + '（' + genLabel + '）';
+    titleBox.appendChild(tIcon);
+    titleBox.appendChild(tSpan);
+
+    body.innerHTML = '';
+
+    // 1. 編號、電話與狀態摘要條
+    var infoCard = document.createElement('div');
+    infoCard.style.cssText = 'background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; font-size:13px; line-height:1.6;';
+    var statusColor = statusText === '有效' ? '#059669' : (statusText === '失效' ? '#DC2626' : '#D97706');
+    infoCard.innerHTML = ''
+      + '<div>經銷編號：<strong style="font-family:monospace; color:var(--accent);">' + mId + '</strong></div>'
+      + '<div>聯絡電話：<strong style="font-family:monospace;">' + phoneText + '</strong></div>'
+      + '<div>目前狀態：<strong style="color:' + statusColor + ';">' + statusText + '</strong></div>'
+      + '<div>加入註冊：<strong style="font-family:monospace;">' + joinDate + '</strong></div>'
+      + '<div>有效到期：<strong style="font-family:monospace; color:#7C3AED;">' + expDate + '</strong></div>';
+    body.appendChild(infoCard);
+
+    // 2. 四大銷售額單欄指標卡片
+    var salesGrid = document.createElement('div');
+    salesGrid.className = 'dist-sales-grid';
+    var salesItems = [
+      { label: '本月銷售額', val: fmtMoney(sales.thisMonth) },
+      { label: '上月銷售額', val: fmtMoney(sales.lastMonth) },
+      { label: '本年度總銷售額', val: fmtMoney(sales.thisYear) },
+      { label: '累積總銷售額', val: fmtMoney(sales.lifetime) }
+    ];
+    for (var i = 0; i < salesItems.length; i++) {
+      var tile = document.createElement('div');
+      tile.className = 'dist-sales-tile';
+      var lblEl = document.createElement('span');
+      lblEl.className = 'dist-sales-label';
+      lblEl.textContent = salesItems[i].label;
+      var valEl = document.createElement('span');
+      valEl.className = 'dist-sales-val';
+      valEl.textContent = salesItems[i].val;
+      tile.appendChild(lblEl);
+      tile.appendChild(valEl);
+      salesGrid.appendChild(tile);
+    }
+    body.appendChild(salesGrid);
+
+    // 3. 組織人數指標卡片
+    var orgGrid = document.createElement('div');
+    orgGrid.className = 'dist-sales-grid';
+
+    var distTile = document.createElement('div');
+    distTile.className = 'dist-sales-tile';
+    distTile.innerHTML = '<span class="dist-sales-label">經銷會員</span>'
+      + '<span class="dist-sales-val">共 ' + (orgCounts.gen1 + orgCounts.gen2) + ' 位</span>'
+      + '<span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600;">一代 ' + orgCounts.gen1 + ' 位 ｜ 二代 ' + orgCounts.gen2 + ' 位</span>';
+
+    var memTile = document.createElement('div');
+    memTile.className = 'dist-sales-tile';
+    memTile.innerHTML = '<span class="dist-sales-label">消費會員</span>'
+      + '<span class="dist-sales-val">共 ' + (orgCounts.normal + orgCounts.vip) + ' 位</span>'
+      + '<span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600;">一般 ' + orgCounts.normal + ' 位 ｜ VIP ' + orgCounts.vip + ' 位</span>';
+
+    orgGrid.appendChild(distTile);
+    orgGrid.appendChild(memTile);
+    body.appendChild(orgGrid);
+
+    modal.classList.add('active');
+  }
+
+  function createOrgTreeNodeBox(memberObj, genLevel) {
+    var mId = String(memberObj.memberId || '').trim();
+    var mName = String(memberObj.memberName || '經銷夥伴').trim();
+    var rawSt = String(memberObj.status || '有效').trim();
+    var isValid = (rawSt === '有效');
+    var statusLabel = isValid ? '有效' : (rawSt === '失效' ? '失效' : rawSt);
+
+    var box = document.createElement('div');
+    box.className = 'org-tree-node-box' + (genLevel === 0 ? ' is-root' : (genLevel === 2 ? ' is-gen2' : ''));
+    box.title = '點擊檢視 ' + mName + ' 詳細資訊';
+    box.onclick = function(e) {
+      if (e) e.stopPropagation();
+      openOrgNodeDetailModal(memberObj, genLevel);
+    };
+
+    var idDiv = document.createElement('div');
+    idDiv.className = 'org-tree-node-id';
+    idDiv.textContent = mId;
+
+    var nameDiv = document.createElement('div');
+    nameDiv.className = 'org-tree-node-name';
+    nameDiv.textContent = mName;
+
+    var stSpan = document.createElement('span');
+    stSpan.className = 'org-tree-status-pill';
+    stSpan.textContent = statusLabel;
+    if (isValid) {
+      stSpan.style.cssText = 'background:#ECFDF5; color:#059669; border:1px solid #A7F3D0;';
+    } else if (rawSt === '失效') {
+      stSpan.style.cssText = 'background:#FEF2F2; color:#DC2626; border:1px solid #FECACA;';
+    } else {
+      stSpan.style.cssText = 'background:#FFFBEB; color:#D97706; border:1px solid #FDE68A;';
+    }
+
+    box.appendChild(idDiv);
+    box.appendChild(nameDiv);
+    box.appendChild(stSpan);
+    return box;
+  }
+
+  // 渲染由上到下樹狀組織圖（本人 -> 第一層一代經銷 -> 第二層二代經銷，左到右依加入時間早到晚，支援左右橫向捲動）
   function renderDistributorGenealogy() {
     updateDistGenFilterUI();
-    const session = getActiveDistributorSession();
-    const myId = String(session.memberId || '').trim();
-    const container = document.getElementById('distTreeContainer');
-    const cnt1El = document.getElementById('cntGen1');
-    const cnt2El = document.getElementById('cntGen2');
+    var session = getActiveDistributorSession();
+    var myId = String(session.memberId || '').trim();
+    var container = document.getElementById('distTreeContainer');
+    var cnt1El = document.getElementById('cntGen1');
+    var cnt2El = document.getElementById('cntGen2');
     if (!container) return;
 
     if (!myId) {
@@ -20640,233 +21262,163 @@ ${loginGuideText}
       return;
     }
 
-    const members = Array.isArray(memberCache) ? memberCache : [];
-
-    // 找出第一代直屬下線經銷商 (推薦人為本人，符合國碼經銷商規格)
-    const isDistributorId = (id, type) => {
-      const idUpper = String(id || '').trim().toUpperCase();
-      if (!idUpper || /^(?:[A-Z]{2}-)?MEM-/.test(idUpper)) return false;
-      return (String(type || '').trim() === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(idUpper) || idUpper.startsWith('TW-NAMIS');
+    var members = Array.isArray(memberCache) ? memberCache : [];
+    var meObj = members.find(function(m) { return String(m.memberId || '').trim() === myId; }) || {
+      memberId: myId,
+      memberName: session.memberName || '本人',
+      status: session.status || '有效'
     };
 
-    const gen1List = members.filter(m => {
-      const mId = String(m.memberId || '').trim();
-      const ref = String(m.lineId || m.referrerId || '').trim();
-      const isDist = isDistributorId(mId, m.memberType);
-      return (ref === myId) && isDist && (mId !== myId);
+    var isDistributorId = function(id, type) {
+      var idUpper = String(id || '').trim().toUpperCase();
+      if (!idUpper || /^(?:[A-Z]{2}-)?MEM-/.test(idUpper)) return false;
+      return (String(type || '').trim() === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(idUpper) || idUpper.indexOf('TW-NAMIS') === 0;
+    };
+
+    // 加入時間早到晚排序（最左邊最早加入，越往右越晚加入）
+    var sortOldestFirst = function(a, b) {
+      var ta = parseOrgJoinMs(a);
+      var tb = parseOrgJoinMs(b);
+      if (ta !== tb) return ta - tb;
+      return (Number(a._rowId) || 0) - (Number(b._rowId) || 0);
+    };
+
+    var gen1List = members.filter(function(m) {
+      var mId = String(m.memberId || '').trim();
+      var ref = String(m.lineId || m.referrerId || '').trim();
+      return (ref === myId) && isDistributorId(mId, m.memberType) && (mId !== myId);
     });
+    gen1List.sort(sortOldestFirst);
 
-    // 找出第二代間接下線經銷商 (推薦人為第一代經銷商)
-    const gen1IdSet = new Set(gen1List.map(m => String(m.memberId).trim()));
-    const gen2Map = {}; // { gen1Id: [gen2Members] }
-
-    let totalGen2Count = 0;
-    gen1List.forEach(g1 => {
-      const g1Id = String(g1.memberId).trim();
-      const g2Children = members.filter(m => {
-        const mId = String(m.memberId || '').trim();
-        const ref = String(m.lineId || m.referrerId || '').trim();
-        const isDist = isDistributorId(mId, m.memberType);
-        return (ref === g1Id) && isDist && (mId !== g1Id);
+    var gen2Map = {};
+    var totalGen2Count = 0;
+    for (var i = 0; i < gen1List.length; i++) {
+      var g1Id = String(gen1List[i].memberId || '').trim();
+      var g2Children = members.filter(function(m) {
+        var mId = String(m.memberId || '').trim();
+        var ref = String(m.lineId || m.referrerId || '').trim();
+        return (ref === g1Id) && isDistributorId(mId, m.memberType) && (mId !== g1Id);
       });
+      g2Children.sort(sortOldestFirst);
       gen2Map[g1Id] = g2Children;
       totalGen2Count += g2Children.length;
-    });
+    }
 
-    // 讀取經銷頁搜尋關鍵字，並比對其「會員管理」全欄位與其「訂單管理」全欄位
-    const distKwEl = document.getElementById('filterDistKeyword');
-    const distKw = distKwEl ? distKwEl.value.trim().toLowerCase() : '';
-    const distWords = distKw ? distKw.split(/\s+/).filter(Boolean) : [];
-
-    const isDistMatch = (m) => {
+    var distKwEl = document.getElementById('filterDistKeyword');
+    var distKw = distKwEl ? distKwEl.value.trim().toLowerCase() : '';
+    var distWords = distKw ? distKw.split(/\s+/).filter(Boolean) : [];
+    var isDistMatch = function(m) {
       if (distWords.length === 0) return true;
-      const mId = String(m.memberId || '').trim();
-      // 1. 會員管理全列資訊
-      const memRaw = (m._raw || Object.values(m).filter(v => v !== null && v !== undefined && typeof v !== 'object').join(' ')).toLowerCase();
-      // 2. 訂單管理關聯業績資訊
-      const relatedOrders = (orderCache || []).filter(o => String(o.memberId).trim() === mId || String(o.referrerId).trim() === mId);
-      const ordersRaw = relatedOrders.map(o => o._raw || Object.values(o).join(' ')).join(' ').toLowerCase();
-      const combinedText = `${memRaw} ${ordersRaw}`;
-      return distWords.every(w => combinedText.includes(w));
+      var mId = String(m.memberId || '').trim();
+      var memRaw = (m._raw || Object.values(m).filter(function(v) { return v !== null && v !== undefined && typeof v !== 'object'; }).join(' ')).toLowerCase();
+      var relatedOrders = (orderCache || []).filter(function(o) { return String(o.memberId).trim() === mId || String(o.referrerId).trim() === mId; });
+      var ordersRaw = relatedOrders.map(function(o) { return o._raw || Object.values(o).join(' '); }).join(' ').toLowerCase();
+      var combinedText = memRaw + ' ' + ordersRaw;
+      return distWords.every(function(w) { return combinedText.indexOf(w) !== -1; });
     };
 
-    // 依關鍵字過篩組織樹，若一代命中或其二代下線命中即保留並自動展開
-    const filteredGen1List = gen1List.filter(g1 => {
-      const g1Id = String(g1.memberId).trim();
-      const g1Match = isDistMatch(g1);
-      const g2MatchedChildren = (gen2Map[g1Id] || []).filter(g2 => isDistMatch(g2));
-      if (distWords.length > 0 && (g1Match || g2MatchedChildren.length > 0)) {
-        distExpandedNodes.add(g1Id);
-      }
+    var filteredGen1List = gen1List.filter(function(g1) {
+      var g1Id = String(g1.memberId || '').trim();
+      var g1Match = isDistMatch(g1);
+      var g2MatchedChildren = (gen2Map[g1Id] || []).filter(function(g2) { return isDistMatch(g2); });
       return g1Match || g2MatchedChildren.length > 0;
     });
 
-    let matchedGen2Count = 0;
-    const flatMatchedGen2List = [];
-    gen1List.forEach(g1 => {
-      const g1Id = String(g1.memberId).trim();
-      const g2Matched = (gen2Map[g1Id] || []).filter(g2 => isDistMatch(g2));
-      matchedGen2Count += g2Matched.length;
-      g2Matched.forEach(g2 => flatMatchedGen2List.push(g2));
-    });
+    var matchedGen2Count = 0;
+    var flatMatchedGen2List = [];
+    for (var j = 0; j < gen1List.length; j++) {
+      var id1 = String(gen1List[j].memberId || '').trim();
+      var g2M = (gen2Map[id1] || []).filter(function(g2) { return isDistMatch(g2); });
+      matchedGen2Count += g2M.length;
+      for (var k = 0; k < g2M.length; k++) flatMatchedGen2List.push(g2M[k]);
+    }
+    flatMatchedGen2List.sort(sortOldestFirst);
 
     if (cnt1El) cnt1El.innerText = filteredGen1List.length;
     if (cnt2El) cnt2El.innerText = distWords.length > 0 ? matchedGen2Count : totalGen2Count;
 
-    if (!distGenFilter.gen1 && !distGenFilter.gen2) {
-      container.innerHTML = `
-        <div style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:13px; line-height:1.8; border:1px dashed #CBD5E1; border-radius:8px;">
-          <i class="ph ph-funnel" style="font-size:28px; color:var(--accent-line); margin-bottom:6px;"></i><br>
-          已取消一代與二代過篩顯示，請點選右上角按鈕以檢視組織成員。
-        </div>
-      `;
-      return;
-    }
+    container.innerHTML = '';
 
-    if (filteredGen1List.length === 0 && (!distGenFilter.gen2 || flatMatchedGen2List.length === 0)) {
-      container.innerHTML = `
-        <div style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:13px; line-height:1.8; border:1px dashed #CBD5E1; border-radius:8px;">
-          <i class="ph ph-tree" style="font-size:32px; color:var(--accent-line); margin-bottom:8px;"></i><br>
-          ${distWords.length > 0 ? `查無符合「${distKw}」的經銷商組織資料` : `目前您名下尚無第一代經銷夥伴。<br>當新經銷夥伴在註冊時填寫您的推薦人編號 <strong>${myId}</strong>，將自動在此連動呈現兩代組織圖！`}
-        </div>
-      `;
-      return;
-    }
+    var viewport = document.createElement('div');
+    viewport.className = 'org-tree-scroll-viewport';
 
-    const fmtMoney = (n) => `NT$ ${Number(n || 0).toLocaleString()}`;
+    var canvas = document.createElement('div');
+    canvas.className = 'org-tree-canvas';
 
-    // 渲染卡片輔助器
-    const renderNodeHtml = (m, genLevel, useIndent = true) => {
-      const mId = String(m.memberId).trim();
-      const isExpanded = distExpandedNodes.has(mId);
-      const sales = calculateSalesForDistributor(mId);
-      const orgCounts = calculateOrgCountsForDistributor(mId);
-      const joinDate = m.registerTime || m.timestamp || '-';
-      const expDate = m.distExpiry || m.vipExpiry || '常態有效';
-      const statusText = m.status || '有效';
-      const cardStyle = genLevel === 2
-        ? (useIndent ? 'margin-left: 20px; ' : '') + 'border-left: 3px solid #7C3AED; background: #FAF5FF;'
-        : 'background: #FFFFFF;';
+    // 頂層：本人長框框（編號、名字、有效/失效）
+    canvas.appendChild(createOrgTreeNodeBox(meObj, 0));
 
-      return `
-        <div class="dist-node-card" style="${cardStyle}">
-          <div class="dist-node-header" onclick="toggleDistNodeExpand('${mId}')" title="點擊${isExpanded ? '收合' : '展開'}此經銷商詳細資料" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; cursor: pointer; user-select: none;">
-            
-            <!-- 左側：圓頭圖示 ＋ 姓名 ＋ 代數標籤 -->
-            <div style="display: flex; align-items: center; gap: 12px;">
-              <div class="dist-avatar-head ${isExpanded ? 'open' : ''}">
-                <i class="ph ${isExpanded ? 'ph-caret-up' : 'ph-user'}" style="font-size: 20px;"></i>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 2px;">
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <strong style="font-size: 15px; color: var(--text);">${m.memberName || '經銷夥伴'}</strong>
-                  <span class="dist-level-badge" data-gen="${genLevel}">
-                    ${genLevel === 1 ? '直推一代' : '推薦二代'}
-                  </span>
-                  <span class="id-chip" style="font-size: 11px;"><i class="ph ph-identification-card"></i> ${mId}</span>
-                </div>
-                <div style="font-size: 12px; color: var(--text-muted);">
-                  電話: <span style="font-family: monospace;">${m.phone || '-'}</span> ｜ 狀態: <strong style="color:${statusText === '有效' ? 'var(--success)' : 'var(--danger)'};">${statusText}</strong>
-                </div>
-              </div>
-            </div>
+    var hasLevel1Nodes = distGenFilter.gen1 && filteredGen1List.length > 0;
+    var hasOnlyLevel2Nodes = !distGenFilter.gen1 && distGenFilter.gen2 && flatMatchedGen2List.length > 0;
 
-            <!-- 右側：展開箭頭純 Icon 按鈕 -->
-            <button type="button" class="icon-btn" title="${isExpanded ? '收合' : '展開'}" style="border: none; padding: 6px;">
-              <i class="ph ${isExpanded ? 'ph-caret-up' : 'ph-caret-down'}" style="font-size: 18px;"></i>
-            </button>
-          </div>
+    if (hasLevel1Nodes) {
+      var rootStem = document.createElement('div');
+      rootStem.className = 'org-tree-stem-down';
+      canvas.appendChild(rootStem);
 
-          <!-- 圓頭點擊展開的詳細內容：加入到期資訊 ＋ 四大銷售額 ＋ 經銷與消費會員人數 -->
-          ${isExpanded ? `
-            <div style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border-subtle); animation: fadeIn 0.15s ease;">
-              
-              <!-- 加入與到期資訊 (單行完整顯示不擠壓) -->
-              <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 4px 0; border-bottom: 1px dashed #F1F5F9; flex-wrap: wrap; gap: 6px;">
-                <span style="color: var(--text-muted);"><i class="ph ph-calendar-plus" style="vertical-align:middle;"></i> 加入註冊：<strong style="color: var(--text); font-family: monospace;">${joinDate}</strong></span>
-                <span style="color: var(--text-muted);"><i class="ph ph-calendar-check" style="vertical-align:middle;"></i> 有效到期：<strong style="color: #7C3AED; font-family: monospace;">${expDate}</strong></span>
-              </div>
+      var gen1Row = document.createElement('div');
+      gen1Row.className = 'org-tree-children-row';
 
-              <!-- 四大銷售額即時數據面盤 -->
-              <div class="dist-sales-grid">
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">本月銷售額</span>
-                  <span class="dist-sales-val">${fmtMoney(sales.thisMonth)}</span>
-                </div>
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">上月銷售額</span>
-                  <span class="dist-sales-val">${fmtMoney(sales.lastMonth)}</span>
-                </div>
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">本年度總銷售額</span>
-                  <span class="dist-sales-val">${fmtMoney(sales.thisYear)}</span>
-                </div>
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">累積總銷售額</span>
-                  <span class="dist-sales-val">${fmtMoney(sales.lifetime)}</span>
-                </div>
-              </div>
+      for (var g1Idx = 0; g1Idx < filteredGen1List.length; g1Idx++) {
+        var g1Item = filteredGen1List[g1Idx];
+        var g1Code = String(g1Item.memberId || '').trim();
+        var branch1 = document.createElement('div');
+        branch1.className = 'org-tree-branch';
+        branch1.appendChild(createOrgTreeNodeBox(g1Item, 1));
 
-              <!-- 組織人數面盤：先顯示總人數，再顯示一代/二代與一般/VIP明細 -->
-              <div class="dist-sales-grid" style="margin-top: 8px;">
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">經銷會員</span>
-                  <span class="dist-sales-val">共 ${orgCounts.gen1 + orgCounts.gen2} 位</span>
-                  <span style="font-size: 12px; color: var(--text-muted); font-family: monospace; font-weight: 600;">一代 ${orgCounts.gen1} 位 ｜ 二代 ${orgCounts.gen2} 位</span>
-                </div>
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">消費會員</span>
-                  <span class="dist-sales-val">共 ${orgCounts.normal + orgCounts.vip} 位</span>
-                  <span style="font-size: 12px; color: var(--text-muted); font-family: monospace; font-weight: 600;">一般 ${orgCounts.normal} 位 ｜ VIP ${orgCounts.vip} 位</span>
-                </div>
-              </div>
+        var g2Kids = distGenFilter.gen2 ? (gen2Map[g1Code] || []).filter(function(g2) { return isDistMatch(g2); }) : [];
+        if (g2Kids.length > 0) {
+          var g1Stem = document.createElement('div');
+          g1Stem.className = 'org-tree-stem-down';
+          branch1.appendChild(g1Stem);
 
-            </div>
-          ` : ''}
-        </div>
-      `;
-    };
+          var gen2Row = document.createElement('div');
+          gen2Row.className = 'org-tree-children-row';
 
-    if (distGenFilter.gen1) {
-      // 顯示一代（若二代也有點選則巢狀展開於下方）
-      container.innerHTML = filteredGen1List.map(g1 => {
-        const g1Id = String(g1.memberId).trim();
-        const g2List = distGenFilter.gen2 ? (gen2Map[g1Id] || []).filter(g2 => isDistMatch(g2)) : [];
-
-        return `
-          <div style="display:flex; flex-direction:column; gap:10px; border-bottom:1.5px dashed #CBD5E1; padding-bottom:16px;">
-            ${renderNodeHtml(g1, 1, true)}
-            ${g2List.length > 0 ? `
-              <div style="display:flex; flex-direction:column; gap:8px; margin-top:2px;">
-                ${g2List.map(g2 => renderNodeHtml(g2, 2, true)).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-    } else {
-      // 僅顯示二代
-      if (flatMatchedGen2List.length === 0) {
-        container.innerHTML = `
-          <div style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:13px; line-height:1.8; border:1px dashed #CBD5E1; border-radius:8px;">
-            <i class="ph ph-tree" style="font-size:32px; color:var(--accent-line); margin-bottom:8px;"></i><br>
-            目前尚無符合條件的推薦二代經銷夥伴。
-          </div>
-        `;
-      } else {
-        container.innerHTML = flatMatchedGen2List.map(g2 => renderNodeHtml(g2, 2, false)).join('');
+          for (var g2Idx = 0; g2Idx < g2Kids.length; g2Idx++) {
+            var branch2 = document.createElement('div');
+            branch2.className = 'org-tree-branch';
+            branch2.appendChild(createOrgTreeNodeBox(g2Kids[g2Idx], 2));
+            gen2Row.appendChild(branch2);
+          }
+          branch1.appendChild(gen2Row);
+        }
+        gen1Row.appendChild(branch1);
       }
+      canvas.appendChild(gen1Row);
+    } else if (hasOnlyLevel2Nodes) {
+      var stem2 = document.createElement('div');
+      stem2.className = 'org-tree-stem-down';
+      canvas.appendChild(stem2);
+
+      var flatRow2 = document.createElement('div');
+      flatRow2.className = 'org-tree-children-row';
+      for (var fIdx = 0; fIdx < flatMatchedGen2List.length; fIdx++) {
+        var b2 = document.createElement('div');
+        b2.className = 'org-tree-branch';
+        b2.appendChild(createOrgTreeNodeBox(flatMatchedGen2List[fIdx], 2));
+        flatRow2.appendChild(b2);
+      }
+      canvas.appendChild(flatRow2);
+    } else {
+      var emptyHint = document.createElement('div');
+      emptyHint.style.cssText = 'margin-top:16px; text-align:center; font-size:12.5px; color:var(--text-muted);';
+      emptyHint.textContent = distWords.length > 0
+        ? ('查無符合「' + distKw + '」的下線經銷商')
+        : '目前尚無符合篩選條件之下線經銷夥伴';
+      canvas.appendChild(emptyHint);
     }
+
+    viewport.appendChild(canvas);
+    container.appendChild(viewport);
   }
 
   function toggleDistNodeExpand(memberId) {
-    if (distExpandedNodes.has(memberId)) {
-      distExpandedNodes.delete(memberId);
-    } else {
-      distExpandedNodes.clear();
-      distExpandedNodes.add(memberId);
+    var members = Array.isArray(memberCache) ? memberCache : [];
+    var target = members.find(function(m) { return String(m.memberId || '').trim() === String(memberId || '').trim(); });
+    if (target) {
+      openOrgNodeDetailModal(target, 1);
     }
-    renderDistributorGenealogy();
   }
 
   // ==========================================
@@ -21051,7 +21603,29 @@ ${loginGuideText}
   let distActiveYear = new Date().getFullYear();
   let distActiveMonth = new Date().getMonth(); // 0-based
 
+  var distStepGranularity = 'month'; // 'month' | 'year' | 'all'
+
   function stepDistMonth(delta) {
+    if (distStepGranularity === 'year') {
+      distActiveYear += delta;
+      highlightRangePillButtons('btnDistRange', 'year');
+      var sIn = document.getElementById('distStartDate');
+      var eIn = document.getElementById('distEndDate');
+      var lblY = document.getElementById('lblDistSelectedMonth');
+      if (sIn) sIn.value = distActiveYear + '-01-01';
+      if (eIn) eIn.value = distActiveYear + '-12-31';
+      if (lblY) lblY.innerText = distActiveYear + ' 年';
+      syncDistDateDisplay();
+      var sesY = getActiveDistributorSession() || {};
+      var idY = String(sesY.memberId || '').trim();
+      if (idY) {
+        computeDistributorTierAnalysis(idY);
+        computeComprehensiveProfitReport(idY, new Date(distActiveYear, 0, 1, 0, 0, 0), new Date(distActiveYear, 11, 31, 23, 59, 59));
+      }
+      return;
+    }
+    distStepGranularity = 'month';
+    highlightRangePillButtons('btnDistRange', 'month');
     distActiveMonth += delta;
     if (distActiveMonth < 0) {
       distActiveMonth = 11;
@@ -21062,59 +21636,59 @@ ${loginGuideText}
     }
     updateDistMonthDisplayAndCompute();
   }
-
   function resetDistCurrentMonth() {
     const now = new Date();
+    distStepGranularity = 'month';
+    highlightRangePillButtons('btnDistRange', 'month');
     distActiveYear = now.getFullYear();
     distActiveMonth = now.getMonth();
     updateDistMonthDisplayAndCompute();
   }
-
   function updateDistMonthDisplayAndCompute() {
     const lbl = document.getElementById('lblDistSelectedMonth');
     if (lbl) {
-      lbl.innerText = `${distActiveYear} 年 ${distActiveMonth + 1} 月`;
+      lbl.innerText = distActiveYear + ' 年 ' + (distActiveMonth + 1) + ' 月';
     }
-    const pad = (n) => String(n).padStart(2, '0');
+    const pad = function(n) { return String(n).padStart(2, '0'); };
     const firstDay = new Date(distActiveYear, distActiveMonth, 1);
     const lastDay = new Date(distActiveYear, distActiveMonth + 1, 0);
-    const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
+    const fmt = function(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
     const sInput = document.getElementById('distStartDate');
     const eInput = document.getElementById('distEndDate');
     if (sInput) sInput.value = fmt(firstDay);
     if (eInput) eInput.value = fmt(lastDay);
-
     syncDistDateDisplay();
-
     const session = getActiveDistributorSession();
     const myId = String(session.memberId || '').trim();
     if (myId) {
       computeComprehensiveProfitReport(myId, firstDay, new Date(distActiveYear, distActiveMonth + 1, 0, 23, 59, 59));
     }
   }
-
   function applyDistCustomDateFilter() {
     const sInput = document.getElementById('distStartDate');
     const eInput = document.getElementById('distEndDate');
     if (!sInput || !eInput || !sInput.value || !eInput.value) return;
-
     const sDate = new Date(sInput.value.replace(/\//g, '-') + 'T00:00:00');
     const eDate = new Date(eInput.value.replace(/\//g, '-') + 'T23:59:59');
-
     const lbl = document.getElementById('lblDistSelectedMonth');
     if (lbl) {
-      const sVal = sInput.value.replace(/-/g, '/');
-      const eVal = eInput.value.replace(/-/g, '/');
-      lbl.innerText = `${sVal} ~ ${eVal}`;
+      if (distStepGranularity === 'month') {
+        lbl.innerText = distActiveYear + ' 年 ' + (distActiveMonth + 1) + ' 月';
+      } else if (distStepGranularity === 'year') {
+        lbl.innerText = distActiveYear + ' 年';
+      } else if (distStepGranularity === 'all') {
+        lbl.innerText = '加入日至今';
+      } else {
+        const sVal = sInput.value.replace(/-/g, '/');
+        const eVal = eInput.value.replace(/-/g, '/');
+        lbl.innerText = sVal + ' ~ ' + eVal;
+      }
     }
-
     const session = getActiveDistributorSession();
     const myId = String(session.memberId || '').trim();
     if (myId) {
       computeComprehensiveProfitReport(myId, sDate, eDate);
       computeDistributorTierAnalysis(myId);
-      showToast('已依自訂起訖區間重新計算獲利與獎金！');
     }
   }
 
@@ -22292,14 +22866,9 @@ ${loginGuideText}
   function buildConciseBellSummary(rawText) {
     var clean = String(rawText || '').replace(/\s+/g, ' ').trim();
     if (!clean) return '資料有新異動，點擊前往檢視';
-    // 過濾掉冗長信件正文，只保留核心重點摘要
     clean = clean.replace(/補件內容摘要[：:].*$/, '已寄出補件通知信');
     clean = clean.replace(/通知內容摘要[：:].*$/, '已寄出資格開通通知信');
-    var firstPart = clean.split(' · ')[0].replace(/^[·•]\s*/, '').trim();
-    if (firstPart.length > 34) {
-      firstPart = firstPart.slice(0, 34) + '...';
-    }
-    return firstPart || '點擊前往檢視詳細變更';
+    return clean.replace(/^[·•]\s*/, '').trim() || '點擊前往檢視詳細變更';
   }
 
   function updateMemberBellNotifications() {
@@ -22310,7 +22879,9 @@ ${loginGuideText}
 
     // 嚴格確保時間近到遠排序（最新在最上面）
     unread.sort(function(a, b) {
-      return Number(b.timestampMs || 0) - Number(a.timestampMs || 0);
+      var diff = Number(b.timestampMs || 0) - Number(a.timestampMs || 0);
+      if (diff !== 0) return diff;
+      return Number(b._rowId || 0) - Number(a._rowId || 0);
     });
 
     if (badge) {
@@ -22368,7 +22939,7 @@ ${loginGuideText}
 
         var card = document.createElement('div');
         card.className = 'mem-notify-item';
-        card.style.cssText = 'background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:5px; cursor:pointer; overflow:hidden;';
+        card.style.cssText = 'flex:0 0 auto; flex-shrink:0; width:100%; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; cursor:pointer; box-sizing:border-box;';
         card.onclick = function() {
           if (n.kind === 'delete') {
             onClickDeleteMemberNotification(n.eventId);
@@ -22378,17 +22949,17 @@ ${loginGuideText}
         };
 
         var topRow = document.createElement('div');
-        topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; min-width:0;';
+        topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; width:100%;';
 
         var leftInfo = document.createElement('div');
-        leftInfo.style.cssText = 'display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; flex:1;';
+        leftInfo.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; flex:1;';
 
         var tagSpan = document.createElement('span');
-        tagSpan.style.cssText = 'font-size:10.5px; background:' + badgeBg + '; color:' + badgeColor + '; border:1px solid ' + badgeBorder + '; padding:1px 6px; border-radius:5px; font-weight:800; flex-shrink:0;';
+        tagSpan.style.cssText = 'font-size:11px; background:' + badgeBg + '; color:' + badgeColor + '; border:1px solid ' + badgeBorder + '; padding:2px 7px; border-radius:5px; font-weight:800; flex-shrink:0; line-height:1.3;';
         tagSpan.textContent = badgeLabel;
 
         var nameSpan = document.createElement('span');
-        nameSpan.style.cssText = 'font-size:12.5px; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+        nameSpan.style.cssText = 'font-size:13px; font-weight:800; color:var(--text); line-height:1.4; word-break:break-word;';
         nameSpan.textContent = (n.memberId || '') + ' ' + (n.memberName || '');
 
         leftInfo.appendChild(tagSpan);
@@ -22396,14 +22967,14 @@ ${loginGuideText}
 
         var timeSpan = document.createElement('span');
         timeSpan.className = 'mem-notify-item-time';
-        timeSpan.style.cssText = 'font-size:10.5px; font-family:monospace; color:var(--accent); flex-shrink:0;';
+        timeSpan.style.cssText = 'font-size:11px; font-family:monospace; color:var(--accent); white-space:nowrap; flex-shrink:0; line-height:1.5;';
         timeSpan.textContent = n.timeStr || '';
 
         topRow.appendChild(leftInfo);
         topRow.appendChild(timeSpan);
 
         var summaryLine = document.createElement('div');
-        summaryLine.style.cssText = 'font-size:12px; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.45;';
+        summaryLine.style.cssText = 'font-size:12.5px; color:#334155; line-height:1.55; word-break:break-word; overflow-wrap:anywhere;';
         summaryLine.textContent = buildConciseBellSummary(rawSummary);
 
         card.appendChild(topRow);
@@ -22954,7 +23525,31 @@ ${loginGuideText}
     }
   }
 
+  var tab9StepGranularity = 'month'; // 'month' | 'year' | 'all'
+
   function stepTab9Month(delta) {
+    if (tab9StepGranularity === 'year') {
+      tab9ActiveYear += delta;
+      highlightRangePillButtons('btnTab9Range', 'year');
+      var sIsoY = tab9ActiveYear + '-01-01';
+      var eIsoY = tab9ActiveYear + '-12-31';
+      tab9StartDateObj = new Date(tab9ActiveYear, 0, 1, 0, 0, 0);
+      tab9EndDateObj = new Date(tab9ActiveYear, 11, 31, 23, 59, 59);
+      var sInY = document.getElementById('tab9StartDate');
+      var eInY = document.getElementById('tab9EndDate');
+      var sDispY = document.getElementById('tab9StartDateDisplay');
+      var eDispY = document.getElementById('tab9EndDateDisplay');
+      var lblY = document.getElementById('lblTab9SelectedMonth');
+      if (sInY) sInY.value = sIsoY;
+      if (eInY) eInY.value = eIsoY;
+      if (sDispY) sDispY.value = sIsoY.replace(/-/g, '/');
+      if (eDispY) eDispY.value = eIsoY.replace(/-/g, '/');
+      if (lblY) lblY.innerText = tab9ActiveYear + ' 年';
+      renderTab9PayoutList();
+      return;
+    }
+    tab9StepGranularity = 'month';
+    highlightRangePillButtons('btnTab9Range', 'month');
     tab9ActiveMonth += delta;
     if (tab9ActiveMonth < 0) {
       tab9ActiveMonth = 11;
@@ -22967,24 +23562,21 @@ ${loginGuideText}
   }
 
   function syncTab9MonthRange() {
-    const pad = (n) => String(n).padStart(2, '0');
+    const pad = function(n) { return String(n).padStart(2, '0'); };
     tab9StartDateObj = new Date(tab9ActiveYear, tab9ActiveMonth, 1, 0, 0, 0);
     tab9EndDateObj = new Date(tab9ActiveYear, tab9ActiveMonth + 1, 0, 23, 59, 59);
-
     const lbl = document.getElementById('lblTab9SelectedMonth');
-    if (lbl) lbl.innerText = `${tab9ActiveYear} 年 ${tab9ActiveMonth + 1} 月`;
-
+    if (lbl) lbl.innerText = tab9ActiveYear + ' 年 ' + (tab9ActiveMonth + 1) + ' 月';
     const sInput = document.getElementById('tab9StartDate');
     const eInput = document.getElementById('tab9EndDate');
     const sDisp = document.getElementById('tab9StartDateDisplay');
     const eDisp = document.getElementById('tab9EndDateDisplay');
-    const sIso = `${tab9ActiveYear}-${pad(tab9ActiveMonth + 1)}-01`;
-    const eIso = `${tab9ActiveYear}-${pad(tab9ActiveMonth + 1)}-${pad(tab9EndDateObj.getDate())}`;
+    const sIso = tab9ActiveYear + '-' + pad(tab9ActiveMonth + 1) + '-01';
+    const eIso = tab9ActiveYear + '-' + pad(tab9ActiveMonth + 1) + '-' + pad(tab9EndDateObj.getDate());
     if (sInput) sInput.value = sIso;
     if (eInput) eInput.value = eIso;
     if (sDisp) sDisp.value = sIso.replace(/-/g, '/');
     if (eDisp) eDisp.value = eIso.replace(/-/g, '/');
-
     renderTab9PayoutList();
   }
 
@@ -23003,27 +23595,47 @@ ${loginGuideText}
 
   function setTab9DateRange(type) {
     const now = new Date();
-    if (type === 'thisMonth') {
-      tab9ActiveYear = now.getFullYear();
-      tab9ActiveMonth = now.getMonth();
-      syncTab9MonthRange();
-      return;
-    }
-    const sIso = '2020-01-01';
-    const eIso = '2035-12-31';
-    tab9StartDateObj = new Date(2020, 0, 1, 0, 0, 0);
-    tab9EndDateObj = new Date(2035, 11, 31, 23, 59, 59);
-
     const sInput = document.getElementById('tab9StartDate');
     const eInput = document.getElementById('tab9EndDate');
     const sDisp = document.getElementById('tab9StartDateDisplay');
     const eDisp = document.getElementById('tab9EndDateDisplay');
     const lbl = document.getElementById('lblTab9SelectedMonth');
-    if (sInput) sInput.value = sIso;
-    if (eInput) eInput.value = eIso;
-    if (sDisp) sDisp.value = sIso.replace(/-/g, '/');
-    if (eDisp) eDisp.value = eIso.replace(/-/g, '/');
-    if (lbl) lbl.innerText = '全部期間';
+
+    if (type === 'thisMonth') {
+      tab9StepGranularity = 'month';
+      highlightRangePillButtons('btnTab9Range', 'month');
+      tab9ActiveYear = now.getFullYear();
+      tab9ActiveMonth = now.getMonth();
+      syncTab9MonthRange();
+      return;
+    } else if (type === 'thisYear') {
+      tab9StepGranularity = 'year';
+      highlightRangePillButtons('btnTab9Range', 'year');
+      tab9ActiveYear = now.getFullYear();
+      var sIsoY = tab9ActiveYear + '-01-01';
+      var eIsoY = tab9ActiveYear + '-12-31';
+      tab9StartDateObj = new Date(tab9ActiveYear, 0, 1, 0, 0, 0);
+      tab9EndDateObj = new Date(tab9ActiveYear, 11, 31, 23, 59, 59);
+      if (sInput) sInput.value = sIsoY;
+      if (eInput) eInput.value = eIsoY;
+      if (sDisp) sDisp.value = sIsoY.replace(/-/g, '/');
+      if (eDisp) eDisp.value = eIsoY.replace(/-/g, '/');
+      if (lbl) lbl.innerText = tab9ActiveYear + ' 年';
+      renderTab9PayoutList();
+      return;
+    }
+
+    tab9StepGranularity = 'all';
+    highlightRangePillButtons('btnTab9Range', 'all');
+    var sIsoAll = getActiveMemberJoinIsoDate();
+    var eIsoAll = getTodayIsoDate();
+    tab9StartDateObj = new Date(sIsoAll + 'T00:00:00');
+    tab9EndDateObj = new Date(eIsoAll + 'T23:59:59');
+    if (sInput) sInput.value = sIsoAll;
+    if (eInput) eInput.value = eIsoAll;
+    if (sDisp) sDisp.value = sIsoAll.replace(/-/g, '/');
+    if (eDisp) eDisp.value = eIsoAll.replace(/-/g, '/');
+    if (lbl) lbl.innerText = '加入日至今';
     renderTab9PayoutList();
   }
 
@@ -23701,7 +24313,6 @@ ${loginGuideText}
     for (var i = 0; i < rawPayouts.length; i++) {
       var p = rawPayouts[i];
       var cleanDetail = String(p.detail || '').replace(/\s+/g, ' ').trim();
-      if (cleanDetail.length > 34) cleanDetail = cleanDetail.slice(0, 34) + '...';
       payoutEntries.push({
         noticeKey: 'PAY_' + (p.timestamp || '') + '_' + i,
         type: 'payout',
@@ -23768,7 +24379,7 @@ ${loginGuideText}
 
         var card = document.createElement('div');
         card.className = 'mem-notify-item';
-        card.style.cssText = 'background:' + (isRead ? '#FAFBFD' : '#FFFFFF') + '; border:1px solid ' + (isRead ? '#E2E8F0' : '#90BEE0') + '; border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:5px; cursor:pointer; opacity:' + (isRead ? '0.72' : '1') + '; overflow:hidden;';
+        card.style.cssText = 'flex:0 0 auto; flex-shrink:0; width:100%; background:' + (isRead ? '#FAFBFD' : '#FFFFFF') + '; border:1px solid ' + (isRead ? '#E2E8F0' : '#90BEE0') + '; border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; cursor:pointer; opacity:' + (isRead ? '0.78' : '1') + '; box-sizing:border-box;';
 
         card.onclick = function() {
           markSingleDistNoticeRead(myId, item.noticeKey);
@@ -23779,21 +24390,21 @@ ${loginGuideText}
         };
 
         var topRow = document.createElement('div');
-        topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; min-width:0;';
+        topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; width:100%;';
 
         var titleSpan = document.createElement('span');
-        titleSpan.style.cssText = 'font-size:11px; background:' + badgeBg + '; color:' + badgeColor + '; border:1px solid ' + badgeBorder + '; padding:1px 7px; border-radius:5px; font-weight:800; white-space:nowrap;';
+        titleSpan.style.cssText = 'font-size:11px; background:' + badgeBg + '; color:' + badgeColor + '; border:1px solid ' + badgeBorder + '; padding:2px 7px; border-radius:5px; font-weight:800; white-space:nowrap; line-height:1.3;';
         titleSpan.textContent = item.action;
 
         var timeSpan = document.createElement('span');
-        timeSpan.style.cssText = 'font-size:10.5px; font-family:monospace; color:var(--accent); white-space:nowrap; flex-shrink:0;';
+        timeSpan.style.cssText = 'font-size:11px; font-family:monospace; color:var(--accent); white-space:nowrap; flex-shrink:0; line-height:1.5;';
         timeSpan.textContent = item.timestamp;
 
         topRow.appendChild(titleSpan);
         topRow.appendChild(timeSpan);
 
         var descDiv = document.createElement('div');
-        descDiv.style.cssText = 'font-size:12px; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.45;';
+        descDiv.style.cssText = 'font-size:12.5px; color:#334155; line-height:1.55; word-break:break-word; overflow-wrap:anywhere;';
         descDiv.textContent = item.detail;
 
         card.appendChild(topRow);
