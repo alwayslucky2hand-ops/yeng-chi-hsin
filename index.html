@@ -249,7 +249,15 @@
       object-fit: cover;
       border-radius: 6px;
       border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
       flex-shrink: 0;
+      cursor: zoom-in !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .auth-file-thumb:hover {
+      transform: scale(1.06);
+      border-color: var(--accent);
+      box-shadow: 0 4px 10px rgba(44, 82, 130, 0.22);
     }
 
      
@@ -411,6 +419,8 @@
       height: 297mm;
       min-height: 297mm;
       max-height: 297mm;
+      flex: 0 0 auto !important;
+      flex-shrink: 0 !important;
       padding: 16mm 16mm;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
       box-sizing: border-box;
@@ -424,6 +434,70 @@
       overflow: hidden;
       page-break-after: always;
       break-after: page;
+    }
+
+    @media (max-width: 820px) {
+      #contractPdfModal.contract-pdf-modal {
+        padding: 0 !important;
+        touch-action: pan-x pan-y pinch-zoom !important;
+      }
+      #contractPdfModal .contract-pdf-dialog {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        border: none !important;
+        background: var(--bg) !important;
+      }
+      #contractPdfModal .contract-pdf-body {
+        display: block !important;
+        width: 100% !important;
+        background: var(--bg) !important;
+        padding: 14px 14px max(32px, env(safe-area-inset-bottom)) 14px !important;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y pinch-zoom !important;
+        box-sizing: border-box !important;
+      }
+      #contractPdfModal #contractPrintArea {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      #contractPdfModal .contract-a4-sheet {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 18px 14px !important;
+        margin: 0 0 14px 0 !important;
+        border-radius: 10px !important;
+        border: 1.5px solid var(--accent-line) !important;
+        background: #FFFFFF !important;
+        box-shadow: 0 4px 14px rgba(44, 82, 130, 0.08) !important;
+        font-size: 13px !important;
+        line-height: 1.8 !important;
+        box-sizing: border-box !important;
+      }
+      #contractPdfModal .contract-clauses-two-col {
+        column-count: 1 !important;
+        font-size: 13px !important;
+        line-height: 1.85 !important;
+      }
+      #contractPdfModal .contract-clause-block h4 {
+        font-size: 14px !important;
+        margin-top: 10px !important;
+      }
+      #contractPdfModal .contract-clause-block p {
+        font-size: 13px !important;
+        line-height: 1.85 !important;
+      }
     }
     .contract-table {
       width: 100%;
@@ -612,31 +686,78 @@
     @media (max-width: 768px) {
       .contract-pdf-modal {
         padding: 0 !important;
+        touch-action: pan-x pan-y pinch-zoom !important;
       }
       .contract-pdf-dialog {
-        width: 100vw !important;
-        max-width: 100vw !important;
+        width: 100% !important;
+        max-width: 100% !important;
         height: 100vh !important;
-        max-height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
         border-radius: 0 !important;
         border: none !important;
       }
+      .contract-pdf-header {
+        padding: max(10px, env(safe-area-inset-top)) 12px 10px 12px !important;
+        flex-shrink: 0 !important;
+      }
       .contract-pdf-body {
-        padding: 10px 6px !important;
+        padding: 8px 0 max(24px, env(safe-area-inset-bottom)) 0 !important;
+        gap: 12px !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y pinch-zoom !important;
+        align-items: stretch !important;
+      }
+      #contractZoomStage {
+        width: 100% !important;
+        transform-origin: top left !important;
+        transition: transform 0.15s ease !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
       }
       .contract-a4-sheet {
         width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
         min-height: auto !important;
-        padding: 16px 12px !important;
-        box-shadow: none !important;
-        margin-bottom: 14px !important;
-        border-radius: 6px !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 16px 14px !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.75 !important;
       }
       .contract-clauses-two-col {
-        column-count: 1 !important;  
+        column-count: 1 !important;
+        font-size: 12.5px !important;
+        line-height: 1.8 !important;
+      }
+      .contract-clause-block h4 {
+        font-size: 13.5px !important;
+      }
+      .contract-clause-block p {
+        font-size: 12.5px !important;
+        line-height: 1.8 !important;
+      }
+      .contract-table {
+        font-size: 12px !important;
+        table-layout: fixed !important;
+        width: 100% !important;
       }
       .contract-table th {
-        width: 26% !important;
+        width: 28% !important;
+        padding: 6px 6px !important;
+      }
+      .contract-table td {
+        padding: 6px 8px !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
       }
     }
     .contract-clause-block {
@@ -1764,9 +1885,9 @@
     }
 
      
-    .image-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; backdrop-filter: blur(4px); }
+    .image-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 10080; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; backdrop-filter: blur(4px); cursor: zoom-out; }
     .image-modal.show { display: flex; opacity: 1; }
-    .image-modal img { max-width: 90%; max-height: 90%; border-radius: 8px; box-shadow: 0 4px 25px rgba(0,0,0,0.4); }
+    .image-modal img { max-width: 92%; max-height: 90%; border-radius: 8px; background: #FFFFFF; padding: 8px; box-shadow: 0 4px 25px rgba(0,0,0,0.4); cursor: default; }
     .image-modal-close { position: absolute; top: 20px; right: 20px; color: #fff; font-size: 32px; cursor: pointer; background: transparent; border: none; padding: 8px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
     .image-modal-close:hover { background: rgba(255,255,255,0.2); }
 
@@ -3068,6 +3189,102 @@
         border-top: 1px dashed #E2E8F0 !important;
       }
     }
+
+     
+     
+     
+    .supplement-mail-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 10060;
+      justify-content: center;
+      align-items: center;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      box-sizing: border-box;
+      overscroll-behavior: contain;
+    }
+    .supplement-mail-modal.active {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+    .supplement-mail-dialog {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      border-radius: 14px;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .supplement-mail-header {
+      flex-shrink: 0;
+      padding: 14px 18px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .supplement-mail-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .supplement-mail-body .login-input,
+    .supplement-mail-body textarea {
+      font-size: 16px !important;
+      line-height: 1.65 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow-wrap: break-word !important;
+      word-break: break-word !important;
+    }
+    .supplement-mail-footer {
+      flex-shrink: 0;
+      padding: 12px 18px max(12px, env(safe-area-inset-bottom)) 18px;
+      background: #FAFBFD;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+    @media (max-width: 768px) {
+      .supplement-mail-modal {
+        padding: 0 !important;
+        align-items: flex-end !important;
+      }
+      .supplement-mail-dialog {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 94dvh !important;
+        max-height: 94dvh !important;
+        border-radius: 16px 16px 0 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-bottom: none !important;
+      }
+      .supplement-mail-body {
+        padding: 14px 14px 20px 14px !important;
+      }
+    }
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Material&#43;Symbols&#43;Outlined" rel="stylesheet" />
   <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
@@ -3104,39 +3321,45 @@
         
         <div class="input-row">
           <div class="input-col">
+            <label class="form-label">身分</label>
+            <select id="loginIdentityType" class="login-input" onchange="switchLoginIdentityMode(this.value)">
+              <option value="personal">個人申請登入（手機＋信箱）</option>
+              <option value="company">公司申請登入（統編＋信箱）</option>
+            </select>
+          </div>
+        </div>
+
+        
+        <div class="input-row" id="loginPersonalPhoneRow" style="display: flex !important;">
+          <div class="input-col">
             <label class="form-label">手機</label>
             <div class="auth-phone-row">
-              <select id="loginCountryCode" class="auth-country-select" onchange="syncPhoneCodeDisplay(this)">
+              <select id="loginCountryCode" class="auth-country-select">
                 
               </select>
-              <input type="tel" id="loginPhone" class="login-input auth-phone-input" placeholder="例如: 0912345678">
+              <input type="tel" id="loginPhone" class="login-input auth-phone-input" placeholder="請輸入註冊時填寫之手機號碼">
             </div>
+          </div>
+        </div>
+
+        
+        <div class="input-row" id="loginCompanyTaxRow" style="display: none !important;">
+          <div class="input-col">
+            <label class="form-label">統編</label>
+            <input type="text" id="loginCompanyTaxId" class="login-input" maxlength="8" placeholder="請輸入申請時填寫之 8 碼統一編號" style="font-family: monospace; font-weight: 700;">
           </div>
         </div>
 
         
         <div class="input-row">
           <div class="input-col">
-            <label class="form-label">Email</label>
-            <input type="email" id="loginEmail" class="login-input" placeholder="經銷商註冊 Email">
+            <label class="form-label">信箱</label>
+            <input type="email" id="loginEmail" class="login-input" placeholder="請輸入註冊時填寫之電子信箱">
           </div>
         </div>
 
         
-        <div class="input-row">
-          <div class="input-col">
-            <label class="form-label">驗證</label>
-            <div class="auth-verify-row">
-              <input type="text" id="loginVerifyCode" class="login-input auth-verify-input" maxlength="6" placeholder="6 碼驗證碼">
-              <button type="button" class="auth-verify-btn" id="btnSendLoginCode" onclick="sendLoginCodeAction()" title="寄出驗證碼">
-                <i class="ph ph-paper-plane-tilt" style="font-size: 18px;"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        
-        <button type="button" class="auth-submit-btn" id="btnLoginSubmit" onclick="verifyAndLoginAction()" title="確認登入系統">
+        <button type="button" class="auth-submit-btn" id="btnLoginSubmit" onclick="verifyAndLoginAction()" title="直接登入系統">
           <i class="ph ph-arrow-right" style="font-size: 22px;"></i>
         </button>
       </div>
@@ -3346,9 +3569,9 @@
           <div class="input-col">
             <label class="form-label" id="lblRegCompanySeal">印鑑章</label>
             <div class="auth-file-box">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:11px; color:var(--text-muted);" id="descRegCompanySeal">個人印鑑章圖片檔 (限實體用印正本)</span>
-                <button type="button" class="icon-btn" id="btnUploadCompanySeal" onclick="document.getElementById('fileRegCompanySeal').click()" title="上傳個人印鑑章">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span style="font-size:11px; color:var(--text-muted);" id="descRegCompanySeal">個人申請可不用上傳印鑑章，公司申請才需上傳大小章</span>
+                <button type="button" class="icon-btn" id="btnUploadCompanySeal" onclick="document.getElementById('fileRegCompanySeal').click()" title="上傳印鑑章或大小章">
                   <i class="ph ph-upload-simple" style="font-size:16px;"></i>
                 </button>
               </div>
@@ -3744,12 +3967,7 @@
         </div>
 
         
-        <button type="button" class="icon-btn" id="btnSendContractPdfEmail" onclick="sendContractPdfEmailAction()" title="寄送合約 PDF 至申請人 Email" style="width:100%; height:44px; border:1.5px solid var(--accent); color:var(--accent); background:#FFFFFF; border-radius:6px; display:flex; align-items:center; justify-content:center; margin-top:14px; cursor:pointer; transition:all 0.2s;">
-          <i class="ph ph-envelope-simple" style="font-size:20px;"></i>
-        </button>
-
-        
-        <button type="button" class="auth-submit-btn" id="btnRegSubmit" onclick="submitDistributorRegisterAction()" title="送出經銷商申請 (審核中)">
+        <button type="button" class="auth-submit-btn" id="btnRegSubmit" onclick="submitDistributorRegisterAction()" title="送出經銷商申請 (審核中)" style="margin-top: 14px;">
           <i class="ph ph-check" style="font-size: 22px;"></i>
         </button>
 
@@ -4284,6 +4502,12 @@
           <button type="button" class="icon-btn" id="pillMemTypeNormal" onclick="setMemberTypeFilter('一般會員')" style="padding: 7px 11px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="僅篩選一般會員（再按一次取消）">
             <i class="ph ph-user" style="font-size: 16px;"></i>
           </button>
+          <button type="button" class="icon-btn" id="pillMemStatusAudit" onclick="setMemberStatusFilter('審核中')" style="padding: 7px 11px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="僅篩選審核中名單（再按一次取消）">
+            <i class="ph ph-clock-countdown" style="font-size: 16px;"></i>
+          </button>
+          <button type="button" class="icon-btn" id="pillMemStatusSupplement" onclick="setMemberStatusFilter('補件中')" style="padding: 7px 11px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="僅篩選補件中名單（再按一次取消）">
+            <i class="ph ph-envelope-open" style="font-size: 16px;"></i>
+          </button>
         </div>
       </div>
 
@@ -4395,9 +4619,12 @@
             <div class="input-col">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                 <label class="form-label" style="margin-bottom: 0;">到期日</label>
-                <span class="sealed-badge"><i class="ph ph-lock-key"></i> 封印不可編輯</span>
+                <span class="sealed-badge" id="badgeMemExpiryLock"><i class="ph ph-lock-key"></i> 封印不可編輯</span>
               </div>
-              <input type="text" id="memExpiryDate" class="login-input" disabled style="background:var(--bg) !important; font-family:monospace; color:#7C3AED; font-weight:700; cursor:not-allowed;">
+              <div style="position: relative; width: 100%;">
+                <input type="text" id="memExpiryDate" class="login-input" readonly style="background:var(--bg) !important; font-family:monospace; color:#7C3AED; font-weight:700; cursor:not-allowed;" placeholder="請點選日曆設定到期日">
+                <input type="date" id="memExpiryDatePicker" class="date-picker-overlay-input" onchange="onMemExpiryDatePicked(this.value)" style="display: none;">
+              </div>
             </div>
           </div>
 
@@ -4408,11 +4635,204 @@
                 <label class="form-label" style="margin-bottom: 0;">狀態</label>
                 <span class="sealed-badge" id="badgeMemStatusLock" style="display:none;"><i class="ph ph-lock-key"></i> 總部審核權限封印</span>
               </div>
-              <select id="memStatus" class="login-input">
+              <select id="memStatus" class="login-input" onchange="onMemStatusSelectChange(this.value)">
                 <option value="審核中">審核中</option>
+                <option value="補件中">補件中</option>
                 <option value="有效">有效</option>
                 <option value="失效">失效</option>
               </select>
+            </div>
+          </div>
+
+          
+          <div id="hqDistAuditFieldsSlot" style="display: none !important; margin-top: 14px; padding-top: 14px; border-top: 1.5px dashed var(--accent-line);">
+            <div style="font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+              <i class="ph ph-shield-check" style="font-size: 17px;"></i>
+              <span>經銷註冊完整資料審核</span>
+            </div>
+
+            
+            <div style="background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px;">
+              <div class="input-row" style="margin-bottom: 0 !important;">
+                <div class="input-col">
+                  <label class="form-label">金額</label>
+                  <input type="number" id="hqAuditFirstPurchaseAmt" class="login-input" value="300000" min="0" step="1000" placeholder="請輸入首次入會採購金額">
+                </div>
+              </div>
+
+              <div class="input-row" style="margin-bottom: 0 !important;">
+                <div class="input-col">
+                  <label class="form-label">達標</label>
+                  <select id="hqAuditThresholdMet" class="login-input">
+                    <option value="是">是（已達 30 萬入會門檻）</option>
+                    <option value="否">否（尚未達 30 萬門檻）</option>
+                  </select>
+                </div>
+              </div>
+
+              
+              <div id="hqAuditThresholdCard" style="border-top: 1px dashed #CBD5E1; padding-top: 10px; display: flex; flex-direction: column; gap: 6px;"></div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <label class="form-label">身分</label>
+                <select id="hqAuditIdentityType" class="login-input" onchange="toggleHqAuditCompanyFields(this.value)">
+                  <option value="個人">個人經銷夥伴</option>
+                  <option value="公司">公司法人組織</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <label class="form-label">證號</label>
+                <input type="text" id="hqAuditIdOrPassport" class="login-input" placeholder="請輸入身分證字號或護照號碼" style="text-transform: uppercase; font-family: monospace;">
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <label class="form-label">地址</label>
+                <textarea id="hqAuditAddress" class="login-input" style="height: 60px; resize: vertical;" placeholder="請輸入完整通訊與寄送地址"></textarea>
+              </div>
+            </div>
+
+            <div id="hqAuditCompanyFieldsGroup" style="display: none !important;">
+              <div class="input-row">
+                <div class="input-col">
+                  <label class="form-label">抬頭</label>
+                  <input type="text" id="hqAuditCompanyTitle" class="login-input" placeholder="公司註冊請填寫完整法定抬頭">
+                </div>
+              </div>
+
+              <div class="input-row">
+                <div class="input-col">
+                  <label class="form-label">統編</label>
+                  <input type="text" id="hqAuditCompanyTaxId" class="login-input" maxlength="8" placeholder="請輸入 8 碼統一編號" style="font-family: monospace;">
+                </div>
+              </div>
+
+              <div class="input-row">
+                <div class="input-col">
+                  <label class="form-label">負責人</label>
+                  <input type="text" id="hqAuditCompanyOwner" class="login-input" placeholder="請輸入公司法定代表人姓名">
+                </div>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <label class="form-label">銀行代碼</label>
+                <input type="text" id="hqAuditBankCode" class="login-input" maxlength="3" placeholder="請輸入 3 碼金融機構代碼" style="font-family: monospace;">
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <label class="form-label">銀行帳號</label>
+                <input type="text" id="hqAuditBankAccount" class="login-input" maxlength="16" placeholder="請輸入金融機構存摺帳號" style="font-family: monospace;">
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label class="form-label" style="margin-bottom:0;">合約</label>
+                  <button type="button" class="icon-btn" id="btnOpenHqAuditContractPdf" onclick="openHqAuditContractPdfPreview()" title="瀏覽完整經銷申請契約書 PDF" style="background:#0F172A; color:#FFFFFF; border-color:#0F172A; padding:6px 10px;">
+                    <i class="ph ph-file-pdf" style="font-size:18px;"></i>
+                  </button>
+                </div>
+                <div class="auth-file-box" style="background: #FAFBFD;">
+                  <div id="hqAuditContractInfo" style="font-size: 12px; color: var(--text);">尚未簽署</div>
+                  <div id="previewHqAuditContractSig" class="auth-file-preview-strip"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label class="form-label" style="margin-bottom:0;">證件正反</label>
+                  <button type="button" class="icon-btn" onclick="document.getElementById('fileHqAuditIdCard').click()" title="上傳證件正反面">
+                    <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                  </button>
+                </div>
+                <input type="file" id="fileHqAuditIdCard" accept="image/*" multiple style="display:none;" onchange="handleHqAuditDocUpload(this, 'idCard')">
+                <div class="auth-file-box" style="background:#FAFBFD;">
+                  <div id="previewHqAuditIdCard" class="auth-file-preview-strip">
+                    <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無照片</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label class="form-label" style="margin-bottom:0;">公司營登</label>
+                  <button type="button" class="icon-btn" onclick="document.getElementById('fileHqAuditLicense').click()" title="上傳公司營登文件">
+                    <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                  </button>
+                </div>
+                <input type="file" id="fileHqAuditLicense" accept="image/*,.pdf" multiple style="display:none;" onchange="handleHqAuditDocUpload(this, 'license')">
+                <div class="auth-file-box" style="background:#FAFBFD;">
+                  <div id="previewHqAuditLicense" class="auth-file-preview-strip">
+                    <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無檔案</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label class="form-label" style="margin-bottom:0;">存摺封面</label>
+                  <button type="button" class="icon-btn" onclick="document.getElementById('fileHqAuditBank').click()" title="上傳存摺封面">
+                    <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                  </button>
+                </div>
+                <input type="file" id="fileHqAuditBank" accept="image/*" multiple style="display:none;" onchange="handleHqAuditDocUpload(this, 'bank')">
+                <div class="auth-file-box" style="background:#FAFBFD;">
+                  <div id="previewHqAuditBank" class="auth-file-preview-strip">
+                    <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無照片</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label class="form-label" style="margin-bottom:0;">印鑑大小章</label>
+                  <button type="button" class="icon-btn" onclick="document.getElementById('fileHqAuditSeal').click()" title="上傳印鑑大小章">
+                    <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                  </button>
+                </div>
+                <input type="file" id="fileHqAuditSeal" accept="image/*" multiple style="display:none;" onchange="handleHqAuditDocUpload(this, 'seal')">
+                <div class="auth-file-box" style="background:#FAFBFD;">
+                  <div id="previewHqAuditSeal" class="auth-file-preview-strip">
+                    <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無照片</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-col">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label class="form-label" style="margin-bottom:0;">正面自拍</label>
+                  <button type="button" class="icon-btn" onclick="document.getElementById('fileHqAuditPhoto').click()" title="上傳正面自拍照">
+                    <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                  </button>
+                </div>
+                <input type="file" id="fileHqAuditPhoto" accept="image/*" style="display:none;" onchange="handleHqAuditDocUpload(this, 'photo')">
+                <div class="auth-file-box" style="background:#FAFBFD;">
+                  <div id="previewHqAuditPhoto" class="auth-file-preview-strip">
+                    <span style="font-size:11px; color:var(--text-muted); padding:6px 0;">尚無照片</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -4432,6 +4852,7 @@
 
           
           <div style="display: flex; gap: 12px; justify-content: flex-end; align-items: center; margin-top: 20px; border-top: 1px dashed var(--border-subtle); padding-top: 16px;">
+            <button type="button" class="icon-btn" id="btnOpenMemSupplementMail" onclick="openEmailComposeModal()" title="開啟通知信件視窗" style="display: none; color: var(--accent); border-color: var(--accent);"><i class="ph ph-envelope-simple" style="font-size: 20px;"></i></button>
             <button type="button" class="icon-btn" onclick="clearForm('mem')" title="清空表單"><i class="ph ph-eraser" style="font-size: 20px;"></i></button>
             <button type="button" class="action-btn-primary" id="btnSubmitMem" onclick="submitMemberData()" style="width: 40px; height: 40px; margin-top: 0; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;" title="儲存會員資料"><i class="ph ph-floppy-disk" style="font-size: 24px;"></i></button>
           </div>
@@ -5019,6 +5440,9 @@
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
             <span id="distProfileSaveTip" style="font-size:11px; color:var(--text-muted); font-family:monospace;"></span>
+            <button type="button" class="icon-btn" id="btnOpenDistSelfContractPdf" onclick="event.stopPropagation(); openDistSelfContractPdfPreview();" title="預覽經銷申請契約書 PDF" style="background:#0F172A; color:#FFFFFF; border-color:#0F172A; padding:5px 8px; min-height:32px;">
+              <i class="ph ph-file-pdf" style="font-size:17px;"></i>
+            </button>
             <i class="ph ph-caret-down" id="iconSecDistSelfProfile" style="font-size:18px;"></i>
           </div>
         </div>
@@ -5129,29 +5553,41 @@
 
           <div class="input-row">
             <div class="input-col">
+              <label class="form-label">身分</label>
+              <select id="distSelfIdentityType" class="login-input" onchange="onDistSelfIdentitySelectChange(this.value)">
+                <option value="個人">個人經銷夥伴</option>
+                <option value="公司">公司法人組織</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-col">
               <label class="form-label">證件號碼</label>
               <input type="text" id="distSelfIdOrPassport" class="login-input" placeholder="身分證字號或護照號碼" style="text-transform:uppercase; font-family:monospace;" oninput="triggerDistSelfAutoSave()">
             </div>
           </div>
 
-          <div class="input-row">
-            <div class="input-col">
-              <label class="form-label">公司抬頭</label>
-              <input type="text" id="distSelfCompanyTitle" class="login-input" placeholder="公司註冊請填寫完整法定名稱" oninput="triggerDistSelfAutoSave()">
+          <div id="distSelfCompanyFieldsGroup" style="display: none !important;">
+            <div class="input-row">
+              <div class="input-col">
+                <label class="form-label">公司抬頭</label>
+                <input type="text" id="distSelfCompanyTitle" class="login-input" placeholder="公司註冊請填寫完整法定名稱" oninput="triggerDistSelfAutoSave()">
+              </div>
             </div>
-          </div>
 
-          <div class="input-row">
-            <div class="input-col">
-              <label class="form-label">公司統編</label>
-              <input type="text" id="distSelfCompanyTaxId" class="login-input" maxlength="8" placeholder="8 碼統一編號" oninput="triggerDistSelfAutoSave()">
+            <div class="input-row">
+              <div class="input-col">
+                <label class="form-label">公司統編</label>
+                <input type="text" id="distSelfCompanyTaxId" class="login-input" maxlength="8" placeholder="8 碼統一編號" oninput="triggerDistSelfAutoSave()">
+              </div>
             </div>
-          </div>
 
-          <div class="input-row">
-            <div class="input-col">
-              <label class="form-label">負責人</label>
-              <input type="text" id="distSelfCompanyOwner" class="login-input" placeholder="公司法定代表人姓名" oninput="triggerDistSelfAutoSave()">
+            <div class="input-row">
+              <div class="input-col">
+                <label class="form-label">負責人</label>
+                <input type="text" id="distSelfCompanyOwner" class="login-input" placeholder="公司法定代表人姓名" oninput="triggerDistSelfAutoSave()">
+              </div>
             </div>
           </div>
 
@@ -5193,16 +5629,10 @@
             <div class="input-col">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                 <label class="form-label" style="margin-bottom:0;">存摺封面</label>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="icon-btn" onclick="document.getElementById('cameraDistSelfBank').click()" title="拍照">
-                    <i class="ph ph-camera" style="font-size:16px;"></i>
-                  </button>
-                  <button type="button" class="icon-btn" onclick="document.getElementById('fileDistSelfBank').click()" title="上傳">
-                    <i class="ph ph-upload-simple" style="font-size:16px;"></i>
-                  </button>
-                </div>
+                <button type="button" class="icon-btn" onclick="document.getElementById('fileDistSelfBank').click()" title="上傳存摺封面">
+                  <i class="ph ph-upload-simple" style="font-size:16px;"></i>
+                </button>
               </div>
-              <input type="file" id="cameraDistSelfBank" accept="image/*" capture="environment" style="display:none;" onchange="handleDistSelfBankPhoto(this)">
               <input type="file" id="fileDistSelfBank" accept="image/*" multiple style="display:none;" onchange="handleDistSelfBankPhoto(this)">
               <div class="auth-file-box" style="background:#FAFBFD;">
                 <div id="previewDistSelfBank" class="auth-file-preview-strip">
@@ -5246,6 +5676,22 @@
             </div>
           </div>
 
+          
+          <div class="input-row">
+            <div class="input-col">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label class="form-label" style="margin-bottom:0;">合約</label>
+                <button type="button" class="icon-btn" id="btnOpenDistSelfSignaturePad" onclick="openDistSelfSignaturePadModal()" title="補簽或更換親筆簽名" style="display:none; color:var(--accent); border-color:var(--accent);">
+                  <i class="ph ph-pen-nib" style="font-size:16px;"></i>
+                </button>
+              </div>
+              <div class="auth-file-box" style="background:#FAFBFD;">
+                <div id="distSelfContractStatusText" style="font-size:12px; color:var(--text);">尚未簽署</div>
+                <div id="previewDistSelfContractSig" class="auth-file-preview-strip"></div>
+              </div>
+            </div>
+          </div>
+
           <div class="order-sub-section dist-collapsible-zone" id="subSecDistSelfLogs" style="margin-top: 14px; border: 1px solid #E2E8F0; border-radius: 6px;">
             <div class="order-sub-header" onclick="toggleGenericSubSection('subSecDistSelfLogs')" style="padding: 10px 12px; background: #F8FAFC;">
               <div style="display:flex; align-items:center; gap:6px;">
@@ -5260,7 +5706,7 @@
           </div>
 
           <div style="display:flex; justify-content:flex-end; align-items:center; margin-top:14px; padding-top:12px; border-top:1px dashed #E2E8F0; gap:8px;">
-            <button type="button" class="icon-btn" onclick="saveDistSelfProfileManual()" id="btnSaveDistSelf" title="儲存" style="background:var(--accent); color:#FFFFFF; border-color:var(--accent); width:38px; height:38px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;">
+            <button type="button" class="icon-btn" onclick="saveDistSelfProfileManual(true)" id="btnSaveDistSelf" title="儲存並送出" style="background:var(--accent); color:#FFFFFF; border-color:var(--accent); width:40px; height:40px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;">
               <i class="ph ph-floppy-disk" style="font-size:20px;"></i>
             </button>
           </div>
@@ -5911,6 +6357,74 @@
   </div>
   
 
+  
+  <div id="divertModal" class="restock-modal" style="display:none;" onclick="closeDivertModal()">
+    <div class="restock-dialog" onclick="event.stopPropagation()">
+      <div class="restock-header">
+        <div class="restock-header-title">
+          <i class="ph ph-hand-pointing" style="font-size:19px; color:#D97706;"></i>
+          <span>挪用</span>
+        </div>
+        <button type="button" class="restock-icon-btn" onclick="closeDivertModal()" title="關閉視窗">
+          <i class="ph ph-x" style="font-size:18px;"></i>
+        </button>
+      </div>
+
+      <div class="restock-dialog-body">
+        
+        <div class="restock-prod-card">
+          <img id="divertProductThumb" class="restock-prod-thumb" src="" alt="" />
+          <div class="restock-prod-meta">
+            <div id="divertProductName" class="restock-prod-name"></div>
+            <div id="divertProductMeta" class="restock-prod-sub"></div>
+            <div class="restock-prod-stock-badge">
+              <i class="ph ph-package" style="font-size:12px;"></i>
+              <span id="divertCurrentStock">可用 0 件 ｜ 累計挪用 0 件</span>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="restock-form-stack">
+          <div class="restock-field-row">
+            <label class="restock-field-label">時間</label>
+            <input type="text" id="divertTimestampInput" class="restock-input" readonly />
+          </div>
+
+          <div class="restock-field-row">
+            <label class="restock-field-label">數量</label>
+            <input type="number" id="divertQuantityInput" class="restock-input" min="1" step="1" value="1" placeholder="請輸入本次挪用或試用數量" />
+          </div>
+
+          <div class="restock-field-row" style="position:relative;">
+            <label class="restock-field-label">用途</label>
+            <input type="text" id="divertPurposeInput" class="restock-input" autocomplete="off" placeholder="點選帶入本編號歷史用途或直接輸入" onfocus="showDivertPurposeDropdown()" oninput="showDivertPurposeDropdown()" />
+            
+            <div id="divertPurposeDropdown" class="field-suggest-dropdown" style="position:relative; width:100%; margin-top:4px;">
+              <div class="field-suggest-header">
+                <span>本編號歷史挪用用途（點選直接帶入）</span>
+                <button type="button" class="icon-btn" onclick="hideDivertPurposeDropdown()" style="border:none; padding:0; min-height:20px; color:var(--text-muted);" title="收合選單">
+                  <i class="ph ph-x" style="font-size:13px;"></i>
+                </button>
+              </div>
+              <div id="divertPurposeList" class="field-suggest-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="restock-footer">
+        <button type="button" class="restock-btn-clear" onclick="clearDivertFormFields()" title="清空用途">
+          <i class="ph ph-eraser" style="font-size:18px;"></i>
+        </button>
+        <button type="button" id="btnSubmitDivert" class="restock-btn-submit" onclick="submitDivertRecord()" title="確認挪用扣庫存" style="background:#D97706;">
+          <i class="ph ph-check" style="font-size:20px;"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+
 
 
 <div id="qrScannerModal" class="qr-scanner-modal" onclick="stopQrCodeScanner()">
@@ -6088,19 +6602,86 @@
 
 <div id="contractPdfModal" class="contract-pdf-modal" onclick="closeContractPdfModal()">
   <div class="contract-pdf-dialog" onclick="event.stopPropagation()">
-    <div class="contract-pdf-header" style="padding:12px 18px; background:#FFFFFF; border-bottom:1px solid #CBD5E1; display:flex; justify-content:space-between; align-items:center;">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <i class="ph ph-file-text" style="font-size:20px; color:var(--accent);"></i>
-        <span style="font-weight:800; font-size:15px;">經銷申請契約書 ‧ 專業 A4 預覽</span>
+    <div class="contract-pdf-header" style="padding:12px 18px; background:#FFFFFF; border-bottom:1px solid #CBD5E1; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <i class="ph ph-file-text" style="font-size:20px; color:var(--accent); flex-shrink:0;"></i>
+        <span style="font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">經銷申請契約書</span>
       </div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button type="button" class="icon-btn" onclick="closeContractPdfModal()" title="關閉" style="border:none; padding:4px;">
+      <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+        <button type="button" class="icon-btn" onclick="adjustContractPdfZoom(-0.2)" title="縮小檢視" style="padding:6px 8px;">
+          <i class="ph ph-magnifying-glass-minus" style="font-size:18px;"></i>
+        </button>
+        <button type="button" class="icon-btn" onclick="adjustContractPdfZoom(0.2)" title="放大檢視" style="padding:6px 8px;">
+          <i class="ph ph-magnifying-glass-plus" style="font-size:18px;"></i>
+        </button>
+        <button type="button" class="icon-btn" onclick="closeContractPdfModal()" title="關閉" style="border:none; padding:6px;">
           <i class="ph ph-x" style="font-size:20px;"></i>
         </button>
       </div>
     </div>
-    <div class="contract-pdf-body" id="contractPrintArea">
-      
+    <div class="contract-pdf-body" id="contractPdfScrollViewport">
+      <div id="contractPrintArea" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:16px; transform-origin:top left;">
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="memSupplementMailPanel" class="supplement-mail-modal" onclick="toggleMemSupplementMailPanel(false)">
+  <div class="supplement-mail-dialog" onclick="event.stopPropagation()">
+    <div class="supplement-mail-header">
+      <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: var(--text);">
+        <i class="ph ph-envelope-simple" style="font-size: 20px; color: var(--accent);"></i>
+        <span>補件通知信件</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <button type="button" class="icon-btn" id="btnAiDetectSupplement" onclick="runAiDetectDistributorSupplement()" title="AI 智慧偵測缺漏與比對證件存摺" style="color: var(--accent); border-color: var(--accent); padding: 6px 10px;">
+          <i class="ph ph-sparkle" style="font-size: 18px;"></i>
+        </button>
+        <button type="button" class="icon-btn" onclick="toggleMemSupplementMailPanel(false)" title="關閉視窗" style="border: none; padding: 6px;">
+          <i class="ph ph-x" style="font-size: 20px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="supplement-mail-body">
+      <div class="input-row" style="margin-bottom: 0 !important;">
+        <div class="input-col">
+          <label class="form-label">寄件</label>
+          <input type="text" id="memMailSender" class="login-input" value="妍之馨Namis" placeholder="請輸入發送人顯示名稱">
+        </div>
+      </div>
+
+      <div class="input-row" style="margin-bottom: 0 !important;">
+        <div class="input-col">
+          <label class="form-label">收件</label>
+          <input type="email" id="memMailRecipient" class="login-input" placeholder="請輸入申請人收件電子信箱">
+        </div>
+      </div>
+
+      <div class="input-row" style="margin-bottom: 0 !important;">
+        <div class="input-col">
+          <label class="form-label">主旨</label>
+          <input type="text" id="memMailSubject" class="login-input" placeholder="請輸入補件通知信件主旨">
+        </div>
+      </div>
+
+      <div class="input-row" style="margin-bottom: 0 !important;">
+        <div class="input-col">
+          <label class="form-label">內容</label>
+          <textarea id="memMailBody" class="login-input" style="height: 240px; resize: vertical;" placeholder="請點選右上角星芒圖示自動偵測缺漏或輸入補件說明"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="supplement-mail-footer">
+      <button type="button" class="icon-btn" onclick="toggleMemSupplementMailPanel(false)" title="取消關閉">
+        <i class="ph ph-x" style="font-size: 20px;"></i>
+      </button>
+      <button type="button" class="action-btn-primary" id="btnSendSupplementMail" onclick="submitSendSupplementMail()" title="寄出補件通知信並轉為補件中" style="width: 44px; height: 44px; margin-top: 0; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+        <i class="ph ph-paper-plane-tilt" style="font-size: 20px;"></i>
+      </button>
     </div>
   </div>
 </div>
@@ -6247,6 +6828,8 @@
     sigCanvas.height = targetH;
     sigCtx = sigCanvas.getContext('2d');
     sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sigCtx.fillStyle = '#FFFFFF';
+    sigCtx.fillRect(0, 0, rect.width, rect.height);
     sigCtx.strokeStyle = '#0F172A';
     sigCtx.lineWidth = 2.6;
     sigCtx.lineCap = 'round';
@@ -6255,7 +6838,11 @@
     if (snapshot) {
       const img = new Image();
       img.onload = function() {
-        if (sigCtx) sigCtx.drawImage(img, 0, 0, rect.width, rect.height);
+        if (sigCtx) {
+          sigCtx.fillStyle = '#FFFFFF';
+          sigCtx.fillRect(0, 0, rect.width, rect.height);
+          sigCtx.drawImage(img, 0, 0, rect.width, rect.height);
+        }
       };
       img.src = snapshot;
     }
@@ -6367,20 +6954,57 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     sigCtx.save();
     sigCtx.setTransform(1, 0, 0, 1, 0, 0);
-    sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    sigCtx.fillStyle = '#FFFFFF';
+    sigCtx.fillRect(0, 0, sigCanvas.width, sigCanvas.height);
     sigCtx.restore();
     sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     hasSigDrawn = false;
   }
 
+  let activeSignatureTargetContext = 'register'; 
+  let distSelfSignatureNewBase64 = '';
+  let distSelfSignatureNewDate = '';
+
+  function openDistSelfSignaturePadModal() {
+    if (getSessionAuditStatus() === '有效' && !isHeadquartersUser()) {
+      showToast('已審核通過之契約書簽名已鎖定，不可重新補簽');
+      return;
+    }
+    activeSignatureTargetContext = 'distSelf';
+    openSignaturePadModal();
+  }
+
   function confirmSignatureCanvas() {
     if (!hasSigDrawn) {
-      showToast('請先於面板上完成親筆簽名！');
+      showToast('請先於面板上完成親筆簽名');
       return;
     }
 
-    regSignatureImageBase64 = sigCanvas.toDataURL('image/png');
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = sigCanvas.width;
+    exportCanvas.height = sigCanvas.height;
+    const exportCtx = exportCanvas.getContext('2d');
+    exportCtx.fillStyle = '#FFFFFF';
+    exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    exportCtx.drawImage(sigCanvas, 0, 0);
+
+    const cleanWhiteSigDataUrl = exportCanvas.toDataURL('image/png');
     closeSignaturePadModal();
+
+    if (activeSignatureTargetContext === 'distSelf') {
+      activeSignatureTargetContext = 'register';
+      distSelfSignatureNewBase64 = cleanWhiteSigDataUrl;
+      distSelfSignatureNewDate = regSignatureWesternDate;
+      renderDistSelfSignatureSection({
+        status: getSessionAuditStatus(),
+        contractSigned: `已線上補簽 (${distSelfSignatureNewDate})\n${distSelfSignatureNewBase64}`
+      });
+      triggerDistSelfAutoSave();
+      showToast('親筆簽名已更新，請點擊下方儲存按鈕正式送出');
+      return;
+    }
+
+    regSignatureImageBase64 = cleanWhiteSigDataUrl;
 
     
     const previewBox = document.getElementById('signaturePreviewBox');
@@ -6408,38 +7032,248 @@
   
   
   
-  function openContractPdfModal() {
+  const HQ_BIG_SEAL_DRIVE_ID = '1lQ_zVT83V7jMVBClkftwcvVBEy7uZoye';
+  const HQ_SMALL_CHOP_DRIVE_ID = '1gd4dgGjIl2aieSDn6qkBYDX4Q5xy0_Jr';
+  const hqSealTransparentCache = { big: '', small: '' };
+
+  
+  function getTransparentRedSealDataUrl(driveFileId, cacheKey) {
+    return new Promise(function(resolve) {
+      if (hqSealTransparentCache[cacheKey]) {
+        resolve(hqSealTransparentCache[cacheKey]);
+        return;
+      }
+
+      const cleanRedSealPixels = function(imgEl) {
+        const w = imgEl.naturalWidth || imgEl.width || 300;
+        const h = imgEl.naturalHeight || imgEl.height || 300;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(imgEl, 0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        let minX = w;
+        let minY = h;
+        let maxX = 0;
+        let maxY = 0;
+        let hasInk = false;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const r = d[i];
+            const g = d[i + 1];
+            const b = d[i + 2];
+
+            const nonRedAvg = (g + b) * 0.5;
+            const redness = r - nonRedAvg;
+
+            if (redness <= 18) {
+              d[i + 3] = 0;
+            } else {
+              const alphaNorm = Math.min(1, Math.max(0, (redness - 18) / 58));
+              const enhancedAlpha = Math.round(Math.pow(alphaNorm, 0.68) * 255);
+              d[i] = Math.min(255, Math.round(r * 0.95 + 12));
+              d[i + 1] = Math.max(0, Math.round(g * 0.52));
+              d[i + 2] = Math.max(0, Math.round(b * 0.52));
+              d[i + 3] = enhancedAlpha;
+
+              if (enhancedAlpha > 25) {
+                hasInk = true;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+
+        let finalCanvas = canvas;
+        if (hasInk && maxX > minX && maxY > minY) {
+          const pad = 2;
+          const cropX = Math.max(0, minX - pad);
+          const cropY = Math.max(0, minY - pad);
+          const cropW = Math.min(w - cropX, (maxX - minX + 1) + pad * 2);
+          const cropH = Math.min(h - cropY, (maxY - minY + 1) + pad * 2);
+
+          finalCanvas = document.createElement('canvas');
+          finalCanvas.width = cropW;
+          finalCanvas.height = cropH;
+          const cropCtx = finalCanvas.getContext('2d');
+          cropCtx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+        }
+
+        const transparentPng = finalCanvas.toDataURL('image/png');
+        hqSealTransparentCache[cacheKey] = transparentPng;
+        resolve(transparentPng);
+      };
+
+      const corsThumbUrl = 'https://drive.google.com/thumbnail?id=' + driveFileId + '&sz=w800';
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        try {
+          cleanRedSealPixels(img);
+        } catch (corsErr) {
+          apiCall('getSignatureImageBase64', { fileUrl: 'https://drive.google.com/file/d/' + driveFileId + '/view' })
+            .then(function(res) {
+              if (res && res.status === 'success' && res.data && res.data.dataUrl) {
+                const fallbackImg = new Image();
+                fallbackImg.onload = function() {
+                  try { cleanRedSealPixels(fallbackImg); } catch (e2) { resolve(res.data.dataUrl); }
+                };
+                fallbackImg.onerror = function() { resolve(corsThumbUrl); };
+                fallbackImg.src = res.data.dataUrl;
+              } else {
+                resolve(corsThumbUrl);
+              }
+            })
+            .catch(function() { resolve(corsThumbUrl); });
+        }
+      };
+      img.onerror = function() {
+        apiCall('getSignatureImageBase64', { fileUrl: 'https://drive.google.com/file/d/' + driveFileId + '/view' })
+          .then(function(res) {
+            if (res && res.status === 'success' && res.data && res.data.dataUrl) {
+              const fallbackImg = new Image();
+              fallbackImg.onload = function() {
+                try { cleanRedSealPixels(fallbackImg); } catch (e2) { resolve(res.data.dataUrl); }
+              };
+              fallbackImg.onerror = function() { resolve(corsThumbUrl); };
+              fallbackImg.src = res.data.dataUrl;
+            } else {
+              resolve(corsThumbUrl);
+            }
+          })
+          .catch(function() { resolve(corsThumbUrl); });
+      };
+      img.src = corsThumbUrl;
+    });
+  }
+
+  function hydrateHqContractSeals() {
+    getTransparentRedSealDataUrl(HQ_BIG_SEAL_DRIVE_ID, 'big').then(function(bigPng) {
+      if (!bigPng) return;
+      document.querySelectorAll('#contractPrintArea img[data-hq-seal="big"]').forEach(function(el) {
+        el.src = bigPng;
+      });
+    });
+    getTransparentRedSealDataUrl(HQ_SMALL_CHOP_DRIVE_ID, 'small').then(function(smallPng) {
+      if (!smallPng) return;
+      document.querySelectorAll('#contractPrintArea img[data-hq-seal="small"]').forEach(function(el) {
+        el.src = smallPng;
+      });
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    getTransparentRedSealDataUrl(HQ_BIG_SEAL_DRIVE_ID, 'big');
+    getTransparentRedSealDataUrl(HQ_SMALL_CHOP_DRIVE_ID, 'small');
+  });
+
+  function openContractPdfModal(auditMember) {
     const modal = document.getElementById('contractPdfModal');
     const printArea = document.getElementById('contractPrintArea');
     if (!modal || !printArea) return;
 
-    const memberName = (document.getElementById('regMemberName')?.value || '未填寫').trim();
-    const phone = (document.getElementById('regPhone')?.value || '').trim();
-    const countryCode = document.getElementById('regCountryCode')?.value || '+886';
-    const email = (document.getElementById('regEmail')?.value || '').trim();
-    const address = (document.getElementById('regAddress')?.value || '').trim();
-    const birthday = (document.getElementById('regBirthday')?.value || '').trim();
-    const idOrPassport = (document.getElementById('regIdOrPassportNumber')?.value || '').trim();
-    const identityType = document.getElementById('regIdentityType')?.value || '個人';
-    const compTitle = (document.getElementById('regCompanyTitle')?.value || '').trim();
-    const compTaxId = (document.getElementById('regCompanyTaxId')?.value || '').trim();
-    const compOwner = (document.getElementById('regCompanyOwner')?.value || '').trim();
-    const referrerId = (document.getElementById('regReferrerId')?.value || 'TW-NAMIS').trim();
-    const distId = document.getElementById('regDistributorId')?.value || 'TW-26-1102-001';
+    const isAuditView = Boolean(auditMember && typeof auditMember === 'object');
 
-    const selCountryEl = document.getElementById('regCountryCode');
-    const selIso = selCountryEl?.selectedOptions[0]?.getAttribute('data-iso') || 'TW';
-    const isTaiwan = (selIso === 'TW');
+    let memberName, phone, countryCode, email, address, birthday, idOrPassport, identityType, compTitle, compTaxId, compOwner, referrerId, distId, isTaiwan;
+    let selfieSrc = "", idFrontSrc = "", idBackSrc = "", bankImgs = [], licenseFiles = [], companySealImgs = [];
+    let activeSigBase64 = regSignatureImageBase64;
+    let activeSigDate = regSignatureWesternDate;
+    let countryDisplayStr = '';
+
+    if (isAuditView) {
+      memberName = String(auditMember.memberName || '未填寫').trim();
+      const rawPhone = String(auditMember.phone || '').trim();
+      const phoneMatch = rawPhone.match(/^\(([^)]+)\)(.*)$/);
+      countryCode = phoneMatch ? phoneMatch[1] : '+886';
+      phone = phoneMatch ? phoneMatch[2] : rawPhone;
+      email = String(auditMember.email || '').trim();
+      address = String(auditMember.address || '').trim();
+      birthday = String(auditMember.birthday || '').trim();
+      idOrPassport = String(auditMember.idOrPassportNumber || '').trim();
+      identityType = String(auditMember.identityType || '個人').trim();
+      compTitle = String(auditMember.companyTitle || '').trim();
+      compTaxId = String(auditMember.companyTaxId || '').trim();
+      compOwner = String(auditMember.companyOwner || '').trim();
+      referrerId = String(auditMember.lineId || auditMember.referrerId || 'TW-NAMIS').trim();
+      distId = String(auditMember.memberId || '').trim();
+
+      const isoPrefix = distId.slice(0, 2).toUpperCase();
+      isTaiwan = (isoPrefix === 'TW' || countryCode === '+886');
+      const matchedCountry = (typeof WORLD_COUNTRY_CODES !== 'undefined')
+        ? WORLD_COUNTRY_CODES.find(function(c) { return c.iso === isoPrefix; })
+        : null;
+      countryDisplayStr = matchedCountry ? `${matchedCountry.name} (${matchedCountry.code})` : `${isoPrefix} (${countryCode})`;
+
+      const idUrls = parseDriveUrlsList(auditMember.idCardUrls).map(toDriveThumbPreview);
+      idFrontSrc = idUrls[0] || "";
+      idBackSrc = idUrls[1] || "";
+
+      const photoList = parseDriveUrlsList(auditMember.photoUrls).map(toDriveThumbPreview);
+      selfieSrc = photoList[0] || "";
+
+      bankImgs = parseDriveUrlsList(auditMember.bankUrl || auditMember.bankPhotoUrls).map(toDriveThumbPreview);
+      licenseFiles = parseDriveUrlsList(auditMember.licenseUrls);
+      companySealImgs = parseDriveUrlsList(auditMember.companySealUrls).map(toDriveThumbPreview);
+
+      const rawContract = String(auditMember.contractSigned || '').trim();
+      const cLines = rawContract.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+      const cText = cLines.find(function(s) { return !s.startsWith('http'); }) || '';
+      const cSigUrl = cLines.find(function(s) { return s.startsWith('http'); }) || '';
+      activeSigBase64 = activeHqAuditCleanSignatureDataUrl || (cSigUrl ? toDriveThumbPreview(cSigUrl) : '');
+      activeSigDate = cText || String(auditMember.registerTime || '').trim();
+
+      if (cSigUrl && !activeHqAuditCleanSignatureDataUrl) {
+        processSignatureImageToCleanWhiteBg(cSigUrl).then(function(cleanUrl) {
+          if (cleanUrl) {
+            activeHqAuditCleanSignatureDataUrl = cleanUrl;
+            document.querySelectorAll('#contractPrintArea img[data-sig-slot="1"]').forEach(function(imgEl) {
+              imgEl.src = cleanUrl;
+            });
+          }
+        });
+      }
+    } else {
+      memberName = (document.getElementById('regMemberName')?.value || '未填寫').trim();
+      phone = (document.getElementById('regPhone')?.value || '').trim();
+      countryCode = document.getElementById('regCountryCode')?.value || '+886';
+      email = (document.getElementById('regEmail')?.value || '').trim();
+      address = (document.getElementById('regAddress')?.value || '').trim();
+      birthday = (document.getElementById('regBirthday')?.value || '').trim();
+      idOrPassport = (document.getElementById('regIdOrPassportNumber')?.value || '').trim();
+      identityType = document.getElementById('regIdentityType')?.value || '個人';
+      compTitle = (document.getElementById('regCompanyTitle')?.value || '').trim();
+      compTaxId = (document.getElementById('regCompanyTaxId')?.value || '').trim();
+      compOwner = (document.getElementById('regCompanyOwner')?.value || '').trim();
+      referrerId = (document.getElementById('regReferrerId')?.value || 'TW-NAMIS').trim();
+      distId = document.getElementById('regDistributorId')?.value || 'TW-26-1102-001';
+
+      const selCountryEl = document.getElementById('regCountryCode');
+      const selIso = selCountryEl?.selectedOptions[0]?.getAttribute('data-iso') || 'TW';
+      isTaiwan = (selIso === 'TW');
+      const selectedOpt = selCountryEl ? selCountryEl.selectedOptions[0] : null;
+      countryDisplayStr = selectedOpt ? `${selectedOpt.getAttribute('data-name') || selectedOpt.text} (${selectedOpt.value})` : '台灣 (Taiwan) (+886)';
+
+      selfieSrc = typeof regSelfieImage !== 'undefined' ? regSelfieImage : "";
+      idFrontSrc = typeof regIdCardFrontImage !== 'undefined' ? regIdCardFrontImage : "";
+      idBackSrc = typeof regIdCardBackImage !== 'undefined' ? regIdCardBackImage : "";
+      bankImgs = (typeof regBankImages !== 'undefined' && Array.isArray(regBankImages)) ? regBankImages : [];
+      licenseFiles = (typeof regLicenseImages !== 'undefined' && Array.isArray(regLicenseImages)) ? regLicenseImages : [];
+      companySealImgs = (typeof regCompanySealImages !== 'undefined' && Array.isArray(regCompanySealImages)) ? regCompanySealImages : [];
+    }
 
     const now = new Date();
     const nowYMD = `西元 ${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
-
-    const selfieSrc = typeof regSelfieImage !== 'undefined' ? regSelfieImage : "";
-    const idFrontSrc = typeof regIdCardFrontImage !== 'undefined' ? regIdCardFrontImage : "";
-    const idBackSrc = typeof regIdCardBackImage !== 'undefined' ? regIdCardBackImage : "";
-    const bankImgs = (typeof regBankImages !== 'undefined' && Array.isArray(regBankImages)) ? regBankImages : [];
-    const licenseFiles = (typeof regLicenseImages !== 'undefined' && Array.isArray(regLicenseImages)) ? regLicenseImages : [];
-    const companySealImgs = (typeof regCompanySealImages !== 'undefined' && Array.isArray(regCompanySealImages)) ? regCompanySealImages : [];
     const sealImgsHtml = companySealImgs.length > 0
       ? `<div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">${companySealImgs.map(s => `<img src="${s}" style="height:168px; max-width:270px; object-fit:contain;" alt="印鑑章/大小章">`).join('')}</div>`
       : '';
@@ -6489,8 +7323,7 @@
       </div>
     `;
 
-    const selectedOpt = selCountryEl ? selCountryEl.selectedOptions[0] : null;
-    window._pdfCountryDisplay = selectedOpt ? `${selectedOpt.getAttribute('data-name') || selectedOpt.text} (${selectedOpt.value})` : '台灣 (Taiwan) (+886)';
+    window._pdfCountryDisplay = countryDisplayStr || '台灣 (Taiwan) (+886)';
 
     // ============================================================
     // Page 1：經銷商申請人登記資料大表 ＆ 共同恪遵聲明
@@ -6568,8 +7401,8 @@
           </div>
           <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
             <div style="font-size:11px; font-weight:800; color:#0F172A;">經銷申請人親筆數位簽署：</div>
-            ${regSignatureImageBase64 ? `<img src="${regSignatureImageBase64}" style="height:52px; max-width:190px; object-fit:contain;">` : '<div style="color:#DC2626; font-size:11px; font-weight:700;">(尚未簽署)</div>'}
-            <div style="font-size:9.5px; font-family:monospace; color:#475569;">${regSignatureWesternDate || nowYMD}</div>
+            ${activeSigBase64 ? `<img data-sig-slot="1" src="${activeSigBase64}" onclick="openImageModal(this.src)" title="點擊放大檢視簽名" style="height:52px; max-width:190px; object-fit:contain; background:#FFFFFF; cursor:zoom-in;">` : '<div style="color:#DC2626; font-size:11px; font-weight:700;">(尚未簽署)</div>'}
+            <div style="font-size:9.5px; font-family:monospace; color:#475569;">${activeSigDate || nowYMD}</div>
           </div>
         </div>
         ${renderFooter(1, 7)}
@@ -6649,8 +7482,8 @@
               </div>
               <div style="text-align:right; flex-shrink:0; margin-left:14px;">
                 <div style="font-size:10.5px; font-weight:700; color:#0F172A;">申請人核驗簽署：</div>
-                ${regSignatureImageBase64 ? `<img src="${regSignatureImageBase64}" style="height:44px; max-width:160px; object-fit:contain;">` : '<div style="color:#DC2626; font-size:10px; font-weight:700;">(待簽署)</div>'}
-                <div style="font-size:9px; font-family:monospace; color:#64748B;">${regSignatureWesternDate || nowYMD}</div>
+                ${activeSigBase64 ? `<img data-sig-slot="1" src="${activeSigBase64}" onclick="openImageModal(this.src)" title="點擊放大檢視簽名" style="height:44px; max-width:160px; object-fit:contain; background:#FFFFFF; cursor:zoom-in;">` : '<div style="color:#DC2626; font-size:10px; font-weight:700;">(待簽署)</div>'}
+                <div style="font-size:9px; font-family:monospace; color:#64748B;">${activeSigDate || nowYMD}</div>
               </div>
             </div>
           </div>
@@ -6937,24 +7770,22 @@
           </div>
         </div>
 
-        <!-- 契約末頁立約雙方正式簽署 (左下我方公司 / 右下簽約方) -->
-        <div style="border-top:1.5px solid #0F172A; padding-top:12px; margin-top:16px; display:flex; justify-content:space-between; align-items:flex-end; gap:16px;">
-          <!-- 左下角：我方（甲方）妍之馨生技有限公司登記資訊 ＋ 預留大小章蓋章區 -->
-          <div style="font-size:10.5px; line-height:1.75; color:#1E293B; max-width:48%;">
-            <div style="font-weight:800; font-size:11.5px; margin-bottom:3px; color:#0F172A;">【授權甲方】：</div>
-            <div>公司名稱：<strong>妍之馨生技有限公司</strong></div>
-            <div>統一編號：<strong style="font-family:monospace;">60559503</strong></div>
-            <div>代表人：<strong>楊婷安</strong></div>
-            <div>登記地址：南投縣南投市彰仁里龍井街 53 號 1 樓</div>
-            <div style="margin-top:12px;">
-              <div style="font-size:9.5px; font-weight:700; color:#475569; margin-bottom:6px;">甲方用印處（公司大小章）：</div>
-              <div style="display:flex; align-items:flex-end; gap:10px;">
-                <div style="width:96px; height:96px; border:1.5px dashed #94A3B8; border-radius:4px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:10px; color:#94A3B8; background:#FAFBFD; line-height:1.4;">
-                  公司大章<br>(用印處)
-                </div>
-                <div style="width:54px; height:54px; border:1.5px dashed #94A3B8; border-radius:4px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:9.5px; color:#94A3B8; background:#FAFBFD; line-height:1.3;">
-                  負責人<br>小章
-                </div>
+        <!-- 契約末頁立約雙方正式簽署 (左右頂部切齊，印章維持原左下座標) -->
+        <div style="border-top:1.5px solid #0F172A; padding-top:12px; margin-top:16px; display:flex; justify-content:space-between; align-items:stretch; gap:16px;">
+          <!-- 左側：上方【授權甲方】文字與右側【簽約乙方】頂部切齊，下方大小章維持原位置 -->
+          <div style="font-size:10.5px; line-height:1.75; color:#1E293B; max-width:48%; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="font-weight:800; font-size:11.5px; margin-bottom:3px; color:#0F172A;">【授權甲方】：</div>
+              <div>公司名稱：<strong>妍之馨生技有限公司</strong></div>
+              <div>統一編號：<strong style="font-family:monospace;">60559503</strong></div>
+              <div>代表人：<strong>楊婷安</strong></div>
+              <div>登記地址：南投縣南投市彰仁里龍井街 53 號 1 樓</div>
+            </div>
+            <div style="margin-top:8px;">
+              <div style="font-size:9.5px; font-weight:700; color:#475569; margin-bottom:4px;">甲方用印處（公司大小章）：</div>
+              <div style="display:flex; align-items:flex-end; gap:6px;">
+                <img data-hq-seal="big" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:148px; height:148px; object-fit:contain; mix-blend-mode:multiply; pointer-events:none; user-select:none;" alt="公司大章">
+                <img data-hq-seal="small" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:78px; height:78px; object-fit:contain; mix-blend-mode:multiply; pointer-events:none; user-select:none;" alt="負責人小章">
               </div>
             </div>
           </div>
@@ -6965,10 +7796,10 @@
             <div>${isTaiwan ? '身分證字號' : '護照號碼'}：<strong style="font-family:monospace;">${idOrPassport || '-'}</strong></div>
             <div>經銷商註冊編號：<strong style="font-family:monospace;">${distId}</strong></div>
             <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px; margin:10px 0 8px 0; max-width:100%;">
-              ${regSignatureImageBase64 ? `<img src="${regSignatureImageBase64}" style="height:97px; max-width:100%; object-fit:contain;">` : '<div style="color:#DC2626; font-size:11px; font-weight:700;">(申請人尚未手寫簽署)</div>'}
+              ${activeSigBase64 ? `<img data-sig-slot="1" src="${activeSigBase64}" onclick="openImageModal(this.src)" title="點擊放大檢視簽名" style="height:97px; max-width:100%; object-fit:contain; background:#FFFFFF; cursor:zoom-in;">` : '<div style="color:#DC2626; font-size:11px; font-weight:700;">(申請人尚未手寫簽署)</div>'}
               ${sealImgsHtml}
             </div>
-            <div style="font-size:9.5px; font-family:monospace; color:#64748B;">簽署時間：${regSignatureWesternDate || nowYMD}</div>
+            <div style="font-size:9.5px; font-family:monospace; color:#64748B;">簽署時間：${activeSigDate || nowYMD}</div>
           </div>
         </div>
         ${renderFooter(7, 7)}
@@ -7186,22 +8017,20 @@
                 <div style="font-size:11.5px; font-weight:800; text-align:center; margin-bottom:6px; border-bottom:1px solid #CBD5E1; padding-bottom:4px; letter-spacing:0.5px;">
                   Signatures / Execution (立約簽署)
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; font-size:9.5px; line-height:1.65; gap:12px;">
-                  <!-- 左下角：我方（Party A）妍之馨生技有限公司完整登記資訊 -->
-                  <div style="width:50%; text-align:left;">
-                    <strong>Party A: Yan Zhi Xin Biotechnology Co., Ltd.</strong><br>
-                    Unified Business No.: <span style="font-family:monospace; font-weight:700;">60559503</span><br>
-                    Representative: <strong>Yang, Ting-An (楊婷安)</strong><br>
-                    Registered Address: 1F., No. 53, Longjing St., Zhangren Vil., Nantou City, Nantou County, Taiwan
-                    <div style="margin-top:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:stretch; font-size:9.5px; line-height:1.65; gap:12px;">
+                  <!-- 左側：上方 Party A 文字與右側 Party B 頂部切齊，下方大小章維持原位置 -->
+                  <div style="width:50%; text-align:left; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                      <strong>Party A: Yan Zhi Xin Biotechnology Co., Ltd.</strong><br>
+                      Unified Business No.: <span style="font-family:monospace; font-weight:700;">60559503</span><br>
+                      Representative: <strong>Yang, Ting-An (楊婷安)</strong><br>
+                      Registered Address: 1F., No. 53, Longjing St., Zhangren Vil., Nantou City, Nantou County, Taiwan
+                    </div>
+                    <div style="margin-top:6px;">
                       <div style="font-size:9px; font-weight:700; color:#475569; margin-bottom:4px;">Party A Official Seal & Chop:</div>
-                      <div style="display:flex; align-items:flex-end; gap:8px;">
-                        <div style="width:84px; height:84px; border:1.5px dashed #94A3B8; border-radius:4px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:9px; color:#94A3B8; background:#FAFBFD; line-height:1.3;">
-                          Company<br>Seal
-                        </div>
-                        <div style="width:48px; height:48px; border:1.5px dashed #94A3B8; border-radius:4px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:8.5px; color:#94A3B8; background:#FAFBFD; line-height:1.2;">
-                          Rep.<br>Chop
-                        </div>
+                      <div style="display:flex; align-items:flex-end; gap:5px;">
+                        <img data-hq-seal="big" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:130px; height:130px; object-fit:contain; mix-blend-mode:multiply; pointer-events:none; user-select:none;" alt="Company Seal">
+                        <img data-hq-seal="small" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:70px; height:70px; object-fit:contain; mix-blend-mode:multiply; pointer-events:none; user-select:none;" alt="Rep. Chop">
                       </div>
                     </div>
                   </div>
@@ -7228,12 +8057,90 @@
     } else {
       printArea.innerHTML = page1Html + page2Html + page3Html + page4Html + page5Html + page6Html + page7Html;
     }
+
+    
+    if (window.innerWidth <= 820) {
+      printArea.querySelectorAll('.contract-a4-sheet').forEach(function(sheetEl) {
+        sheetEl.style.setProperty('display', 'block', 'important');
+        sheetEl.style.setProperty('width', '100%', 'important');
+        sheetEl.style.setProperty('max-width', '100%', 'important');
+        sheetEl.style.setProperty('height', 'auto', 'important');
+        sheetEl.style.setProperty('min-height', 'auto', 'important');
+        sheetEl.style.setProperty('max-height', 'none', 'important');
+        sheetEl.style.setProperty('overflow', 'visible', 'important');
+      });
+      printArea.querySelectorAll('.contract-clauses-two-col').forEach(function(colEl) {
+        colEl.style.setProperty('column-count', '1', 'important');
+        colEl.style.setProperty('font-size', '13px', 'important');
+        colEl.style.setProperty('line-height', '1.85', 'important');
+      });
+      printArea.querySelectorAll('div[style*="grid-template-columns:repeat(2"]').forEach(function(gridEl) {
+        gridEl.style.setProperty('grid-template-columns', '1fr', 'important');
+      });
+    }
+
     modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    applyContractPdfZoom(1);
+    bindContractPinchZoomOnce();
+    hydrateHqContractSeals();
+  }
+
+  let currentContractPdfZoom = 1;
+  let contractPinchStartDist = 0;
+  let contractPinchStartZoom = 1;
+
+  function applyContractPdfZoom(newZoom) {
+    currentContractPdfZoom = Math.min(2.4, Math.max(1, Math.round(newZoom * 100) / 100));
+    const area = document.getElementById('contractPrintArea');
+    if (!area) return;
+    if (currentContractPdfZoom === 1) {
+      area.style.transform = '';
+      area.style.width = '100%';
+    } else {
+      area.style.transform = 'scale(' + currentContractPdfZoom + ')';
+      area.style.width = (100 / currentContractPdfZoom) + '%';
+    }
+  }
+
+  function adjustContractPdfZoom(delta) {
+    applyContractPdfZoom(currentContractPdfZoom + delta);
+  }
+
+  function bindContractPinchZoomOnce() {
+    const viewport = document.getElementById('contractPdfScrollViewport');
+    if (!viewport || viewport.dataset.pinchBound === '1') return;
+    viewport.dataset.pinchBound = '1';
+
+    viewport.addEventListener('touchstart', function(e) {
+      if (e.touches && e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        contractPinchStartDist = Math.hypot(dx, dy);
+        contractPinchStartZoom = currentContractPdfZoom;
+      }
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', function(e) {
+      if (e.touches && e.touches.length === 2 && contractPinchStartDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const ratio = dist / contractPinchStartDist;
+        applyContractPdfZoom(contractPinchStartZoom * ratio);
+      }
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', function() {
+      contractPinchStartDist = 0;
+    }, { passive: true });
   }
 
   function closeContractPdfModal() {
     const modal = document.getElementById('contractPdfModal');
     if (modal) modal.classList.remove('active');
+    applyContractPdfZoom(1);
+    document.body.style.overflow = '';
   }
 
   function getActiveDistributorSession() {
@@ -7360,13 +8267,13 @@
       if (compSlot) compSlot.style.display = 'block';
       if (lblName) lblName.innerText = isEn ? 'Applicant Name' : '申請人';
       if (lblSeal) lblSeal.innerText = isEn ? 'Company Seal' : '大小章';
-      if (descSeal) descSeal.innerText = isEn ? 'Company Seal & Chop Image (Original stamp)' : '公司大小章圖片檔 (限實體用印正本)';
+      if (descSeal) descSeal.innerText = isEn ? 'Company applicants must upload official company seal' : '公司申請需上傳公司大小章正本圖片';
       if (btnSeal) btnSeal.title = isEn ? 'Upload Company Seal' : '上傳公司大小章';
     } else {
       if (compSlot) compSlot.style.display = 'none';
       if (lblName) lblName.innerText = isEn ? 'Full Legal Name' : '姓名';
       if (lblSeal) lblSeal.innerText = isEn ? 'Personal Seal' : '印鑑章';
-      if (descSeal) descSeal.innerText = isEn ? 'Personal Seal / Stamp Image (Original stamp)' : '個人印鑑章圖片檔 (限實體用印正本)';
+      if (descSeal) descSeal.innerText = isEn ? 'Optional for individual applicants (required for company)' : '個人申請可不用上傳印鑑章，公司申請才需上傳大小章';
       if (btnSeal) btnSeal.title = isEn ? 'Upload Personal Seal' : '上傳個人印鑑章';
     }
   }
@@ -7405,7 +8312,7 @@
       if (badgeFront) badgeFront.innerText = isEn ? 'Front' : '正面';
       if (idFrontDesc) idFrontDesc.innerText = isEn ? 'National ID Front Photo (Original document only)' : '身分證正面照片 (限實體正本拍照)';
 
-      // 台灣身分證：反面（切換英文版時 100% 轉英文，消除中文殘留）
+      
       if (idBackBox) idBackBox.style.display = 'block';
       if (badgeBack) badgeBack.innerText = isEn ? 'Back' : '反面';
       if (idBackDesc) idBackDesc.innerText = isEn ? 'National ID Back Photo (Original document only)' : '身分證反面照片 (限實體正本拍照)';
@@ -7422,11 +8329,11 @@
       if (bankSection) bankSection.style.display = 'none';
       if (overseasNotice) overseasNotice.style.display = 'block';
 
-      // 非台灣：護照正面 (Passport Front)
+      
       if (badgeFront) badgeFront.innerText = isEn ? 'Front' : '正面';
       if (idFrontDesc) idFrontDesc.innerText = isEn ? 'Passport Front Photo (Original document only)' : '護照正面照片 (限實體正本拍照)';
 
-      // 非台灣：護照封面 (Passport Cover)
+      
       if (idBackBox) idBackBox.style.display = 'block';
       if (badgeBack) badgeBack.innerText = isEn ? 'Cover' : '封面';
       if (idBackDesc) idBackDesc.innerText = isEn ? 'Passport Cover Photo (Original document only)' : '護照封面照片 (限實體正本拍照)';
@@ -7436,9 +8343,9 @@
     }
   }
 
-  // ==========================================
-  // 全域雙向中英文多國語系核心引擎 (100% 完整雙語化)
-  // ==========================================
+  
+  
+  
   let currentRegLang = 'zh';
 
   const I18N_CONTRACT_ZH = `
@@ -7684,8 +8591,8 @@
   `;
 
   // ==========================================
-  // 🌟 英文國際合約全文與中譯（100% 一字不漏・極致雙語排版美學）
-  // ==========================================
+  
+  
   const I18N_CONTRACT_EN = `
     <!-- Preamble -->
     <div style="background:#F8FAFC; border-left:3.5px solid #0F172A; padding:12px 14px; font-size:12px; line-height:1.8; color:#1E293B; border-radius: 0 6px 6px 0; margin-bottom:12px;">
@@ -7869,7 +8776,7 @@
     currentRegLang = lang;
     const isEn = (lang === 'en');
 
-    // 切換按鈕高亮樣式
+    
     const btnZh = document.getElementById('btnLangZh');
     const btnEn = document.getElementById('btnLangEn');
     if (btnZh) {
@@ -7883,12 +8790,12 @@
       btnEn.style.borderColor = isEn ? 'var(--accent)' : 'var(--border)';
     }
 
-    // 輔助函式：快速設置文字與 Placeholder
+    
     const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
     const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
     const setPh = (id, ph) => { const el = document.getElementById(id); if (el) el.placeholder = ph; };
 
-    // 1. 欄位標籤 (Labels) 全面中英轉換
+    
     setTxt('lblRegIdentityType', isEn ? 'Applicant Type' : '身分');
     setTxt('optIdentityPersonal', isEn ? 'Individual Distributor' : '個人經銷夥伴');
     setTxt('optIdentityCompany', isEn ? 'Corporate / Legal Entity' : '公司法人組織');
@@ -7900,7 +8807,7 @@
     setTxt('lblRegBirthday', isEn ? 'Date of Birth' : '生日');
     setTxt('lblRegIdOrPassport', isEn ? 'ID / Passport No.' : '證號');
     
-    // 公司欄位
+    
     setTxt('lblRegCompanyTitle', isEn ? 'Company Legal Name (Registered Business Name)' : '抬頭 (公司完整法定名稱)');
     setTxt('txtCompanyTitleAlert', isEn ? 'Notice: Corporate applicants must provide full legal registered name!' : '提醒：公司註冊請務必寫入完整公司法定抬頭，不得填寫個人姓名或簡稱！');
     setTxt('lblRegCompanyTaxId', isEn ? 'Tax ID / Registration No. (8 digits)' : '統編 (8碼純數字)');
@@ -7908,14 +8815,14 @@
     setTxt('lblRegCompanyLicense', isEn ? 'Business License' : '營登');
     setTxt('descRegCompanyLicense', isEn ? 'Business Registration / Incorporation Certificate' : '公司設立登記表 / 商業登記核准函正本');
 
-    // 證件上傳提示
+    
     setTxt('lblDocSectionTitle', isEn ? 'ID Documents' : '證件照片');
     setHtml('badgeStrictNotice', isEn ? '<i class="ph ph-shield-warning"></i> Original Documents Only, No Copies!' : '<i class="ph ph-shield-warning"></i> 限正本證件拍攝，嚴禁影本！');
     setTxt('strictOriginalNotice', isEn 
       ? '[IMPORTANT NOTICE] Uploaded photos MUST be original physical documents taken on the spot! Photocopies, black-and-white prints, or screen captures are STRICTLY PROHIBITED and will fail verification.'
       : '【審核重要備註】照片繳交上傳部分，只能是「正本證件」實體拍照！絕對不能是影本、黑白複印本或翻拍螢幕！！！上傳影本者將無法通過審核。');
 
-    // 銀行帳戶與公司大小章
+    
     setTxt('lblRegBankCode', isEn ? 'Bank Code (3 digits)' : '銀行代碼 (3碼純數字)');
     setTxt('lblRegBankAccount', isEn ? 'Bank Account Number' : '銀行帳號 (10-16碼純數字)');
     setTxt('lblRegPassbook', isEn ? 'Passbook Cover' : '存摺');
@@ -7923,19 +8830,19 @@
     const isCompany = (document.getElementById('regIdentityType')?.value === '公司');
     setTxt('lblRegCompanySeal', isEn ? (isCompany ? 'Company Seal' : 'Personal Seal') : (isCompany ? '大小章' : '印鑑章'));
     setTxt('descRegCompanySeal', isEn
-      ? (isCompany ? 'Company Seal & Chop Image (Original stamp)' : 'Personal Seal / Stamp Image (Original stamp)')
-      : (isCompany ? '公司大小章圖片檔 (限實體用印正本)' : '個人印鑑章圖片檔 (限實體用印正本)'));
+      ? (isCompany ? 'Company applicants must upload official company seal' : 'Optional for individual applicants (required for company)')
+      : (isCompany ? '公司申請需上傳公司大小章正本圖片' : '個人申請可不用上傳印鑑章，公司申請才需上傳大小章'));
     const btnSeal = document.getElementById('btnUploadCompanySeal');
     if (btnSeal) btnSeal.title = isEn ? (isCompany ? 'Upload Company Seal' : 'Upload Personal Seal') : (isCompany ? '上傳公司大小章' : '上傳個人印鑑章');
 
-    // 自拍與推薦人
+    
     setTxt('lblRegSelfie', isEn ? 'Facial Photo' : '自拍');
     setTxt('descRegSelfie', isEn ? 'Applicant Facial Photo for Verification' : '拍正面照 (本人正面頭像存證)');
     setTxt('lblRegReferrerId', isEn ? 'Referring Distributor ID' : '推薦人編號');
     setTxt('lblRegDistributorId', isEn ? 'Distributor ID' : '編號');
     setHtml('badgeDistIdLock', isEn ? '<i class="ph ph-lock-key"></i> Auto-Generated' : '<i class="ph ph-lock-key"></i> 封印不可編輯');
 
-    // 合約閱讀器
+    
     setTxt('lblRegContract', isEn ? 'Agreement' : '合約');
     setTxt('lblContractReaderTitle', isEn ? 'International Distributor Agreement Terms' : '經銷申請合作契約條款');
     setTxt('lblContractClauseMeta', isEn ? 'Articles 1 ~ 8 Comprehensive · Scroll to read' : '共 9 章 36 條款 ‧ 支援滑動閱讀');
@@ -7944,7 +8851,7 @@
       ? 'I have carefully read, fully understood, and agree to abide by all terms of the Distributor Agreement, and I voluntarily provide my digital signature.'
       : '本人已詳閱、充分理解並同意遵守上述經銷商合作協議及營運規章之全部條款，並願承擔相應之法律責任與親筆數位簽署');
 
-    // 按鈕與提示狀態
+    
     const hasSigned = regSignatureImageBase64 !== '';
     setTxt('badgeSignStatus', isEn ? (hasSigned ? 'Signed' : 'Signature Required') : (hasSigned ? '已完成手寫簽名' : '尚未手寫簽署'));
     setTxt('lblSignedBadgeSuccess', isEn ? 'Signed Successfully' : '親筆簽署完成');
@@ -7958,7 +8865,7 @@
     const btnRegSubmit = document.getElementById('btnRegSubmit');
     if (btnRegSubmit) btnRegSubmit.title = isEn ? 'Submit Distributor Application (Under Review)' : '送出經銷商申請 (審核中)';
 
-    // 2. 輸入引導 (Placeholders) 全面中英轉換
+    
     setPh('regMemberName', isEn ? 'Enter your full legal name' : '請輸入完整繁體中文全名');
     setPh('regPhone', isEn ? 'e.g. 0912345678 or mobile number' : '例如: 0912345678');
     setPh('regEmail', isEn ? 'Email for notifications and login' : '用以接收通知與登入驗證');
@@ -7970,7 +8877,7 @@
     setPh('regBankAccount', isEn ? 'Bank Account digits (10-16 digits)' : '請輸入金融機構存摺帳號純數字');
     setPh('regReferrerId', isEn ? 'Enter Referrer ID (Default TW-NAMIS)' : '請輸入推薦人編號 (預設 TW-NAMIS)');
 
-    // 3. 證件號碼與提示動態同步
+    
     updateIdOrPassportFieldUI();
   }
 
@@ -7983,9 +8890,9 @@
     autoComputeDistributorId();
   }
 
-  // ============================================================
-  // 0ms 樂觀秒算經銷商編號：跨日期偵測該國歷史第幾位申請
-  // ============================================================
+  
+  
+  
   async function autoComputeDistributorId() {
     const sel = document.getElementById('regCountryCode');
     const opt = sel ? sel.options[sel.selectedIndex] : null;
@@ -7996,7 +8903,7 @@
     const yy = String(now.getFullYear()).slice(-2);
     const mmdd = pad(now.getMonth() + 1) + pad(now.getDate());
 
-    // 1. 💥 0ms 樂觀運算：直接從前端已載入的 memberCache 快速掃描該國歷史人次
+    
     let localMaxSeq = 0;
     let localCount = 0;
     if (typeof memberCache !== 'undefined' && Array.isArray(memberCache)) {
@@ -8022,7 +8929,7 @@
     const distIdInput = document.getElementById('regDistributorId');
     if (distIdInput) distIdInput.value = optimisticId;
 
-    // 2. 背景非同步向試算表校驗，確保多用戶併發時序號 100% 精準對齊
+    
     try {
       const res = await apiCall('getDistributorIdPreview', { countryCode: iso });
       if (res && res.status === 'success' && res.data && res.data.distId) {
@@ -8128,7 +9035,7 @@
     triggerRegAutoSaveDebounced();
   }
 
-  // 登入瞬間寄送 6 碼驗證碼
+  
   async function sendLoginCodeAction() {
     const email = (document.getElementById('loginEmail')?.value || '').trim();
     const phone = (document.getElementById('loginPhone')?.value || '').trim();
@@ -8156,7 +9063,7 @@
       });
       if (res && res.status === 'success') {
         showToast(res.data.message || '6 碼驗證碼已寄發！');
-        // 啟動 60 秒倒數防刷
+        
         let countdown = 60;
         if (sendCodeCountdownTimer) clearInterval(sendCodeCountdownTimer);
         sendCodeCountdownTimer = setInterval(() => {
@@ -8185,17 +9092,45 @@
     }
   }
 
-  // 驗證登入
+  function switchLoginIdentityMode(mode) {
+    const phoneRow = document.getElementById('loginPersonalPhoneRow');
+    const taxRow = document.getElementById('loginCompanyTaxRow');
+    const phoneInput = document.getElementById('loginPhone');
+    const taxInput = document.getElementById('loginCompanyTaxId');
+    if (mode === 'company') {
+      if (phoneRow) phoneRow.style.setProperty('display', 'none', 'important');
+      if (taxRow) taxRow.style.setProperty('display', 'flex', 'important');
+      if (phoneInput) phoneInput.value = '';
+    } else {
+      if (phoneRow) phoneRow.style.setProperty('display', 'flex', 'important');
+      if (taxRow) taxRow.style.setProperty('display', 'none', 'important');
+      if (taxInput) taxInput.value = '';
+    }
+  }
+
+  // 免驗證碼直接登入（個人：手機+信箱 / 公司：統編+信箱）
   async function verifyAndLoginAction() {
+    const loginType = document.getElementById('loginIdentityType')?.value || 'personal';
     const email = (document.getElementById('loginEmail')?.value || '').trim();
     const phone = (document.getElementById('loginPhone')?.value || '').trim();
     const country = document.getElementById('loginCountryCode')?.value || '+886';
-    const code = (document.getElementById('loginVerifyCode')?.value || '').trim();
+    const taxId = (document.getElementById('loginCompanyTaxId')?.value || '').trim();
     const btn = document.getElementById('btnLoginSubmit');
 
-    if (!email || !code) {
-      showToast('請輸入 Email 與 6 碼驗證碼！');
+    if (!email || !email.includes('@')) {
+      showToast('請輸入註冊電子信箱');
       return;
+    }
+    if (loginType === 'company') {
+      if (!taxId) {
+        showToast('請輸入公司統一編號');
+        return;
+      }
+    } else {
+      if (!phone) {
+        showToast('請輸入註冊手機號碼');
+        return;
+      }
     }
 
     if (btn) {
@@ -8204,31 +9139,41 @@
     }
 
     try {
-      const res = await apiCall('verifyLoginCode', {
+      const res = await apiCall('directLoginDistributor', {
+        loginType: loginType,
         email: email,
         phone: `${country}${phone}`,
-        code: code
+        taxId: taxId
       });
 
       if (res && res.status === 'success') {
         const d = res.data || {};
         if (d.isRegistered === false) {
-          showToast(d.message);
+          showToast(d.message || '查無註冊資料，已導向申請頁面');
           switchAuthMode('register');
           const regMail = document.getElementById('regEmail');
           const regTel = document.getElementById('regPhone');
+          const regIdType = document.getElementById('regIdentityType');
+          const regTaxEl = document.getElementById('regCompanyTaxId');
           if (regMail) regMail.value = email;
-          if (regTel) regTel.value = phone;
+          if (loginType === 'company') {
+            if (regIdType) {
+              regIdType.value = '公司';
+              handleRegIdentityChange();
+            }
+            if (regTaxEl) regTaxEl.value = taxId;
+          } else if (regTel) {
+            regTel.value = phone;
+          }
         } else {
-          // 登入成功：解鎖進入六頁管理系統！
           localStorage.setItem('YCH_DISTRIBUTOR_SESSION', JSON.stringify(d.member));
           unlockMainApplication(d.member);
-          showToast(`歡迎經銷商 ${d.member.memberName || ''} 登入系統！`);
+          showToast(`歡迎 ${d.member.memberName || ''} 登入系統`);
         }
       } else {
-        showToast(res?.data?.message || '驗證未通過');
+        showToast(res?.data?.message || '登入驗證未通過');
       }
-    } catch(e) {
+    } catch (e) {
       showToast('登入連線發生錯誤');
     } finally {
       if (btn) {
@@ -8238,9 +9183,9 @@
     }
   }
 
-  
-  
-  
+  // ============================================================
+  // 純本機 localStorage 暫存引擎（未按下最終送出打勾前，絕不寫入後端試算表）
+  // ============================================================
   const REG_LOCAL_DRAFT_KEY = 'YCH_DISTRIBUTOR_REG_LOCAL_DRAFT_V1';
   let regAutoSaveTimer = null;
 
@@ -8410,7 +9355,7 @@
     try { localStorage.removeItem(REG_LOCAL_DRAFT_KEY); } catch (e) {}
   }
 
-  
+  // 監聽註冊表單所有 input / textarea / select，達成停止打字 1 秒極速靜默回寫
   function bindRegistrationAutoSaveEvents() {
     const panel = document.getElementById('authRegisterPanel');
     if (!panel) return;
@@ -8422,9 +9367,9 @@
   }
   setTimeout(bindRegistrationAutoSaveEvents, 300);
 
-  
-  
-  
+  // ============================================================
+  // 一鍵發送 A4 契約書 PDF 至申請人信箱
+  // ============================================================
   async function sendContractPdfEmailAction() {
     const email = (document.getElementById('regEmail')?.value || '').trim();
     const memberName = (document.getElementById('regMemberName')?.value || '經銷商夥伴').trim();
@@ -8437,7 +9382,7 @@
       return;
     }
 
-    
+    // 確保已在後台生成最新 A4 內容
     const printArea = document.getElementById('contractPrintArea');
     if (!printArea || !printArea.innerHTML.trim()) {
       openContractPdfModal();
@@ -8479,7 +9424,7 @@
     }
   }
 
-  
+  // 經銷商註冊建檔（狀態直接跳「審核中」，寫入 A~X 欄）
   async function submitDistributorRegisterAction() {
     const memberName = (document.getElementById('regMemberName')?.value || '').trim();
     const countryCode = document.getElementById('regCountryCode')?.value || '+886';
@@ -8497,98 +9442,120 @@
     const distId = document.getElementById('regDistributorId')?.value;
     const btn = document.getElementById('btnRegSubmit');
 
-    
-    if (!memberName) { showToast('請填寫申請人姓名！'); return; }
+    // 1. 姓名檢查（必填）
+    if (!memberName) {
+      showToast('請填寫申請人姓名');
+      document.getElementById('regMemberName')?.focus();
+      return;
+    }
 
-    
+    // 2. 公司註冊檢查：抬頭、統編、負責人皆為必填與格式驗證
     if (identityType === '公司') {
       const compTitle = (document.getElementById('regCompanyTitle')?.value || '').trim();
       const compTaxId = (document.getElementById('regCompanyTaxId')?.value || '').trim();
+      const compOwner = (document.getElementById('regCompanyOwner')?.value || '').trim();
       if (!compTitle || compTitle.length < 3) {
-        showToast('⚠️ 公司註冊必須填寫完整「公司抬頭」（例：○○生技股份有限公司）！');
+        showToast('公司註冊必須填寫完整公司抬頭');
         document.getElementById('regCompanyTitle')?.focus();
         return;
       }
       if (iso === 'TW' && !/^\d{8}$/.test(compTaxId)) {
-        showToast('❌ 台灣公司統一編號必須為 8 碼純數字！');
+        showToast('台灣公司統一編號必須為 8 碼純數字');
         document.getElementById('regCompanyTaxId')?.focus();
+        return;
+      } else if (iso !== 'TW' && !compTaxId) {
+        showToast('請填寫公司商業登記註冊編號');
+        document.getElementById('regCompanyTaxId')?.focus();
+        return;
+      }
+      if (!compOwner) {
+        showToast('請填寫公司法定代表人姓名');
+        document.getElementById('regCompanyOwner')?.focus();
         return;
       }
     }
 
-    
+    // 3. 電話格式驗證（必填）
     const cleanPhone = phone.replace(/[\s-]/g, '');
     if (iso === 'TW' && !/^(09\d{8}|\+?8869\d{8})$/.test(cleanPhone)) {
-      showToast('❌ 請輸入有效的台灣手機號碼 (例如: 0912345678)！');
+      showToast('請輸入有效的台灣手機號碼（例如：0912345678）');
       document.getElementById('regPhone')?.focus();
       return;
     } else if (iso !== 'TW' && !/^\+?[1-9]\d{7,14}$/.test(cleanPhone)) {
-      showToast('❌ 請輸入有效的國際電話號碼格式！');
+      showToast('請輸入有效的國際電話號碼格式');
       document.getElementById('regPhone')?.focus();
       return;
     }
 
-    
+    // 4. Email 嚴格正規化驗證（必填）
     if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
-      showToast('❌ 請填寫正確有效的電子信箱格式！');
+      showToast('請填寫正確有效的電子信箱格式');
       document.getElementById('regEmail')?.focus();
       return;
     }
 
-    
+    // 5. 完整地址驗證機制（必填）
     if (iso === 'TW') {
       const hasCity = /(市|縣)/.test(address);
       const hasRoad = /(路|街|道|巷|弄|號|樓)/.test(address);
       if (!hasCity || !hasRoad || address.length < 8) {
-        showToast('❌ 請填寫完整地址（需包含縣市、區鄉鎮、路街及門牌號碼）！');
+        showToast('請填寫完整地址（需包含縣市、區鄉鎮、路街及門牌號碼）');
         document.getElementById('regAddress')?.focus();
         return;
       }
     } else if (address.length < 10) {
-      showToast('❌ 請填寫完整的海外通訊地址 (含城市、省州、國別)！');
+      showToast('請填寫完整的海外通訊地址（含城市、省州、國別）');
       document.getElementById('regAddress')?.focus();
       return;
     }
 
-    
+    // 6. 出生年月日驗證（必填）
+    if (!birthday) {
+      showToast('請選擇出生年月日');
+      document.getElementById('regBirthday')?.focus();
+      return;
+    }
+
+    // 7. 身分證字號 / 護照號碼驗證（必填）
     if (iso === 'TW') {
       if (!/^[A-Z][12]\d{8}$/.test(idOrPassportNumber)) {
-        showToast('❌ 請輸入有效的 10 碼台灣身分證字號！');
+        showToast('請輸入有效的 10 碼台灣身分證字號');
         document.getElementById('regIdOrPassportNumber')?.focus();
         return;
       }
     } else if (!/^[A-Za-z0-9]{6,12}$/.test(idOrPassportNumber)) {
-      showToast('❌ 請輸入有效的護照號碼 (6~12 碼英數字)！');
+      showToast('請輸入有效的護照號碼（6~12 碼英數字）');
       document.getElementById('regIdOrPassportNumber')?.focus();
       return;
     }
 
-    
+    // 8. 台灣經銷商之銀行代碼與銀行帳號驗證（必填；外國經銷免填）
     if (iso === 'TW') {
       const bankCode = (document.getElementById('regBankCode')?.value || '').trim();
       const bankAcc = (document.getElementById('regBankAccount')?.value || '').trim();
       if (!/^\d{3}$/.test(bankCode)) {
-        showToast('❌ 銀行代碼必須為 3 碼純數字 (例如: 012, 822)！');
+        showToast('銀行代碼必須為 3 碼純數字（例如：012、822）');
         document.getElementById('regBankCode')?.focus();
         return;
       }
       if (!/^\d{10,16}$/.test(bankAcc)) {
-        showToast('❌ 銀行帳號必須為 10~16 碼純數字！');
+        showToast('銀行帳號必須為 10~16 碼純數字');
         document.getElementById('regBankAccount')?.focus();
         return;
       }
     }
 
-    
-    if (!regIdCardFrontImage) {
-      showToast('🚨 請務必上傳「正本證件」清晰實體照片，不能是影本！');
+    // 9. 合約條款同意與親筆手寫簽名（皆為必填；所有圖片上傳欄位為非必填，可於後續審查補件）
+    if (!contractAgreed) {
+      showToast('請先勾選同意線上經銷合約規範');
+      document.getElementById('regContractAgreement')?.focus();
       return;
     }
-    if (iso === 'TW' && !regIdCardBackImage) {
-      showToast('🚨 台灣經銷商請務必上傳身分證「反面」正本照片！');
+    if (!regSignatureImageBase64) {
+      showToast('請點擊簽名板按鈕完成申請人親筆手寫簽名');
+      document.getElementById('btnOpenSignaturePad')?.focus();
       return;
     }
-    if (!contractAgreed) { showToast('請勾選同意線上經銷合約規範！'); return; }
 
     const payload = {
       identityType: identityType,
@@ -8626,7 +9593,7 @@
       if (res && res.status === 'success') {
         clearRegLocalDraft();
         showToast(res.data.message || '註冊成功！資料已提交審核');
-        
+        // 自動切換至登入分頁並填入帳號
         setTimeout(() => {
           switchAuthMode('login');
           const loginEmailEl = document.getElementById('loginEmail');
@@ -8667,7 +9634,7 @@
       ? memberCache.find(function(m) { return String(m.memberId || '').trim() === myId; })
       : null;
     const st = String((matched && matched.status) || session.status || '').trim();
-    return (st === '審核中' || st === '失效');
+    return (st === '審核中' || st === '補件中' || st === '失效');
   }
 
   function getSessionAuditStatus() {
@@ -8686,7 +9653,7 @@
     const session = getActiveDistributorSession() || {};
     const myId = String(session.memberId || '').trim();
     const st = getSessionAuditStatus();
-    const isRestricted = (!isHeadquartersUser() && (st === '審核中' || st === '失效'));
+    const isRestricted = (!isHeadquartersUser() && (st === '審核中' || st === '補件中' || st === '失效'));
     let banner = document.getElementById('pendingAuditGlobalBanner');
 
     if (!isRestricted) {
@@ -8701,10 +9668,22 @@
       appShell.insertBefore(banner, appShell.firstChild);
     }
     banner.style.display = 'flex';
-    if (st === '審核中') {
+    if (st === '補件中') {
+      banner.style.background = '#EFF6FF';
+      banner.style.borderColor = '#3B82F6';
+      banner.style.color = '#1E40AF';
+      banner.innerHTML = '<i class="ph ph-envelope-open" style="font-size:20px; color:#2563EB; flex-shrink:0; margin-top:2px;"></i>' +
+        '<div><strong>總部補件通知（補件中）：</strong>您的編號 <span style="font-family:monospace; font-weight:800; background:#FFFFFF; border:1px solid #BFDBFE; padding:1px 6px; border-radius:4px;">' + myId + '</span> 需補充或修正資料，請點擊右上角小鈴鐺查看補件明細，並於下方「個人檔案」進行增刪改更新。</div>';
+    } else if (st === '審核中') {
+      banner.style.background = '#FFFBEB';
+      banner.style.borderColor = '#F59E0B';
+      banner.style.color = '#92400E';
       banner.innerHTML = '<i class="ph ph-clock-countdown" style="font-size:20px; color:#D97706; flex-shrink:0; margin-top:2px;"></i>' +
         '<div><strong>帳號審核中通知：</strong>目前您的編號 <span style="font-family:monospace; font-weight:800; background:#FFFFFF; border:1px solid #FDE68A; padding:1px 6px; border-radius:4px;">' + myId + '</span> 還在審核中，僅開放「經銷」頁進行資料編輯與證照存摺補件，審核通過後將會自動開通系統其餘功能。</div>';
     } else {
+      banner.style.background = '#FEF2F2';
+      banner.style.borderColor = '#EF4444';
+      banner.style.color = '#991B1B';
       banner.innerHTML = '<i class="ph ph-warning-circle" style="font-size:20px; color:#DC2626; flex-shrink:0; margin-top:2px;"></i>' +
         '<div><strong>帳號失效通知：</strong>目前您的編號 <span style="font-family:monospace; font-weight:800; background:#FFFFFF; border:1px solid #FECACA; padding:1px 6px; border-radius:4px;">' + myId + '</span> 為失效狀態，請聯繫總部人員協助確認。</div>';
     }
@@ -8720,7 +9699,7 @@
 
     const st = getSessionAuditStatus();
     
-    if (!isHq && st === '審核中') {
+    if (!isHq && (st === '審核中' || st === '補件中')) {
       return { tab1: 'none', tab2: 'none', tab3: 'none', tab4: 'none', tab5: 'none', tab6: 'none', tab7: 'edit', tab8: 'none', tab9: 'none' };
     }
     if (!isHq && st === '失效') {
@@ -9640,29 +10619,8 @@
     }
   });
 
-  // 賈伯斯直覺操作：點選別處空白處，自動收合開展之表單與經銷抽屜
+  // 會員區與經銷頁展開區保持常駐閱讀，僅點擊收合標題列或儲存按鈕才收合
   document.addEventListener('click', function(e) {
-    const memForm = document.getElementById('memAddFormContainer');
-    if (memForm && memForm.style.display !== 'none') {
-      const activeCard = document.querySelector('#memberListContainer .inv-card.editing');
-      const isInsideForm = memForm.contains(e.target);
-      const isInsideCard = activeCard && activeCard.contains(e.target);
-      const isTopAddBtn = e.target.closest && e.target.closest("button[onclick*=\"openNewForm('mem')\"]");
-
-      if (!isInsideForm && !isInsideCard && !isTopAddBtn) {
-        closeForm('mem');
-      }
-    }
-
-    // 經銷頁抽屜點別處收合機制
-    document.querySelectorAll('.dist-collapsible-zone.open').forEach(drawer => {
-      if (!drawer.contains(e.target)) {
-        drawer.classList.remove('open');
-        const icon = drawer.querySelector('.ph-caret-up');
-        if (icon) icon.className = 'ph ph-caret-down';
-      }
-    });
-
     // 組織圖卡片點別處自動收合機制
     if (typeof distExpandedNodes !== 'undefined' && distExpandedNodes.size > 0) {
       const clickedDistCard = e.target.closest && e.target.closest('.dist-node-card');
@@ -10308,6 +11266,9 @@
               ${canRestockInv ? `
                 <button type="button" class="icon-btn" onclick="openRestockModal(${item._rowId})" title="商品補貨登記" style="color:var(--accent); border-color:var(--accent); padding:6px 8px;">
                   <i class="ph ph-plus-circle" style="font-size: 18px;"></i>
+                </button>
+                <button type="button" class="icon-btn" onclick="openDivertModal(${item._rowId})" title="商品挪用／試用登記" style="color:#D97706; border-color:#F59E0B; padding:6px 8px;">
+                  <i class="ph ph-hand-pointing" style="font-size: 18px;"></i>
                 </button>
               ` : ''}
               ${canEditInv ? `
@@ -11214,6 +12175,218 @@
     if (modal) modal.style.display = 'none';
     currentRestockItem = null;
     restockImagesArray = [];
+  }
+
+  var currentDivertItem = null;
+
+  function extractDivertPurposeHistoryByProductId(productId) {
+    var cleanPid = String(productId || '').trim();
+    if (!cleanPid) return [];
+    var seen = {};
+    var list = [];
+    var cacheArr = Array.isArray(inventoryCache) ? inventoryCache : [];
+
+    for (var i = 0; i < cacheArr.length; i++) {
+      var rowItem = cacheArr[i];
+      if (!rowItem || String(rowItem.productId || '').trim() !== cleanPid) continue;
+      var logStr = String(rowItem.invLog || '');
+      var lines = logStr.split('\n');
+      for (var j = lines.length - 1; j >= 0; j--) {
+        var line = lines[j].trim();
+        var m = line.match(/^[·•]?\s*挪用用途[：:]\s*(.+)$/);
+        if (m && m[1]) {
+          var val = m[1].trim();
+          if (val && !seen[val]) {
+            seen[val] = true;
+            list.push(val);
+          }
+        }
+      }
+    }
+    return list;
+  }
+
+  function showDivertPurposeDropdown() {
+    var dd = document.getElementById('divertPurposeDropdown');
+    var listEl = document.getElementById('divertPurposeList');
+    var inputEl = document.getElementById('divertPurposeInput');
+    if (!dd || !listEl || !currentDivertItem) return;
+
+    var historyItems = extractDivertPurposeHistoryByProductId(currentDivertItem.productId);
+    var keyword = String(inputEl ? inputEl.value : '').trim().toLowerCase();
+    var filtered = [];
+
+    for (var i = 0; i < historyItems.length; i++) {
+      if (!keyword || historyItems[i].toLowerCase().indexOf(keyword) !== -1) {
+        filtered.push(historyItems[i]);
+      }
+    }
+
+    if (filtered.length === 0) {
+      dd.style.display = 'none';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    for (var k = 0; k < filtered.length; k++) {
+      (function(purposeText) {
+        var itemDiv = document.createElement('div');
+        itemDiv.className = 'field-suggest-item';
+        itemDiv.textContent = purposeText;
+        itemDiv.onmousedown = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          selectDivertPurposeOption(purposeText);
+        };
+        listEl.appendChild(itemDiv);
+      })(filtered[k]);
+    }
+    dd.style.display = 'block';
+  }
+
+  function hideDivertPurposeDropdown() {
+    var dd = document.getElementById('divertPurposeDropdown');
+    if (dd) dd.style.display = 'none';
+  }
+
+  function selectDivertPurposeOption(val) {
+    var inputEl = document.getElementById('divertPurposeInput');
+    if (inputEl) inputEl.value = val || '';
+    hideDivertPurposeDropdown();
+  }
+
+  function openDivertModal(target) {
+    var item = null;
+    if (typeof target === 'object' && target !== null) {
+      item = target;
+    } else {
+      var cacheArr = Array.isArray(inventoryCache) ? inventoryCache : [];
+      for (var i = 0; i < cacheArr.length; i++) {
+        if (Number(cacheArr[i]._rowId) === Number(target)) {
+          item = cacheArr[i];
+          break;
+        }
+      }
+    }
+    if (!item) {
+      showToast('查無該商品庫存資料');
+      return;
+    }
+
+    currentDivertItem = item;
+    var thumbEl = document.getElementById('divertProductThumb');
+    if (thumbEl) {
+      var firstImg = String(item.imageUrl || '').split('\n')[0].trim();
+      var match = firstImg.match(/id=([a-zA-Z0-9_-]+)/) || firstImg.match(/file\/d\/([a-zA-Z0-9_-]+)/);
+      thumbEl.src = (match && match[1])
+        ? ('https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w400')
+        : (firstImg || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+    }
+
+    var nameEl = document.getElementById('divertProductName');
+    var metaEl = document.getElementById('divertProductMeta');
+    var stockEl = document.getElementById('divertCurrentStock');
+    var timeEl = document.getElementById('divertTimestampInput');
+    var qtyEl = document.getElementById('divertQuantityInput');
+    var purposeEl = document.getElementById('divertPurposeInput');
+
+    var curAvail = Number(item.availableStock !== undefined ? item.availableStock : item.stockQty) || 0;
+    var curDivert = Number(item.divertQty || 0);
+
+    if (nameEl) nameEl.textContent = item.productName || '-';
+    if (metaEl) metaEl.textContent = (item.productId || '-') + ' ｜ ' + (item.spec || item.type || '標準規格');
+    if (stockEl) stockEl.textContent = '可用 ' + curAvail + ' 件 ｜ 累計挪用 ' + curDivert + ' 件';
+
+    var now = new Date();
+    var pad = function(n) { return String(n).padStart(2, '0'); };
+    var nowDisplay = now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    if (timeEl) timeEl.value = nowDisplay;
+    if (qtyEl) {
+      qtyEl.value = '1';
+      qtyEl.max = String(Math.max(1, curAvail));
+    }
+    if (purposeEl) purposeEl.value = '';
+    hideDivertPurposeDropdown();
+
+    var modal = document.getElementById('divertModal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function closeDivertModal() {
+    var modal = document.getElementById('divertModal');
+    if (modal) modal.style.display = 'none';
+    hideDivertPurposeDropdown();
+  }
+
+  function clearDivertFormFields() {
+    var qtyEl = document.getElementById('divertQuantityInput');
+    var purposeEl = document.getElementById('divertPurposeInput');
+    if (qtyEl) qtyEl.value = '1';
+    if (purposeEl) purposeEl.value = '';
+    hideDivertPurposeDropdown();
+  }
+
+  async function submitDivertRecord() {
+    if (!currentDivertItem) return;
+    var qtyInput = document.getElementById('divertQuantityInput');
+    var purposeInput = document.getElementById('divertPurposeInput');
+    var qty = Number(qtyInput ? qtyInput.value : 0);
+    var purpose = String(purposeInput ? purposeInput.value : '').trim();
+    var curAvail = Number(currentDivertItem.availableStock !== undefined ? currentDivertItem.availableStock : currentDivertItem.stockQty) || 0;
+
+    if (qty <= 0) {
+      showToast('請輸入大於 0 的挪用數量');
+      if (qtyInput) qtyInput.focus();
+      return;
+    }
+    if (qty > curAvail) {
+      showToast('挪用數量不可超過現有可用庫存（' + curAvail + ' 件）');
+      if (qtyInput) qtyInput.focus();
+      return;
+    }
+    if (!purpose) {
+      showToast('請填寫或點選挪用用途');
+      if (purposeInput) purposeInput.focus();
+      return;
+    }
+
+    var session = getActiveDistributorSession() || {};
+    var btn = document.getElementById('btnSubmitDivert');
+    if (btn) btn.disabled = true;
+
+    try {
+      var res = await apiCall('divertInventory', {
+        _rowId: currentDivertItem._rowId,
+        productId: currentDivertItem.productId,
+        divertQty: qty,
+        purpose: purpose,
+        operatorId: session.memberId || '',
+        operatorName: session.memberName || ''
+      });
+
+      if (res && res.status === 'success') {
+        var d = res.data || {};
+        var matchRowId = Number(d._rowId || currentDivertItem._rowId);
+        var cacheArr = Array.isArray(inventoryCache) ? inventoryCache : [];
+        for (var i = 0; i < cacheArr.length; i++) {
+          if (Number(cacheArr[i]._rowId) === matchRowId) {
+            if (d.stockQty !== undefined) cacheArr[i].stockQty = d.stockQty;
+            if (d.availableStock !== undefined) cacheArr[i].availableStock = d.availableStock;
+            if (d.divertQty !== undefined) cacheArr[i].divertQty = d.divertQty;
+            if (d.invLog) cacheArr[i].invLog = d.invLog;
+            break;
+          }
+        }
+        renderInventoryList();
+        closeDivertModal();
+        showToast(d.message || '挪用登記完成並已扣減庫存');
+      } else {
+        showToast((res && res.data && res.data.message) || '挪用登記失敗');
+      }
+    } catch (err) {
+      showToast('挪用登記異常：' + String(err));
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function triggerRestockUpload() {
@@ -12757,14 +13930,63 @@
     }
   }
 
-  // 會員類型過篩狀態機
+  function getOneYearLaterSlashDate(baseDateObj) {
+    const d = baseDateObj || new Date();
+    const nextY = d.getFullYear() + 1;
+    const mo = d.getMonth() + 1;
+    const day = d.getDate();
+    const maxDay = new Date(nextY, mo, 0).getDate();
+    const safeDay = Math.min(day, maxDay);
+    return `${nextY}/${String(mo).padStart(2, '0')}/${String(safeDay).padStart(2, '0')}`;
+  }
+
+  function onMemStatusSelectChange(newStatusVal) {
+    if (!isHeadquartersUser() || !canEditTab('tab3')) return;
+    const memTypeVal = document.getElementById('memType')?.value || '';
+    if (memTypeVal !== '經銷會員') return;
+
+    if (String(newStatusVal || '').trim() === '有效') {
+      const expiryInput = document.getElementById('memExpiryDate');
+      const expiryPicker = document.getElementById('memExpiryDatePicker');
+      const oneYearLater = getOneYearLaterSlashDate(new Date());
+      if (expiryInput && !String(expiryInput.value || '').trim()) {
+        expiryInput.value = oneYearLater;
+      }
+      if (expiryPicker && expiryInput && /^\d{4}\/\d{2}\/\d{2}$/.test(expiryInput.value)) {
+        expiryPicker.value = expiryInput.value.replace(/\//g, '-');
+      }
+      showToast('已自動帶入審核通過日後 1 年到期日，亦可點擊日曆微調');
+    }
+  }
+
+  function onMemExpiryDatePicked(isoDateVal) {
+    if (!isHeadquartersUser() || !canEditTab('tab3') || !isoDateVal) return;
+    const slashVal = String(isoDateVal).trim().replace(/-/g, '/');
+    const expiryInput = document.getElementById('memExpiryDate');
+    if (expiryInput) {
+      expiryInput.value = slashVal;
+    }
+  }
+
+  // 會員類型與審核狀態雙重過篩狀態機
   let currentMemberTypeFilter = ''; // '' | '經銷會員' | 'VIP會員' | '一般會員'
+  let currentMemberStatusFilter = ''; // '' | '審核中' | '補件中'
 
   function setMemberTypeFilter(type) {
     if (currentMemberTypeFilter === type) {
-      currentMemberTypeFilter = ''; // 再次點擊取消篩選，還原顯示全部
+      currentMemberTypeFilter = '';
     } else {
       currentMemberTypeFilter = type;
+    }
+    updateMemberTypeFilterUI();
+    renderMemberList();
+  }
+
+  function setMemberStatusFilter(status) {
+    if (currentMemberStatusFilter === status) {
+      currentMemberStatusFilter = '';
+    } else {
+      currentMemberStatusFilter = status;
     }
     updateMemberTypeFilterUI();
     renderMemberList();
@@ -12774,10 +13996,14 @@
     const btnDist = document.getElementById('pillMemTypeDist');
     const btnVip = document.getElementById('pillMemTypeVip');
     const btnNormal = document.getElementById('pillMemTypeNormal');
+    const btnAudit = document.getElementById('pillMemStatusAudit');
+    const btnSupplement = document.getElementById('pillMemStatusSupplement');
 
     const isDist = (currentMemberTypeFilter === '經銷會員');
     const isVip = (currentMemberTypeFilter === 'VIP會員');
     const isNormal = (currentMemberTypeFilter === '一般會員');
+    const isAudit = (currentMemberStatusFilter === '審核中');
+    const isSupp = (currentMemberStatusFilter === '補件中');
 
     if (btnDist) {
       btnDist.style.background = isDist ? 'rgba(124, 58, 237, 0.12)' : '#FFFFFF';
@@ -12793,6 +14019,16 @@
       btnNormal.style.background = isNormal ? 'var(--accent-soft)' : '#FFFFFF';
       btnNormal.style.color = isNormal ? 'var(--accent)' : '#64748B';
       btnNormal.style.borderColor = isNormal ? 'var(--accent)' : '#CBD5E1';
+    }
+    if (btnAudit) {
+      btnAudit.style.background = isAudit ? '#FFFBEB' : '#FFFFFF';
+      btnAudit.style.color = isAudit ? '#D97706' : '#64748B';
+      btnAudit.style.borderColor = isAudit ? '#F59E0B' : '#CBD5E1';
+    }
+    if (btnSupplement) {
+      btnSupplement.style.background = isSupp ? '#EFF6FF' : '#FFFFFF';
+      btnSupplement.style.color = isSupp ? '#2563EB' : '#64748B';
+      btnSupplement.style.borderColor = isSupp ? '#3B82F6' : '#CBD5E1';
     }
   }
 
@@ -12921,10 +14157,14 @@
       const isVip = (!isDist && memberType.includes('VIP'));
       const isNormal = (!isDist && !isVip);
 
-      // 依選取之身分 Icon 進行精準過篩
+      // 依選取之身分 Icon 與審核狀態進行精準過篩
       if (currentMemberTypeFilter === '經銷會員' && !isDist) return false;
       if (currentMemberTypeFilter === 'VIP會員' && !isVip) return false;
       if (currentMemberTypeFilter === '一般會員' && !isNormal) return false;
+      if (currentMemberStatusFilter) {
+        const curSt = String(item.status || '有效').trim();
+        if (curSt !== currentMemberStatusFilter) return false;
+      }
 
       if (!kw) return true;
       const rowText = (item._raw || Object.values(item).filter(v => v !== null && v !== undefined && typeof v !== 'object').join(' ')).toLowerCase();
@@ -12948,9 +14188,10 @@
       const mId = String(item.memberId || '').trim();
       const mIdUpper = mId.toUpperCase();
       const isGenMem = /^(?:[A-Z]{2}-)?MEM-/.test(mIdUpper);
-      const isDist = !isGenMem && ((memberType === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(mIdUpper) || mIdUpper.startsWith('TW-NAMIS'));
+      const isHqRow = (mIdUpper === 'TW-NAMIS' || mIdUpper.startsWith('TW-NAMIS-') || mIdUpper === 'HQ' || mIdUpper === 'ADMIN' || memberType === '總部人員');
+      const isDist = !isGenMem && !isHqRow && ((memberType === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(mIdUpper));
       const isSelf = isSelfMember(item);
-      const isVip = (!isDist && memberType.includes('VIP'));
+      const isVip = (!isDist && !isHqRow && memberType.includes('VIP'));
       const isActive = (String(item.status || '有效').trim() !== '失效');
 
       // 取得推薦人階層資訊
@@ -12970,9 +14211,15 @@
         }
       }
 
-      // 1. 會員身分標籤樣式 (賈伯斯視覺層級)
+      // 1. 會員身分標籤樣式 (四種身分清晰色彩層級區隔)
       let badgeBg, badgeColor, badgeBorder, badgeIcon, displayType = memberType;
-      if (isDist) {
+      if (isHqRow) {
+        badgeBg = '#0F172A';
+        badgeColor = '#FFFFFF';
+        badgeBorder = '#0F172A';
+        badgeIcon = '<i class="ph ph-shield-check" style="vertical-align: middle; margin-right: 4px; font-size: 14px;"></i>';
+        displayType = '總部會員';
+      } else if (isDist) {
         badgeBg = 'rgba(124, 58, 237, 0.08)';
         badgeColor = '#7C3AED';
         badgeBorder = '#DDD6FE';
@@ -12996,10 +14243,16 @@
       const rawStatus = String(item.status || '有效').trim();
       let statusBadgeHtml = '';
 
-      if (isDist) {
+      if (isHqRow) {
+        statusBadgeHtml = rawStatus === '失效'
+          ? `<span style="border: 1px solid #FECACA; background: #FEF2F2; color: #EF4444; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">失效</span>`
+          : `<span style="border: 1px solid #A7F3D0; background: #ECFDF5; color: #059669; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">有效</span>`;
+      } else if (isDist) {
         // 唯有經銷夥伴才具有審核資格狀態
         if (rawStatus === '審核中') {
           statusBadgeHtml = `<span style="border: 1px solid #FDE68A; background: #FFFBEB; color: #D97706; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">審核中</span>`;
+        } else if (rawStatus === '補件中') {
+          statusBadgeHtml = `<span style="border: 1px solid #BFDBFE; background: #EFF6FF; color: #2563EB; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">補件中</span>`;
         } else if (rawStatus === '失效') {
           statusBadgeHtml = `<span style="border: 1px solid #FECACA; background: #FEF2F2; color: #EF4444; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">失效</span>`;
         } else {
@@ -13079,7 +14332,16 @@
 
       // 3. 詳情欄位條件式自適應排版
       let timeDetailsHtml = '';
-      if (isDist) {
+      if (isHqRow) {
+        timeDetailsHtml = [
+          renderDetailRow('ph-phone', '聯絡電話', item.phone),
+          referrerBlockHtml,
+          renderDetailRow('ph-envelope-simple', '電子信箱', item.email),
+          renderDetailRow('ph-calendar-plus', '註冊時間', item.registerTime),
+          renderDetailRow('ph-shield-check', '會員期限', '永久有效', '#0F172A'),
+          renderDetailRow('ph-cake', '生日資訊', bday)
+        ].join('');
+      } else if (isDist) {
         timeDetailsHtml = [
           renderDetailRow('ph-phone', '聯絡電話', item.phone),
           referrerBlockHtml,
@@ -13241,27 +14503,19 @@
     document.getElementById('editMemRowId').value = rowId;
     const item = memberCache.find(x => Number(x._rowId) === Number(rowId));
     if (item) {
-      const isHQ = canEditTab('tab3') || isHeadquartersUser();
-      const session = getActiveDistributorSession();
-      const myIdUpper = String(session.memberId || '').trim().toUpperCase();
+      const isHQUser = isHeadquartersUser();
+      const canEditTab3 = canEditTab('tab3');
       const itemIdUpper = String(item.memberId || '').trim().toUpperCase();
-      const isSelfTarget = Boolean(myIdUpper && itemIdUpper === myIdUpper);
-      const bloodline = getDistributorBloodline();
-      const itemRefUpper = String(item.lineId || item.referrerId || '').trim().toUpperCase();
-      const isUnderMyBloodline = !isSelfTarget && (
-        itemRefUpper === myIdUpper ||
-        (bloodline.gen1DistIds && bloodline.gen1DistIds.has(itemIdUpper)) ||
-        (bloodline.gen2DistIds && bloodline.gen2DistIds.has(itemIdUpper))
-      );
-      const canEditMemType = isHQ || (getTabPermission('tab3') !== 'none' && isUnderMyBloodline);
       const isGenMem = /^(?:[A-Z]{2}-)?MEM-/.test(itemIdUpper);
-      const isDistMember = !isGenMem && (item.memberType === '經銷會員' || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(itemIdUpper) || itemIdUpper.startsWith('TW-NAMIS'));
+      const isHqMemberRow = (itemIdUpper === 'TW-NAMIS' || itemIdUpper.startsWith('TW-NAMIS-') || itemIdUpper === 'HQ' || itemIdUpper === 'ADMIN' || item.memberType === '總部人員');
+      const isDistMember = !isGenMem && !isHqMemberRow && (item.memberType === '經銷會員' || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(itemIdUpper));
+
       document.getElementById('memId').value = item.memberId || '';
       const memTypeEl = document.getElementById('memType');
       const badgeTypeLock = document.getElementById('badgeMemTypeLock');
       if (memTypeEl) {
         memTypeEl.value = item.memberType || '一般會員';
-        if (canEditMemType) {
+        if (canEditTab3) {
           memTypeEl.disabled = false;
           memTypeEl.style.background = '#FFFFFF';
           memTypeEl.style.color = 'var(--text)';
@@ -13279,36 +14533,36 @@
       document.getElementById('memRegTime').value = item.registerTime || '';
       document.getElementById('memVipTime').value = item.vipTime || '';
 
-      // 1. 可編輯欄位：總部帳號全面開放編輯，非總部唯讀
+      // 1. 基本資料欄位：僅 tab3 權限為「編輯」時可異動，若為「檢視」則全數鎖定唯讀
       const memNameEl = document.getElementById('memName');
       const memPhoneEl = document.getElementById('memPhone');
       const memEmailEl = document.getElementById('memEmail');
 
       if (memNameEl) {
         memNameEl.value = item.memberName || '';
-        memNameEl.disabled = !isHQ;
-        if (!isHQ) memNameEl.style.setProperty('background', 'var(--bg)', 'important');
+        memNameEl.disabled = !canEditTab3;
+        if (!canEditTab3) { memNameEl.style.setProperty('background', 'var(--bg)', 'important'); memNameEl.style.cursor = 'not-allowed'; }
         else { memNameEl.style.removeProperty('background'); memNameEl.style.cursor = 'text'; }
       }
       if (memPhoneEl) {
         memPhoneEl.value = item.phone || '';
-        memPhoneEl.disabled = !isHQ;
-        if (!isHQ) memPhoneEl.style.setProperty('background', 'var(--bg)', 'important');
+        memPhoneEl.disabled = !canEditTab3;
+        if (!canEditTab3) { memPhoneEl.style.setProperty('background', 'var(--bg)', 'important'); memPhoneEl.style.cursor = 'not-allowed'; }
         else { memPhoneEl.style.removeProperty('background'); memPhoneEl.style.cursor = 'text'; }
       }
       if (memEmailEl) {
         memEmailEl.value = item.email || '';
-        memEmailEl.disabled = !isHQ;
-        if (!isHQ) memEmailEl.style.setProperty('background', 'var(--bg)', 'important');
+        memEmailEl.disabled = !canEditTab3;
+        if (!canEditTab3) { memEmailEl.style.setProperty('background', 'var(--bg)', 'important'); memEmailEl.style.cursor = 'not-allowed'; }
         else { memEmailEl.style.removeProperty('background'); memEmailEl.style.cursor = 'text'; }
       }
 
-      // 2. 生日欄位控制：總部帳號開放編輯
+      // 2. 生日欄位控制
       const bdayInput = document.getElementById('memBirthday');
       if (bdayInput) {
         bdayInput.value = item.birthday || '';
-        bdayInput.disabled = !isHQ;
-        if (!isHQ) {
+        bdayInput.disabled = !canEditTab3;
+        if (!canEditTab3) {
           bdayInput.style.setProperty('background', 'var(--bg)', 'important');
           bdayInput.style.cursor = 'not-allowed';
         } else {
@@ -13317,19 +14571,44 @@
         }
       }
 
-      // 3. 到期日
-      const isDist = (item.memberType === '經銷會員' || String(item.memberId || '').startsWith('DIS-'));
+      // 3. 到期日（總部人員可於會員頁手點日曆編輯經銷商到期日；非總部或一般/VIP會員嚴格封印）
       const expiryInput = document.getElementById('memExpiryDate');
+      const expiryPicker = document.getElementById('memExpiryDatePicker');
+      const expiryLockBadge = document.getElementById('badgeMemExpiryLock');
+      const canEditDistExpiry = Boolean(isHQUser && canEditTab3 && isDistMember);
+      const rawExpiryVal = isDistMember ? (item.distExpiry || '') : (item.vipExpiry || '');
+      const cleanSlashExpiry = String(rawExpiryVal || '').trim().split(' ')[0].replace(/-/g, '/');
+
       if (expiryInput) {
-        expiryInput.value = isDist ? (item.distExpiry || '') : (item.vipExpiry || '');
+        expiryInput.value = cleanSlashExpiry;
+        if (canEditDistExpiry) {
+          expiryInput.disabled = false;
+          expiryInput.style.setProperty('background', '#FFFFFF', 'important');
+          expiryInput.style.cursor = 'pointer';
+        } else {
+          expiryInput.disabled = true;
+          expiryInput.style.setProperty('background', 'var(--bg)', 'important');
+          expiryInput.style.cursor = 'not-allowed';
+        }
+      }
+      if (expiryPicker) {
+        expiryPicker.style.display = canEditDistExpiry ? 'block' : 'none';
+        expiryPicker.disabled = !canEditDistExpiry;
+        expiryPicker.value = /^\d{4}\/\d{2}\/\d{2}$/.test(cleanSlashExpiry)
+          ? cleanSlashExpiry.replace(/\//g, '-')
+          : '';
+      }
+      if (expiryLockBadge) {
+        expiryLockBadge.style.display = canEditDistExpiry ? 'none' : 'inline-flex';
       }
 
-      // 4. 狀態欄位控制：總部帳號自由切換審核中/有效/失效
+      // 4. 狀態欄位控制：僅具備 tab3 編輯權限之總部人員可切換審核中/補件中/有效/失效
       const memStatusEl = document.getElementById('memStatus');
       const memStatusLockBadge = document.getElementById('badgeMemStatusLock');
+      const canChangeStatus = (isHQUser && canEditTab3);
       if (memStatusEl) {
         memStatusEl.value = item.status || (isDistMember ? '審核中' : '有效');
-        if (isHQ) {
+        if (canChangeStatus) {
           memStatusEl.disabled = false;
           memStatusEl.style.background = '#FFFFFF';
           memStatusEl.style.cursor = 'pointer';
@@ -13342,31 +14621,38 @@
         }
       }
 
-      // 5. 儲存按鈕權限：總部帳號或經銷商編輯底下會員類型時顯示
+      // 5. 底部操作按鈕控制：若為「檢視」權限，隱藏清空與儲存按鈕，達到純檢視隔離
       const btnSubmitMem = document.getElementById('btnSubmitMem');
-      if (btnSubmitMem) {
-        btnSubmitMem.style.display = (isHQ || canEditMemType) ? 'inline-flex' : 'none';
-      }
+      const eraserIcon = form.querySelector('.ph-eraser');
+      const btnClearMem = eraserIcon ? eraserIcon.parentElement : null;
+      if (btnSubmitMem) btnSubmitMem.style.display = canEditTab3 ? 'inline-flex' : 'none';
+      if (btnClearMem) btnClearMem.style.display = canEditTab3 ? 'inline-flex' : 'none';
 
-      if (memStatusEl) {
-        memStatusEl.value = item.status || (isDistMember ? '審核中' : '有效');
+      // 觸發自適應欄位顯示與標題切換
+      handleMemTypeChange();
 
-        // 🔒 若為經銷會員且非總部帳號，狀態下拉選單強制封印不可編輯！
-        if (isDistMember && !isHQ) {
-          memStatusEl.disabled = true;
-          memStatusEl.style.setProperty('background', 'var(--bg)', 'important');
-          memStatusEl.style.cursor = 'not-allowed';
-          if (memStatusLockBadge) memStatusLockBadge.style.display = 'inline-flex';
+      // 6. 總部專屬：展開經銷商全部註冊資料與證照審核更新區
+      populateHqDistAuditSection(item, isHQUser && isDistMember, canEditTab3);
+
+      // 7. 總部專屬：寄發補件通知信按鈕（僅總部人員且具備編輯權限才顯示）
+      const btnOpenMail = document.getElementById('btnOpenMemSupplementMail');
+      const mailPanel = document.getElementById('memSupplementMailPanel');
+      if (mailPanel) mailPanel.classList.remove('active');
+      if (btnOpenMail) {
+        if (isHQUser && canEditTab3 && isDistMember) {
+          btnOpenMail.style.display = 'inline-flex';
+          const senderEl = document.getElementById('memMailSender');
+          const recipientEl = document.getElementById('memMailRecipient');
+          const subjectEl = document.getElementById('memMailSubject');
+          const bodyEl = document.getElementById('memMailBody');
+          if (senderEl && !senderEl.value.trim()) senderEl.value = '妍之馨Namis';
+          if (recipientEl) recipientEl.value = item.email || '';
+          if (subjectEl) subjectEl.value = `【妍之馨生技】經銷商資格審核補件與資料確認通知（申請編號：${item.memberId || ''}）`;
+          if (bodyEl) bodyEl.value = '';
         } else {
-          memStatusEl.disabled = false;
-          memStatusEl.style.background = '#FFFFFF';
-          memStatusEl.style.cursor = 'pointer';
-          if (memStatusLockBadge) memStatusLockBadge.style.display = 'none';
+          btnOpenMail.style.display = 'none';
         }
       }
-
-      // 觸發自適應欄位顯示與標題切換（強制加權隱藏晉升）
-      handleMemTypeChange();
 
       const memSec = document.getElementById('subSecMemLogs');
       if (memSec) memSec.classList.remove('open');
@@ -13381,6 +14667,842 @@
       slot.appendChild(form);
       form.style.display = 'block';
       form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  let hqAuditIdCardWorkingArray = [];
+  let hqAuditLicenseWorkingArray = [];
+  let hqAuditBankWorkingArray = [];
+  let hqAuditSealWorkingArray = [];
+  let hqAuditPhotoWorkingArray = [];
+
+  let activeHqAuditMemberObj = null;
+  let activeHqAuditCleanSignatureDataUrl = '';
+  const signatureCleanCacheMap = new Map();
+
+  // 像素級簽名圖檔去背轉純白引擎（自動處理透明底與 Drive 黑底縮圖，還原純白底＋深墨筆跡）
+  function processSignatureImageToCleanWhiteBg(srcUrl) {
+    return new Promise(function(resolve) {
+      if (!srcUrl) {
+        resolve('');
+        return;
+      }
+      if (signatureCleanCacheMap.has(srcUrl)) {
+        resolve(signatureCleanCacheMap.get(srcUrl));
+        return;
+      }
+
+      const runPixelClean = function(loadedImg) {
+        try {
+          const w = loadedImg.naturalWidth || loadedImg.width || 400;
+          const h = loadedImg.naturalHeight || loadedImg.height || 160;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(loadedImg, 0, 0, w, h);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+
+          // 統計全圖深黑不透明像素比例，精準判定是否為黑底簽名圖
+          let darkOpaqueCount = 0;
+          let sampledPixels = 0;
+          for (let p = 0; p < d.length; p += 16) {
+            sampledPixels++;
+            if (d[p + 3] > 200 && d[p] < 40 && d[p + 1] < 40 && d[p + 2] < 40) {
+              darkOpaqueCount++;
+            }
+          }
+          const isBlackBgImage = (sampledPixels > 0 && (darkOpaqueCount / sampledPixels) > 0.65);
+
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i];
+            const g = d[i + 1];
+            const b = d[i + 2];
+            const a = d[i + 3];
+
+            if (isBlackBgImage) {
+              // 黑底圖檔去背：純黑背景 pixel 轉純白 #FFFFFF，原本暗藍筆跡 (#0F172A, R=15,G=23,B=42) 增強為清晰深炭黑
+              const maxChannel = Math.max(r, g, b);
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              if (maxChannel <= 8 && luma <= 5) {
+                d[i] = 255;
+                d[i + 1] = 255;
+                d[i + 2] = 255;
+                d[i + 3] = 255;
+              } else {
+                // 放大筆跡訊號（原筆跡 B 通道約 20~42），讓筆劃清楚銳利
+                const signal = Math.max(maxChannel - 6, luma - 4);
+                const inkAlpha = Math.min(1, Math.max(0.25, signal / 28));
+                d[i] = Math.round(255 - inkAlpha * (255 - 15));
+                d[i + 1] = Math.round(255 - inkAlpha * (255 - 23));
+                d[i + 2] = Math.round(255 - inkAlpha * (255 - 42));
+                d[i + 3] = 255;
+              }
+            } else {
+              // 透明背景 PNG：與純白底色 #FFFFFF 混合並加深半透明抗鋸齒筆跡
+              const alphaNorm = a / 255;
+              if (alphaNorm < 0.02) {
+                d[i] = 255;
+                d[i + 1] = 255;
+                d[i + 2] = 255;
+                d[i + 3] = 255;
+              } else {
+                const boostedAlpha = Math.min(1, alphaNorm * 1.45);
+                d[i] = Math.round(r * boostedAlpha + 255 * (1 - boostedAlpha));
+                d[i + 1] = Math.round(g * boostedAlpha + 255 * (1 - boostedAlpha));
+                d[i + 2] = Math.round(b * boostedAlpha + 255 * (1 - boostedAlpha));
+                d[i + 3] = 255;
+              }
+            }
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+          const cleanDataUrl = canvas.toDataURL('image/png');
+          signatureCleanCacheMap.set(srcUrl, cleanDataUrl);
+          resolve(cleanDataUrl);
+        } catch (err) {
+          resolve('');
+        }
+      };
+
+      const tryLoadWithCors = function(urlCandidate, onFail) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function() {
+          runPixelClean(img);
+        };
+        img.onerror = function() {
+          if (typeof onFail === 'function') onFail();
+          else resolve('');
+        };
+        img.src = urlCandidate;
+      };
+
+      if (srcUrl.startsWith('data:')) {
+        tryLoadWithCors(srcUrl, function() { resolve(srcUrl); });
+      } else {
+        const idMatch = srcUrl.match(/id=([a-zA-Z0-9_-]+)/) || srcUrl.match(/file\/d\/([a-zA-Z0-9_-]+)/);
+        const fileId = (idMatch && idMatch[1]) ? idMatch[1] : '';
+        const driveThumbCorsUrl = fileId ? ('https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1000') : srcUrl;
+
+        // 優先直接透過支援 CORS 的 Drive 縮圖端點秒速去背，若失敗再備援調用後端提取原圖
+        tryLoadWithCors(driveThumbCorsUrl, function() {
+          apiCall('getSignatureImageBase64', { fileUrl: srcUrl }).then(function(res) {
+            if (res && res.status === 'success' && res.data && res.data.dataUrl) {
+              tryLoadWithCors(res.data.dataUrl, function() { resolve(driveThumbCorsUrl); });
+            } else {
+              resolve(driveThumbCorsUrl);
+            }
+          }).catch(function() {
+            resolve(driveThumbCorsUrl);
+          });
+        });
+      }
+    });
+  }
+
+  function onDistSelfIdentitySelectChange(newIdentityVal) {
+    const isCompany = String(newIdentityVal || '').includes('公司');
+    toggleDistSelfCompanyFields(newIdentityVal);
+
+    if (!isCompany) {
+      // 公司轉個人：自動撤銷清除公司營登文件、公司大小章與公司抬頭／統編／負責人欄位
+      ['distSelfCompanyTitle', 'distSelfCompanyTaxId', 'distSelfCompanyOwner'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      distSelfLicenseWorkingArray = [];
+      distSelfSealWorkingArray = [];
+      renderDistSelfDocStrip('previewDistSelfLicense', distSelfLicenseWorkingArray, 'license', '尚無檔案');
+      renderDistSelfDocStrip('previewDistSelfSeal', distSelfSealWorkingArray, 'seal', '尚無照片');
+      showToast('已切換為個人身分並清除公司欄位與文件，請點擊儲存送出審核');
+    } else {
+      showToast('已切換為公司身分，請補填公司欄位並上傳營登與大小章後儲存送出');
+    }
+    triggerDistSelfAutoSave();
+  }
+
+  function toggleDistSelfCompanyFields(identityVal) {
+    const grp = document.getElementById('distSelfCompanyFieldsGroup');
+    if (!grp) return;
+    const isCompany = String(identityVal || '').includes('公司');
+    grp.style.setProperty('display', isCompany ? 'block' : 'none', 'important');
+  }
+
+  function toggleHqAuditCompanyFields(identityVal) {
+    const grp = document.getElementById('hqAuditCompanyFieldsGroup');
+    if (!grp) return;
+    const isCompany = String(identityVal || '').includes('公司');
+    grp.style.setProperty('display', isCompany ? 'block' : 'none', 'important');
+  }
+
+  function computeDistributorThresholdSummary(memberObj) {
+    const distId = String(memberObj.memberId || '').trim().toUpperCase();
+    const paidStatuses = ['收款', '出貨', '配送', '到貨', '收貨'];
+    const orders = (Array.isArray(orderCache) ? orderCache : [])
+      .filter(function(o) {
+        return String(o.memberId || '').trim().toUpperCase() === distId &&
+               paidStatuses.indexOf(String(o.status || '').trim()) !== -1;
+      })
+      .map(function(o) {
+        const tStr = String(o.orderTime || '').trim();
+        const dt = parseOrderDateString(tStr);
+        const m = tStr.match(/(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[\sT-]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+        const ms = m
+          ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)).getTime()
+          : (dt ? dt.getTime() : 0);
+        return {
+          orderId: o.orderId || '-',
+          orderTime: tStr,
+          timeMs: ms,
+          amount: Number(o.totalAmount || 0)
+        };
+      })
+      .sort(function(a, b) { return a.timeMs - b.timeMs; });
+
+    let totalPurchaseAmt = 0;
+    let reached300kTime = '';
+    let reached300kOrderId = '';
+    let reached300kAtMs = 0;
+
+    orders.forEach(function(ord) {
+      totalPurchaseAmt += ord.amount;
+      if (!reached300kTime && totalPurchaseAmt >= 300000) {
+        reached300kTime = ord.orderTime;
+        reached300kOrderId = ord.orderId;
+        reached300kAtMs = ord.timeMs;
+      }
+    });
+
+    // 若後端已有更完整的歷史訂單統計，取較大值互補
+    const serverAudit = memberObj.thresholdAudit || {};
+    if (Number(serverAudit.totalPurchaseAmt || 0) > totalPurchaseAmt) {
+      totalPurchaseAmt = Number(serverAudit.totalPurchaseAmt || 0);
+      if (serverAudit.reached300kTime) reached300kTime = serverAudit.reached300kTime;
+      if (serverAudit.reached300kOrderId) reached300kOrderId = serverAudit.reached300kOrderId;
+    }
+
+    const distExpiry = String(memberObj.distExpiry || serverAudit.renewalPeriodEnd || '').trim();
+    let renewalPeriodStart = serverAudit.renewalPeriodStart || '';
+    let renewalPeriodAmount = Number(serverAudit.renewalPeriodAmount || 0);
+
+    if (distExpiry) {
+      const expMatch = distExpiry.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+      if (expMatch) {
+        const expY = Number(expMatch[1]);
+        const expM = Number(expMatch[2]) - 1;
+        const expD = Number(expMatch[3]);
+        const pad = function(n) { return String(n).padStart(2, '0'); };
+        renewalPeriodStart = `${expY - 1}/${pad(expM + 1)}/${pad(expD)}`;
+        const pStartMs = new Date(expY - 1, expM, expD, 0, 0, 0).getTime();
+        const pEndMs = new Date(expY, expM, expD, 23, 59, 59).getTime();
+
+        let localPeriodSum = 0;
+        orders.forEach(function(o) {
+          if (reached300kAtMs > 0 && o.timeMs <= reached300kAtMs) return;
+          if (o.timeMs >= pStartMs && o.timeMs <= pEndMs) {
+            localPeriodSum += o.amount;
+          }
+        });
+        if (localPeriodSum > renewalPeriodAmount) {
+          renewalPeriodAmount = localPeriodSum;
+        }
+      }
+    }
+
+    return {
+      totalPurchaseAmt: Math.round(totalPurchaseAmt),
+      is300kReached: totalPurchaseAmt >= 300000,
+      reached300kTime: reached300kTime,
+      reached300kOrderId: reached300kOrderId,
+      paidOrderCount: Math.max(orders.length, Number(serverAudit.paidOrderCount || 0)),
+      renewalPeriodStart: renewalPeriodStart,
+      renewalPeriodEnd: distExpiry,
+      renewalPeriodAmount: Math.round(renewalPeriodAmount),
+      is150kReached: renewalPeriodAmount >= 150000
+    };
+  }
+
+  function renderHqAuditThresholdCard(memberObj) {
+    const card = document.getElementById('hqAuditThresholdCard');
+    const amtInput = document.getElementById('hqAuditFirstPurchaseAmt');
+    const metSelect = document.getElementById('hqAuditThresholdMet');
+    if (!memberObj) return;
+
+    // 首次入會金額與是否達標：預設帶入 300000 與「是」，若已儲存過手填紀錄則還原該紀錄（皆可編輯）
+    const savedNote = String(memberObj.thresholdNote || '').trim();
+    const amtMatch = savedNote.match(/首購金額:\s*(\d+)/);
+    const metMatch = savedNote.match(/達標:\s*(是|否)/);
+
+    if (amtInput) {
+      amtInput.value = amtMatch ? amtMatch[1] : '300000';
+      amtInput.disabled = !canEditTab('tab3');
+    }
+    if (metSelect) {
+      metSelect.value = metMatch ? metMatch[1] : '是';
+      metSelect.disabled = !canEditTab('tab3');
+    }
+
+    if (!card) return;
+    const info = computeDistributorThresholdSummary(memberObj);
+    const statusText = String(memberObj.status || '審核中').trim();
+
+    if (statusText === '有效' && info.renewalPeriodEnd) {
+      const is150kOk = info.is150kReached;
+      const diff150k = Math.max(0, 150000 - info.renewalPeriodAmount);
+      const badge150kHtml = is150kOk
+        ? '<span style="background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:800;">滿 15 萬已自動展延</span>'
+        : '<span style="background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">年度補貨自動偵測中</span>';
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span style="font-size:12.5px; font-weight:800; color:var(--text);">年度補貨續約（15 萬自動展延 1 年）</span>
+          ${badge150kHtml}
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">
+          有效期限區間：<strong style="font-family:monospace; color:#7C3AED;">${info.renewalPeriodStart || '-'} ～ ${info.renewalPeriodEnd}</strong>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">
+          期內補貨累計：<strong style="font-family:monospace; color:var(--text);">NT$ ${info.renewalPeriodAmount.toLocaleString()}</strong> / NT$ 150,000
+          ${!is150kOk ? `（尚差 NT$ ${diff150k.toLocaleString()}）` : '（已自原截止日自動順延 1 年）'}
+        </div>
+      `;
+    } else {
+      card.innerHTML = `
+        <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5;">
+          核准轉為「有效」當日起算 1 年有效期；期內跟總部訂貨補貨滿 NT$ 150,000 將自動自原截止日展延 1 年。
+        </div>
+      `;
+    }
+  }
+
+  let activeDistSelfCleanSignatureUrl = '';
+
+  function renderDistSelfSignatureSection(memberObj) {
+    const statusTextEl = document.getElementById('distSelfContractStatusText');
+    const sigBox = document.getElementById('previewDistSelfContractSig');
+    const penBtn = document.getElementById('btnOpenDistSelfSignaturePad');
+    if (!memberObj) return;
+
+    const st = String(memberObj.status || getSessionAuditStatus() || '審核中').trim();
+    const canReSign = (st !== '有效' && st !== '失效') || isHeadquartersUser();
+    if (penBtn) {
+      penBtn.style.display = canReSign ? 'inline-flex' : 'none';
+    }
+
+    const rawContract = String(memberObj.contractSigned || '').trim();
+    const lines = rawContract.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+    const textLines = lines.filter(function(s) { return !s.startsWith('http') && !s.startsWith('data:'); });
+    const sigSrc = distSelfSignatureNewBase64 || lines.find(function(s) { return s.startsWith('http') || s.startsWith('data:'); }) || '';
+
+    if (statusTextEl) {
+      statusTextEl.textContent = textLines.length > 0 ? textLines.join(' ') : (sigSrc ? '已完成親筆簽署' : '尚未簽署');
+    }
+
+    if (sigBox) {
+      sigBox.innerHTML = '';
+      if (sigSrc) {
+        const img = document.createElement('img');
+        img.src = sigSrc.startsWith('data:') ? sigSrc : toDriveThumbPreview(sigSrc);
+        img.className = 'auth-file-thumb';
+        img.style.cssText = 'height:56px; width:auto; max-width:180px; object-fit:contain; background:#FFFFFF; padding:4px;';
+        img.title = '點擊全螢幕放大檢視親筆簽名';
+        img.onclick = function() {
+          openImageModal(activeDistSelfCleanSignatureUrl || img.src);
+        };
+        sigBox.appendChild(img);
+
+        if (sigSrc.startsWith('data:')) {
+          activeDistSelfCleanSignatureUrl = sigSrc;
+        } else {
+          processSignatureImageToCleanWhiteBg(sigSrc).then(function(cleanUrl) {
+            if (cleanUrl) {
+              activeDistSelfCleanSignatureUrl = cleanUrl;
+              img.src = cleanUrl;
+            }
+          });
+        }
+      }
+    }
+  }
+
+  function openDistSelfContractPdfPreview() {
+    const session = getActiveDistributorSession() || {};
+    const myId = String(session.memberId || '').trim();
+    if (!myId) {
+      showToast('尚未登入經銷商帳號');
+      return;
+    }
+    const me = (memberCache || []).find(function(m) { return String(m.memberId || '').trim() === myId; }) || session;
+    const mergedContractStr = distSelfSignatureNewBase64
+      ? `已線上補簽 (${distSelfSignatureNewDate})\n${distSelfSignatureNewBase64}`
+      : (me.contractSigned || '');
+
+    const mergedSelfMember = Object.assign({}, me, {
+      memberId: myId,
+      memberName: (document.getElementById('distSelfName')?.value || me.memberName || '').trim(),
+      phone: (document.getElementById('distSelfPhone')?.value || me.phone || '').trim(),
+      email: (document.getElementById('distSelfEmail')?.value || me.email || '').trim(),
+      birthday: (document.getElementById('distSelfBirthday')?.value || me.birthday || '').trim(),
+      identityType: (document.getElementById('distSelfIdentityType')?.value || me.identityType || '個人').trim(),
+      idOrPassportNumber: (document.getElementById('distSelfIdOrPassport')?.value || me.idOrPassportNumber || '').trim(),
+      address: (document.getElementById('distSelfAddress')?.value || me.address || '').trim(),
+      companyTitle: (document.getElementById('distSelfCompanyTitle')?.value || me.companyTitle || '').trim(),
+      companyTaxId: (document.getElementById('distSelfCompanyTaxId')?.value || me.companyTaxId || '').trim(),
+      companyOwner: (document.getElementById('distSelfCompanyOwner')?.value || me.companyOwner || '').trim(),
+      bankCode: (document.getElementById('distSelfBankCode')?.value || me.bankCode || '').trim(),
+      bankAccount: (document.getElementById('distSelfBankAccount')?.value || me.bankAccount || '').trim(),
+      contractSigned: mergedContractStr,
+      idCardUrls: (distSelfIdCardWorkingArray || []).join('\n'),
+      licenseUrls: (distSelfLicenseWorkingArray || []).join('\n'),
+      bankUrl: (distSelfBankImagesWorkingArray || []).join('\n'),
+      companySealUrls: (distSelfSealWorkingArray || []).join('\n'),
+      photoUrls: (distSelfPhotoWorkingArray || []).join('\n')
+    });
+    openContractPdfModal(mergedSelfMember);
+  }
+
+  function openHqAuditContractPdfPreview() {
+    if (!isHeadquartersUser()) {
+      showToast('僅總部人員可檢視完整合約書 PDF');
+      return;
+    }
+    if (!activeHqAuditMemberObj) {
+      showToast('無法取得該經銷商合約資料');
+      return;
+    }
+    const mergedAuditMember = Object.assign({}, activeHqAuditMemberObj, {
+      memberName: (document.getElementById('memName')?.value || activeHqAuditMemberObj.memberName || '').trim(),
+      phone: (document.getElementById('memPhone')?.value || activeHqAuditMemberObj.phone || '').trim(),
+      email: (document.getElementById('memEmail')?.value || activeHqAuditMemberObj.email || '').trim(),
+      birthday: (document.getElementById('memBirthday')?.value || activeHqAuditMemberObj.birthday || '').trim(),
+      identityType: (document.getElementById('hqAuditIdentityType')?.value || activeHqAuditMemberObj.identityType || '個人').trim(),
+      idOrPassportNumber: (document.getElementById('hqAuditIdOrPassport')?.value || activeHqAuditMemberObj.idOrPassportNumber || '').trim(),
+      address: (document.getElementById('hqAuditAddress')?.value || activeHqAuditMemberObj.address || '').trim(),
+      companyTitle: (document.getElementById('hqAuditCompanyTitle')?.value || activeHqAuditMemberObj.companyTitle || '').trim(),
+      companyTaxId: (document.getElementById('hqAuditCompanyTaxId')?.value || activeHqAuditMemberObj.companyTaxId || '').trim(),
+      companyOwner: (document.getElementById('hqAuditCompanyOwner')?.value || activeHqAuditMemberObj.companyOwner || '').trim(),
+      bankCode: (document.getElementById('hqAuditBankCode')?.value || activeHqAuditMemberObj.bankCode || '').trim(),
+      bankAccount: (document.getElementById('hqAuditBankAccount')?.value || activeHqAuditMemberObj.bankAccount || '').trim()
+    });
+    openContractPdfModal(mergedAuditMember);
+  }
+
+  function populateHqDistAuditSection(item, shouldShow, canEdit) {
+    const slot = document.getElementById('hqDistAuditFieldsSlot');
+    if (!slot) return;
+    if (!shouldShow || !item || !isHeadquartersUser()) {
+      activeHqAuditMemberObj = null;
+      slot.style.setProperty('display', 'none', 'important');
+      return;
+    }
+    activeHqAuditMemberObj = item;
+    slot.style.setProperty('display', 'block', 'important');
+
+    renderHqAuditThresholdCard(item);
+
+    const idTypeEl = document.getElementById('hqAuditIdentityType');
+    const idNumEl = document.getElementById('hqAuditIdOrPassport');
+    const addrEl = document.getElementById('hqAuditAddress');
+    const compTitleEl = document.getElementById('hqAuditCompanyTitle');
+    const compTaxEl = document.getElementById('hqAuditCompanyTaxId');
+    const compOwnerEl = document.getElementById('hqAuditCompanyOwner');
+    const bankCodeEl = document.getElementById('hqAuditBankCode');
+    const bankAccEl = document.getElementById('hqAuditBankAccount');
+
+    const resolvedHqIdentity = (item.identityType && String(item.identityType).includes('公司')) ? '公司' : '個人';
+    if (idTypeEl) idTypeEl.value = resolvedHqIdentity;
+    toggleHqAuditCompanyFields(resolvedHqIdentity);
+    if (idNumEl) idNumEl.value = item.idOrPassportNumber || '';
+    if (addrEl) addrEl.value = item.address || '';
+    if (compTitleEl) compTitleEl.value = item.companyTitle || '';
+    if (compTaxEl) compTaxEl.value = item.companyTaxId || '';
+    if (compOwnerEl) compOwnerEl.value = item.companyOwner || '';
+    if (bankCodeEl) bankCodeEl.value = item.bankCode || '';
+    if (bankAccEl) bankAccEl.value = item.bankAccount || '';
+
+    [idTypeEl, idNumEl, addrEl, compTitleEl, compTaxEl, compOwnerEl, bankCodeEl, bankAccEl].forEach(function(el) {
+      if (!el) return;
+      el.disabled = !canEdit;
+      if (!canEdit) {
+        el.style.setProperty('background', 'var(--bg)', 'important');
+        el.style.cursor = 'not-allowed';
+      } else {
+        el.style.removeProperty('background');
+        el.style.cursor = '';
+      }
+    });
+
+    // 合約簽署狀態與簽名圖檔解析（自動執行黑底／透明去背轉純白底）
+    activeHqAuditCleanSignatureDataUrl = '';
+    const rawContract = String(item.contractSigned || '').trim();
+    const contractLines = rawContract.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+    const contractTextLines = contractLines.filter(function(s) { return !s.startsWith('http'); });
+    const contractSigUrls = contractLines.filter(function(s) { return s.startsWith('http'); });
+    const contractInfoEl = document.getElementById('hqAuditContractInfo');
+    if (contractInfoEl) {
+      contractInfoEl.textContent = contractTextLines.length > 0 ? contractTextLines.join(' ') : '尚未簽署';
+    }
+    const sigBox = document.getElementById('previewHqAuditContractSig');
+    if (sigBox) {
+      sigBox.innerHTML = '';
+      if (contractSigUrls.length > 0) {
+        const rawSigUrl = contractSigUrls[0];
+        const placeholderImg = document.createElement('img');
+        placeholderImg.src = toDriveThumbPreview(rawSigUrl);
+        placeholderImg.className = 'auth-file-thumb';
+        placeholderImg.style.cssText = 'height:56px; width:auto; max-width:180px; object-fit:contain; background:#FFFFFF; padding:4px;';
+        placeholderImg.title = '點擊全螢幕放大檢視親筆簽名';
+        placeholderImg.onclick = function() {
+          openImageModal(activeHqAuditCleanSignatureDataUrl || placeholderImg.src);
+        };
+        sigBox.appendChild(placeholderImg);
+
+        processSignatureImageToCleanWhiteBg(rawSigUrl).then(function(cleanUrl) {
+          if (cleanUrl) {
+            activeHqAuditCleanSignatureDataUrl = cleanUrl;
+            placeholderImg.src = cleanUrl;
+          }
+        });
+      }
+    }
+
+    hqAuditIdCardWorkingArray = parseDriveUrlsList(item.idCardUrls);
+    hqAuditLicenseWorkingArray = parseDriveUrlsList(item.licenseUrls);
+    hqAuditBankWorkingArray = parseDriveUrlsList(item.bankUrl || item.bankPhotoUrls);
+    hqAuditSealWorkingArray = parseDriveUrlsList(item.companySealUrls);
+    hqAuditPhotoWorkingArray = parseDriveUrlsList(item.photoUrls);
+
+    renderHqAuditDocStrip('previewHqAuditIdCard', hqAuditIdCardWorkingArray, 'idCard', '尚無照片', canEdit);
+    renderHqAuditDocStrip('previewHqAuditLicense', hqAuditLicenseWorkingArray, 'license', '尚無檔案', canEdit);
+    renderHqAuditDocStrip('previewHqAuditBank', hqAuditBankWorkingArray, 'bank', '尚無照片', canEdit);
+    renderHqAuditDocStrip('previewHqAuditSeal', hqAuditSealWorkingArray, 'seal', '尚無照片', canEdit);
+    renderHqAuditDocStrip('previewHqAuditPhoto', hqAuditPhotoWorkingArray, 'photo', '尚無照片', canEdit);
+  }
+
+  function renderHqAuditDocStrip(boxId, arr, docType, emptyText, canEdit) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    box.innerHTML = '';
+    if (!arr || arr.length === 0) {
+      if (emptyText) {
+        const emptySpan = document.createElement('span');
+        emptySpan.style.cssText = 'font-size:11px; color:var(--text-muted); padding:6px 0;';
+        emptySpan.textContent = emptyText;
+        box.appendChild(emptySpan);
+      }
+      return;
+    }
+    arr.forEach(function(src, idx) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative; width:54px; height:54px; flex-shrink:0;';
+
+      const isFolderOrPdf = src.indexOf('/folders/') !== -1 || src.indexOf('data:application/pdf') === 0 || /\.pdf(\?|$)/i.test(src);
+      if (isFolderOrPdf) {
+        const link = document.createElement('a');
+        link.href = src;
+        link.target = '_blank';
+        link.style.cssText = 'width:54px; height:54px; border-radius:6px; border:1px solid #CBD5E1; background:#F8FAFC; color:var(--accent); display:flex; flex-direction:column; align-items:center; justify-content:center; text-decoration:none; font-size:10px; font-weight:700;';
+        link.innerHTML = '<i class="ph ph-folder-open" style="font-size:20px;"></i><span>檔案</span>';
+        wrap.appendChild(link);
+      } else {
+        const previewUrl = toDriveThumbPreview(src);
+        const img = document.createElement('img');
+        img.src = previewUrl;
+        img.className = 'auth-file-thumb';
+        img.onclick = function() { openImageModal(previewUrl); };
+        wrap.appendChild(img);
+      }
+
+      if (canEdit) {
+        const delBtn = document.createElement('span');
+        delBtn.style.cssText = 'position:absolute; top:-4px; right:-4px; width:16px; height:16px; background:#EF4444; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; cursor:pointer;';
+        delBtn.innerHTML = '<i class="ph ph-x"></i>';
+        delBtn.onclick = function() { removeHqAuditDocItem(docType, idx); };
+        wrap.appendChild(delBtn);
+      }
+
+      box.appendChild(wrap);
+    });
+  }
+
+  function handleHqAuditDocUpload(input, docType) {
+    const files = Array.from(input.files || []);
+    if (files.length === 0) return;
+    files.forEach(function(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const b64 = e.target.result;
+        if (docType === 'idCard') {
+          hqAuditIdCardWorkingArray.push(b64);
+          renderHqAuditDocStrip('previewHqAuditIdCard', hqAuditIdCardWorkingArray, 'idCard', '尚無照片', true);
+        } else if (docType === 'license') {
+          hqAuditLicenseWorkingArray.push(b64);
+          renderHqAuditDocStrip('previewHqAuditLicense', hqAuditLicenseWorkingArray, 'license', '尚無檔案', true);
+        } else if (docType === 'bank') {
+          hqAuditBankWorkingArray.push(b64);
+          renderHqAuditDocStrip('previewHqAuditBank', hqAuditBankWorkingArray, 'bank', '尚無照片', true);
+        } else if (docType === 'seal') {
+          hqAuditSealWorkingArray.push(b64);
+          renderHqAuditDocStrip('previewHqAuditSeal', hqAuditSealWorkingArray, 'seal', '尚無照片', true);
+        } else if (docType === 'photo') {
+          hqAuditPhotoWorkingArray = [b64];
+          renderHqAuditDocStrip('previewHqAuditPhoto', hqAuditPhotoWorkingArray, 'photo', '尚無照片', true);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    input.value = '';
+    showToast('審核檔案已載入，點擊儲存即可同步寫入資料庫');
+  }
+
+  function removeHqAuditDocItem(docType, idx) {
+    if (docType === 'idCard') {
+      hqAuditIdCardWorkingArray.splice(idx, 1);
+      renderHqAuditDocStrip('previewHqAuditIdCard', hqAuditIdCardWorkingArray, 'idCard', '尚無照片', true);
+    } else if (docType === 'license') {
+      hqAuditLicenseWorkingArray.splice(idx, 1);
+      renderHqAuditDocStrip('previewHqAuditLicense', hqAuditLicenseWorkingArray, 'license', '尚無檔案', true);
+    } else if (docType === 'bank') {
+      hqAuditBankWorkingArray.splice(idx, 1);
+      renderHqAuditDocStrip('previewHqAuditBank', hqAuditBankWorkingArray, 'bank', '尚無照片', true);
+    } else if (docType === 'seal') {
+      hqAuditSealWorkingArray.splice(idx, 1);
+      renderHqAuditDocStrip('previewHqAuditSeal', hqAuditSealWorkingArray, 'seal', '尚無照片', true);
+    } else if (docType === 'photo') {
+      hqAuditPhotoWorkingArray.splice(idx, 1);
+      renderHqAuditDocStrip('previewHqAuditPhoto', hqAuditPhotoWorkingArray, 'photo', '尚無照片', true);
+    }
+  }
+
+  let activeMailModalMode = 'supplement'; // 'supplement' | 'welcome'
+
+  function toggleMemSupplementMailPanel(forceState) {
+    const panel = document.getElementById('memSupplementMailPanel');
+    if (!panel) return;
+    if (!isHeadquartersUser() || !canEditTab('tab3')) {
+      panel.classList.remove('active');
+      return;
+    }
+    const willOpen = (forceState !== undefined) ? Boolean(forceState) : !panel.classList.contains('active');
+    if (willOpen) {
+      panel.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    } else {
+      panel.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  }
+
+  // 卡片底部 Email Icon：開啟懸浮視窗填寫 Email，點擊右上角星星 Icon 才執行 AI 智慧審查
+  function openEmailComposeModal() {
+    if (!isHeadquartersUser() || !canEditTab('tab3')) return;
+    activeMailModalMode = 'supplement';
+    const titleSpan = document.querySelector('#memSupplementMailPanel .supplement-mail-header span');
+    const starBtn = document.getElementById('btnAiDetectSupplement');
+    if (titleSpan) titleSpan.textContent = '補件通知信件';
+    if (starBtn) starBtn.style.display = 'inline-flex';
+    toggleMemSupplementMailPanel(true);
+  }
+
+  // 追溯所有上線推薦人階層（一代、二代、三代...完整列出推薦人編號與姓名）
+  function buildFullReferrerHierarchyText(memberObj) {
+    const members = Array.isArray(memberCache) ? memberCache : [];
+    const lines = [];
+    const visited = new Set();
+    let curRefId = String(memberObj.lineId || memberObj.referrerId || '').trim();
+    let genIndex = 1;
+
+    while (curRefId && !visited.has(curRefId.toUpperCase())) {
+      visited.add(curRefId.toUpperCase());
+      if (curRefId.toUpperCase() === 'TW-NAMIS') {
+        lines.push(`· 第 ${genIndex} 代推薦人：TW-NAMIS（妍之馨總部）`);
+        break;
+      }
+      const refMem = members.find(function(m) {
+        return String(m.memberId || '').trim().toUpperCase() === curRefId.toUpperCase();
+      });
+      if (refMem) {
+        const refName = String(refMem.memberName || '經銷夥伴').trim();
+        lines.push(`· 第 ${genIndex} 代推薦人：${refMem.memberId}（${refName}）`);
+        curRefId = String(refMem.lineId || refMem.referrerId || '').trim();
+        genIndex++;
+      } else {
+        lines.push(`· 第 ${genIndex} 代推薦人：${curRefId}`);
+        break;
+      }
+    }
+
+    if (lines.length === 0) {
+      lines.push('· 直屬推薦人：TW-NAMIS（妍之馨總部）');
+    }
+    return lines.join('\n');
+  }
+
+  // 當總部將經銷商由「審核中／補件中」改為「有效」並儲存後，自動跳轉開啟恭喜加入通知信視窗
+  function openDistributorWelcomeMailModal(memberObj) {
+    if (!isHeadquartersUser() || !canEditTab('tab3') || !memberObj) return;
+    activeMailModalMode = 'welcome';
+
+    const titleSpan = document.querySelector('#memSupplementMailPanel .supplement-mail-header span');
+    const starBtn = document.getElementById('btnAiDetectSupplement');
+    if (titleSpan) titleSpan.textContent = '經銷商資格開通通知信';
+    if (starBtn) starBtn.style.display = 'none';
+
+    const senderEl = document.getElementById('memMailSender');
+    const recipientEl = document.getElementById('memMailRecipient');
+    const subjectEl = document.getElementById('memMailSubject');
+    const bodyEl = document.getElementById('memMailBody');
+
+    const distId = String(memberObj.memberId || '').trim();
+    const distName = String(memberObj.memberName || '經銷夥伴').trim();
+    const distEmail = String(memberObj.email || '').trim();
+    const distPhone = String(memberObj.phone || '').trim();
+    const identityStr = String(memberObj.identityType || '個人').trim();
+    const isCompany = identityStr.includes('公司');
+    const compTitle = String(memberObj.companyTitle || '').trim();
+    const compTaxId = String(memberObj.companyTaxId || '').trim();
+
+    const identityDesc = isCompany
+      ? `公司法人組織${compTitle ? `（${compTitle}）` : ''}`
+      : '個人經銷夥伴';
+
+    const referrerChainText = buildFullReferrerHierarchyText(memberObj);
+
+    const loginGuideText = isCompany
+      ? `1. 登入身分請選擇：「公司申請登入（統編＋信箱）」\n2. 統編欄位請輸入公司統一編號：${compTaxId || '您申請時填寫之 8 碼統編'}\n3. 信箱欄位請輸入註冊電子信箱：${distEmail}\n（無需驗證碼，填寫完成即可直接登入系統）`
+      : `1. 登入身分請選擇：「個人申請登入（手機＋信箱）」\n2. 手機欄位請輸入註冊手機號碼：${distPhone || '您申請時填寫之手機號碼'}\n3. 信箱欄位請輸入註冊電子信箱：${distEmail}\n（無需驗證碼，填寫完成即可直接登入系統）`;
+
+    if (senderEl) senderEl.value = '妍之馨Namis';
+    if (recipientEl) recipientEl.value = distEmail;
+    if (subjectEl) {
+      subjectEl.value = `【妍之馨生技】恭喜正式成為妍之馨合格經銷商！（經銷編號：${distId}）`;
+    }
+    if (bodyEl) {
+      bodyEl.value = `親愛的 ${distName} 您好：
+
+誠摯恭喜您通過總部資格審核，正式成為「妍之馨生技」授權合格經銷夥伴！歡迎您加入我們的事業團隊，攜手共創美好佳績。
+
+【您的經銷商專屬檔案資訊】
+· 經銷商編號：${distId}
+· 核准經銷身分：${identityDesc}
+· 帳號狀態：有效（已正式開通全系統功能）
+
+【您的推薦人組織體系編號】
+${referrerChainText}
+
+【經銷商營運系統登入操作說明】
+請點擊下方專屬系統連結進入後台登入頁面：
+https://alwayslucky2hand-ops.github.io/yeng-chi-hsin/
+
+${loginGuideText}
+
+登入後即可開啟進貨、上架、會員、訂單、物流、營運總覽與經銷組織獎金戰報等完整功能。若在系統操作或業務推展上有任何疑問，歡迎隨時致電妍之馨總部服務專線：(04) 2389-0299，我們將竭誠為您服務！
+
+妍之馨生技有限公司 營運總部 敬上`;
+    }
+
+    toggleMemSupplementMailPanel(true);
+  }
+
+  async function runAiDetectDistributorSupplement() {
+    const rowId = document.getElementById('editMemRowId')?.value;
+    if (!rowId) return;
+    const btn = document.getElementById('btnAiDetectSupplement');
+    const bodyEl = document.getElementById('memMailBody');
+    const subjectEl = document.getElementById('memMailSubject');
+    const session = getActiveDistributorSession() || {};
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ph ph-circle-notch ph-spin" style="font-size: 18px;"></i>';
+    }
+    if (bodyEl) bodyEl.value = 'AI 正在檢視註冊資料缺漏並交叉比對證件與存摺圖片，請稍候...';
+
+    try {
+      const res = await apiCall('aiAuditDistributorSupplement', {
+        _rowId: Number(rowId),
+        operatorId: session.memberId || '',
+        operatorName: session.memberName || ''
+      });
+      if (res && res.status === 'success' && res.data) {
+        if (subjectEl && res.data.subject) subjectEl.value = res.data.subject;
+        if (bodyEl && res.data.body) bodyEl.value = res.data.body;
+        const cnt = Number(res.data.missingCount || 0);
+        showToast(cnt > 0 ? `AI 偵測完成，共發現 ${cnt} 項待補件或需核對項目` : 'AI 偵測完成，資料已填入專業通知範本');
+      } else {
+        throw new Error((res && res.data && res.data.message) || '偵測失敗');
+      }
+    } catch (e) {
+      if (bodyEl) bodyEl.value = '';
+      showToast('AI 偵測發生異常：' + (e.message || e));
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ph ph-sparkle" style="font-size: 18px;"></i>';
+      }
+    }
+  }
+
+  async function submitSendSupplementMail() {
+    const rowId = document.getElementById('editMemRowId')?.value;
+    if (!rowId) return;
+    const senderName = (document.getElementById('memMailSender')?.value || '妍之馨Namis').trim() || '妍之馨Namis';
+    const recipientEmail = (document.getElementById('memMailRecipient')?.value || '').trim();
+    const subject = (document.getElementById('memMailSubject')?.value || '').trim();
+    const bodyText = (document.getElementById('memMailBody')?.value || '').trim();
+    const btn = document.getElementById('btnSendSupplementMail');
+    const session = getActiveDistributorSession() || {};
+
+    if (!recipientEmail || !recipientEmail.includes('@')) {
+      showToast('請填寫有效的收件人電子信箱');
+      return;
+    }
+    if (!subject || !bodyText) {
+      showToast('請填寫信件主旨與內容');
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ph ph-circle-notch ph-spin" style="font-size: 20px;"></i>';
+    }
+
+    try {
+      const res = await apiCall('sendDistributorSupplementEmail', {
+        _rowId: Number(rowId),
+        mailMode: activeMailModalMode,
+        senderName: senderName,
+        recipientEmail: recipientEmail,
+        subject: subject,
+        body: bodyText,
+        operatorId: session.memberId || '',
+        operatorName: session.memberName || ''
+      });
+      if (res && res.status === 'success') {
+        const nextSt = (res.data && res.data.status) || (activeMailModalMode === 'welcome' ? '有效' : '補件中');
+        const idx = memberCache.findIndex(x => Number(x._rowId) === Number(rowId));
+        if (idx !== -1) {
+          memberCache[idx].status = nextSt;
+          if (res.data && res.data.memLog) memberCache[idx].memLog = res.data.memLog;
+        }
+        const statusSel = document.getElementById('memStatus');
+        if (statusSel) statusSel.value = nextSt;
+        toggleMemSupplementMailPanel(false);
+        renderMemberList();
+        showToast(res.data?.message || '通知信已成功寄出');
+      } else {
+        throw new Error((res && res.data && res.data.message) || '發送失敗');
+      }
+    } catch (e) {
+      showToast('發送補件信失敗：' + (e.message || e));
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ph ph-paper-plane-tilt" style="font-size: 20px;"></i>';
+      }
     }
   }
 
@@ -13411,6 +15533,7 @@
     const nowFormatted = getFormattedNowTime(false);
 
     const memberType = document.getElementById('memType').value;
+    const payloadStatus = document.getElementById('memStatus').value;
     const isDist = (memberType === '經銷會員');
     const isVip = (memberType === 'VIP會員');
     const expiryVal = (document.getElementById('memExpiryDate')?.value || '').trim();
@@ -13421,16 +15544,22 @@
     let vipTime = "";
 
     if (isDist) {
-      distExpiry = expiryVal;
+      if (payloadStatus === '有效' && !expiryVal && isHeadquartersUser()) {
+        distExpiry = getOneYearLaterSlashDate(new Date());
+      } else {
+        distExpiry = expiryVal;
+      }
     } else if (isVip) {
       vipExpiry = expiryVal;
       vipTime = document.getElementById('memVipTime').value.trim();
     }
 
     const currentDist = getActiveDistributorSession();
+    const isHqDistAudit = Boolean(rowId && isHeadquartersUser() && document.getElementById('hqDistAuditFieldsSlot')?.style.display !== 'none');
     const payload = {
       _rowId: rowId,
       isHQ: isHeadquartersUser(),
+      isHqDistributorAudit: isHqDistAudit,
       distId: currentDist.memberId || '',
       operatorId: currentDist.memberId || '',
       operatorName: currentDist.memberName || '',
@@ -13448,6 +15577,24 @@
       status: document.getElementById('memStatus').value
     };
 
+    if (isHqDistAudit) {
+      payload.identityType = (document.getElementById('hqAuditIdentityType')?.value || '個人').trim();
+      payload.idOrPassportNumber = (document.getElementById('hqAuditIdOrPassport')?.value || '').trim().toUpperCase();
+      payload.address = (document.getElementById('hqAuditAddress')?.value || '').trim();
+      payload.companyTitle = (document.getElementById('hqAuditCompanyTitle')?.value || '').trim();
+      payload.companyTaxId = (document.getElementById('hqAuditCompanyTaxId')?.value || '').trim();
+      payload.companyOwner = (document.getElementById('hqAuditCompanyOwner')?.value || '').trim();
+      payload.bankCode = (document.getElementById('hqAuditBankCode')?.value || '').trim();
+      payload.bankAccount = (document.getElementById('hqAuditBankAccount')?.value || '').trim();
+      payload.firstPurchaseAmount = (document.getElementById('hqAuditFirstPurchaseAmt')?.value || '300000').trim();
+      payload.isThresholdMet = (document.getElementById('hqAuditThresholdMet')?.value || '是').trim();
+      payload.idCardImages = hqAuditIdCardWorkingArray || [];
+      payload.licenseImages = hqAuditLicenseWorkingArray || [];
+      payload.bankImages = hqAuditBankWorkingArray || [];
+      payload.companySealImages = hqAuditSealWorkingArray || [];
+      payload.photoImages = hqAuditPhotoWorkingArray || [];
+    }
+
     if (!payload.memberId || !payload.memberName) {
       showToast("會員編號與會員姓名為必填！");
       return;
@@ -13455,10 +15602,13 @@
 
     const backupCache = JSON.parse(JSON.stringify(memberCache));
     let tempRowId = rowId ? Number(rowId) : null;
+    let prevMemberStatus = '';
+    let approvedDistSnapshot = null;
 
     if (rowId) {
       const idx = memberCache.findIndex(x => Number(x._rowId) === Number(rowId));
       if (idx !== -1) {
+        prevMemberStatus = String(memberCache[idx].status || '').trim();
         memberCache[idx] = {
           ...memberCache[idx],
           memberId: payload.memberId,
@@ -13472,8 +15622,22 @@
           vipTime: payload.vipTime,
           vipExpiry: payload.vipExpiry,
           distExpiry: payload.distExpiry,
-          status: payload.status
+          status: payload.status,
+          identityType: payload.identityType !== undefined ? payload.identityType : memberCache[idx].identityType,
+          idOrPassportNumber: payload.idOrPassportNumber !== undefined ? payload.idOrPassportNumber : memberCache[idx].idOrPassportNumber,
+          address: payload.address !== undefined ? payload.address : memberCache[idx].address,
+          companyTitle: payload.companyTitle !== undefined ? payload.companyTitle : memberCache[idx].companyTitle,
+          companyTaxId: payload.companyTaxId !== undefined ? payload.companyTaxId : memberCache[idx].companyTaxId,
+          companyOwner: payload.companyOwner !== undefined ? payload.companyOwner : memberCache[idx].companyOwner,
+          thresholdNote: payload.firstPurchaseAmount !== undefined
+            ? `首購金額: ${Number(payload.firstPurchaseAmount) || 0} | 達標: ${payload.isThresholdMet || '是'}`
+            : memberCache[idx].thresholdNote
         };
+        const mIdUpper = String(payload.memberId || '').trim().toUpperCase();
+        const isDistTarget = !/^(?:[A-Z]{2}-)?MEM-/.test(mIdUpper) && (payload.memberType === '經銷會員' || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(mIdUpper));
+        if (isHqDistAudit && isDistTarget && payload.status === '有效' && (prevMemberStatus === '審核中' || prevMemberStatus === '補件中')) {
+          approvedDistSnapshot = Object.assign({}, memberCache[idx], { _rowId: Number(rowId) });
+        }
       }
     } else {
       const maxRow = memberCache.reduce((max, item) => Math.max(max, Number(item._rowId) || 1), 1);
@@ -13499,6 +15663,11 @@
     renderMemberList();
     showToast(rowId ? "會員資料已更新（背景同步中...）" : "會員已建檔（背景同步中...）");
 
+    if (approvedDistSnapshot) {
+      document.getElementById('editMemRowId').value = approvedDistSnapshot._rowId;
+      openDistributorWelcomeMailModal(approvedDistSnapshot);
+    }
+
     btn.disabled = true;
     try {
       const action = rowId ? 'updateMemberItemFull' : 'submitMember';
@@ -13508,7 +15677,16 @@
         const targetIdx = memberCache.findIndex(x => Number(x._rowId) === Number(tempRowId));
         if (targetIdx !== -1) {
           if (resData._rowId) memberCache[targetIdx]._rowId = Number(resData._rowId);
+          if (resData.distExpiry) memberCache[targetIdx].distExpiry = resData.distExpiry;
           if (resData.memLog) memberCache[targetIdx].memLog = resData.memLog;
+          if (resData.idCardUrls !== undefined) memberCache[targetIdx].idCardUrls = resData.idCardUrls;
+          if (resData.licenseUrls !== undefined) memberCache[targetIdx].licenseUrls = resData.licenseUrls;
+          if (resData.bankUrl !== undefined) {
+            memberCache[targetIdx].bankUrl = resData.bankUrl;
+            memberCache[targetIdx].bankPhotoUrls = resData.bankUrl;
+          }
+          if (resData.photoUrls !== undefined) memberCache[targetIdx].photoUrls = resData.photoUrls;
+          if (resData.companySealUrls !== undefined) memberCache[targetIdx].companySealUrls = resData.companySealUrls;
         }
         showToast(resData.message || "試算表同步完成！");
       } else {
@@ -17659,10 +19837,11 @@
     const statusEl = document.getElementById('distRefreshStatus');
     if (statusEl) statusEl.innerHTML = '<i class="ph ph-circle-notch ph-spin"></i> 同步中...';
 
-    // 審核中經銷商自動展開「個人檔案」方便立即編輯補件；已通過審核則預設維持收合
+    // 審核中或補件中經銷商自動展開「個人檔案」方便立即編輯補件；已通過審核則預設維持收合
     const secProfile = document.getElementById('secDistSelfProfile');
     const iconProfile = document.getElementById('iconSecDistSelfProfile');
-    const isAuditPending = (getSessionAuditStatus() === '審核中');
+    const curAuditSt = getSessionAuditStatus();
+    const isAuditPending = (curAuditSt === '審核中' || curAuditSt === '補件中');
     if (secProfile) {
       if (isAuditPending) secProfile.classList.add('open');
       else secProfile.classList.remove('open');
@@ -17832,7 +20011,11 @@
     setDisabledVal('distSelfId', me.memberId);
     setDisabledVal('distSelfRegTime', me.registerTime || me.timestamp || '-');
     setDisabledVal('distSelfReferrer', me.lineId || me.referrerId || 'TW-NAMIS (總部)');
-    setDisabledVal('distSelfExpiry', me.distExpiry || me.vipExpiry || '常態有效');
+    const selfThresholdInfo = computeDistributorThresholdSummary(me);
+    const expiryDisplayStr = me.distExpiry
+      ? `${me.distExpiry}（年度補貨累計 NT$ ${selfThresholdInfo.renewalPeriodAmount.toLocaleString()} / 150,000，滿額自動展延 1 年）`
+      : '審核通過日起算 1 年有效';
+    setDisabledVal('distSelfExpiry', expiryDisplayStr);
 
     // 可編輯欄位
     const setEditableVal = (id, val) => {
@@ -17856,18 +20039,27 @@
     // 回填修改歷程日誌 (K 欄)
     renderGenericLogBox('distSelfLogView', me.memLog || '');
 
-    // 回填補件欄位與圖檔預覽（允許「審核中」與「有效」經銷商編輯補件，僅「失效」帳號封印）
+    // 回填補件欄位與圖檔預覽（允許「審核中」、「補件中」與「有效」經銷商編輯補件，僅「失效」帳號封印）
+    const idTypeSel = document.getElementById('distSelfIdentityType');
+    const resolvedSelfIdentity = (me.identityType && String(me.identityType).includes('公司')) ? '公司' : '個人';
+    if (idTypeSel && !idTypeSel.matches(':focus')) {
+      idTypeSel.value = resolvedSelfIdentity;
+    }
+    toggleDistSelfCompanyFields(idTypeSel ? idTypeSel.value : resolvedSelfIdentity);
     setEditableVal('distSelfIdOrPassport', me.idOrPassportNumber || '');
     setEditableVal('distSelfCompanyTitle', me.companyTitle || '');
     setEditableVal('distSelfCompanyTaxId', me.companyTaxId || '');
     setEditableVal('distSelfCompanyOwner', me.companyOwner || '');
     initDistSelfSupplementFiles(me);
+    renderDistSelfSignatureSection(me);
+    restoreDistSelfLocalDraft(myId);
+    toggleDistSelfCompanyFields(document.getElementById('distSelfIdentityType')?.value || resolvedSelfIdentity);
 
     const st = me.status || '有效';
     const isSelfLocked = (!isHeadquartersUser() && st === '失效');
     const profileSec = document.getElementById('secDistSelfProfile');
     if (profileSec) {
-      ['distSelfName', 'distSelfPhone', 'distSelfEmail', 'distSelfAddress', 'distSelfBirthday', 'distSelfBankCode', 'distSelfBankAccount', 'distSelfIdOrPassport', 'distSelfCompanyTitle', 'distSelfCompanyTaxId', 'distSelfCompanyOwner'].forEach(function(fldId) {
+      ['distSelfIdentityType', 'distSelfName', 'distSelfPhone', 'distSelfEmail', 'distSelfAddress', 'distSelfBirthday', 'distSelfBankCode', 'distSelfBankAccount', 'distSelfIdOrPassport', 'distSelfCompanyTitle', 'distSelfCompanyTaxId', 'distSelfCompanyOwner'].forEach(function(fldId) {
         const el = document.getElementById(fldId);
         if (el) {
           el.disabled = isSelfLocked;
@@ -17891,6 +20083,10 @@
         badgeStatus.style.background = '#ECFDF5';
         badgeStatus.style.color = '#059669';
         badgeStatus.style.borderColor = '#A7F3D0';
+      } else if (st === '補件中') {
+        badgeStatus.style.background = '#EFF6FF';
+        badgeStatus.style.color = '#2563EB';
+        badgeStatus.style.borderColor = '#BFDBFE';
       } else if (st === '審核中') {
         badgeStatus.style.background = '#FFFBEB';
         badgeStatus.style.color = '#D97706';
@@ -18567,7 +20763,7 @@
     if (!box) return;
 
     if (distSelfBankImagesWorkingArray.length === 0 && existingUrlStr) {
-      const urls = existingUrlStr.split('\n').filter(u => u.trim().startsWith('http'));
+      const urls = existingUrlStr.split('\n').map(function(u) { return u.trim(); }).filter(function(u) { return u.startsWith('http'); });
       distSelfBankImagesWorkingArray = urls;
     }
 
@@ -18576,14 +20772,17 @@
       return;
     }
 
-    box.innerHTML = distSelfBankImagesWorkingArray.map((imgSrc, idx) => `
-      <div style="position:relative; width:54px; height:54px; flex-shrink:0;">
-        <img src="${imgSrc}" class="auth-file-thumb" onclick="openImageModal('${imgSrc}')">
-        <span onclick="removeDistSelfBankPhoto(${idx})" style="position:absolute; top:-4px; right:-4px; width:16px; height:16px; background:#EF4444; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; cursor:pointer;">
-          <i class="ph ph-x"></i>
-        </span>
-      </div>
-    `).join('');
+    box.innerHTML = distSelfBankImagesWorkingArray.map(function(imgSrc, idx) {
+      const previewUrl = toDriveThumbPreview(imgSrc);
+      return `
+        <div style="position:relative; width:54px; height:54px; flex-shrink:0;">
+          <img src="${previewUrl}" class="auth-file-thumb" onclick="openImageModal('${previewUrl}')">
+          <span onclick="removeDistSelfBankPhoto(${idx})" style="position:absolute; top:-4px; right:-4px; width:16px; height:16px; background:#EF4444; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; cursor:pointer;">
+            <i class="ph ph-x"></i>
+          </span>
+        </div>
+      `;
+    }).join('');
   }
 
   function handleDistSelfBankPhoto(input) {
@@ -19179,32 +21378,17 @@
     }
   }
 
-  // 4. 個人檔案編輯與自動儲存回寫試算表
-  function triggerDistSelfAutoSave() {
-    // 輸入時即時同步收合條的姓名標題
-    const curInputName = document.getElementById('distSelfName')?.value;
-    const headerNameEl = document.getElementById('lblDistSelfHeaderName');
-    if (headerNameEl && curInputName) headerNameEl.innerText = curInputName;
+  // 4. 個人檔案編輯與儲存（一律先存入 localStorage 與樂觀 UI，唯有點擊下方儲存按鈕才寫入試算表）
+  const DIST_SELF_LOCAL_DRAFT_PREFIX = 'YCH_DIST_SELF_LOCAL_DRAFT_';
 
-    const tip = document.getElementById('distProfileSaveTip');
-    if (tip) tip.innerHTML = '<span style="color:var(--text-muted);"><i class="ph ph-circle-notch ph-spin"></i> 輸入中...</span>';
-    if (distSelfDebounceTimer) clearTimeout(distSelfDebounceTimer);
-    distSelfDebounceTimer = setTimeout(saveDistSelfProfileManual, 1200);
+  function getDistSelfDraftStorageKey(memberId) {
+    return DIST_SELF_LOCAL_DRAFT_PREFIX + String(memberId || '').trim().toUpperCase();
   }
 
-  async function saveDistSelfProfileManual() {
-    const session = getActiveDistributorSession();
-    const myId = String(session.memberId || '').trim();
-    if (!myId) {
-      showToast('尚未登入經銷商帳號！');
-      return;
-    }
-
-    const tip = document.getElementById('distProfileSaveTip');
-    const btn = document.getElementById('btnSaveDistSelf');
-
-    const payload = {
-      memberId: myId,
+  function saveDistSelfLocalDraft(memberId) {
+    if (!memberId) return;
+    const textDraft = {
+      identityType: (document.getElementById('distSelfIdentityType')?.value || '個人').trim(),
       memberName: (document.getElementById('distSelfName')?.value || '').trim(),
       phone: (document.getElementById('distSelfPhone')?.value || '').trim(),
       email: (document.getElementById('distSelfEmail')?.value || '').trim(),
@@ -19215,12 +21399,164 @@
       companyTaxId: (document.getElementById('distSelfCompanyTaxId')?.value || '').trim(),
       companyOwner: (document.getElementById('distSelfCompanyOwner')?.value || '').trim(),
       bankCode: (document.getElementById('distSelfBankCode')?.value || '').trim(),
-      bankAccount: (document.getElementById('distSelfBankAccount')?.value || '').trim(),
+      bankAccount: (document.getElementById('distSelfBankAccount')?.value || '').trim()
+    };
+    const fullDraft = Object.assign({}, textDraft, {
       idCardImages: distSelfIdCardWorkingArray || [],
       licenseImages: distSelfLicenseWorkingArray || [],
       bankImages: distSelfBankImagesWorkingArray || [],
       companySealImages: distSelfSealWorkingArray || [],
       photoImages: distSelfPhotoWorkingArray || []
+    });
+    const key = getDistSelfDraftStorageKey(memberId);
+    try {
+      localStorage.setItem(key, JSON.stringify(fullDraft));
+    } catch (quotaErr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(textDraft));
+      } catch (e2) {}
+    }
+  }
+
+  function restoreDistSelfLocalDraft(memberId) {
+    if (!memberId) return;
+    try {
+      const raw = localStorage.getItem(getDistSelfDraftStorageKey(memberId));
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return;
+
+      const setIfIdle = function(id, val) {
+        const el = document.getElementById(id);
+        if (el && !el.matches(':focus') && val !== undefined) el.value = val;
+      };
+      setIfIdle('distSelfIdentityType', d.identityType || '個人');
+      setIfIdle('distSelfName', d.memberName);
+      setIfIdle('distSelfPhone', d.phone);
+      setIfIdle('distSelfEmail', d.email);
+      setIfIdle('distSelfAddress', d.address);
+      setIfIdle('distSelfBirthday', d.birthday);
+      setIfIdle('distSelfIdOrPassport', d.idOrPassportNumber);
+      setIfIdle('distSelfCompanyTitle', d.companyTitle);
+      setIfIdle('distSelfCompanyTaxId', d.companyTaxId);
+      setIfIdle('distSelfCompanyOwner', d.companyOwner);
+      setIfIdle('distSelfBankCode', d.bankCode);
+      setIfIdle('distSelfBankAccount', d.bankAccount);
+
+      const headerNameEl = document.getElementById('lblDistSelfHeaderName');
+      if (headerNameEl && d.memberName) headerNameEl.innerText = d.memberName;
+
+      if (Array.isArray(d.idCardImages)) {
+        distSelfIdCardWorkingArray = d.idCardImages;
+        renderDistSelfDocStrip('previewDistSelfIdCard', distSelfIdCardWorkingArray, 'idCard', '尚無照片');
+      }
+      if (Array.isArray(d.licenseImages)) {
+        distSelfLicenseWorkingArray = d.licenseImages;
+        renderDistSelfDocStrip('previewDistSelfLicense', distSelfLicenseWorkingArray, 'license', '尚無檔案');
+      }
+      if (Array.isArray(d.bankImages)) {
+        distSelfBankImagesWorkingArray = d.bankImages;
+        renderDistSelfBankPhotos('');
+      }
+      if (Array.isArray(d.companySealImages)) {
+        distSelfSealWorkingArray = d.companySealImages;
+        renderDistSelfDocStrip('previewDistSelfSeal', distSelfSealWorkingArray, 'seal', '尚無照片');
+      }
+      if (Array.isArray(d.photoImages)) {
+        distSelfPhotoWorkingArray = d.photoImages;
+        renderDistSelfDocStrip('previewDistSelfPhoto', distSelfPhotoWorkingArray, 'photo', '尚無照片');
+      }
+
+      const tip = document.getElementById('distProfileSaveTip');
+      if (tip) {
+        tip.innerHTML = '<span style="color:#2563EB; font-weight:700;">本機暫存・待點儲存</span>';
+      }
+    } catch (e) {}
+  }
+
+  function clearDistSelfLocalDraft(memberId) {
+    if (!memberId) return;
+    try { localStorage.removeItem(getDistSelfDraftStorageKey(memberId)); } catch (e) {}
+  }
+
+  function triggerDistSelfAutoSave() {
+    const curInputName = document.getElementById('distSelfName')?.value;
+    const headerNameEl = document.getElementById('lblDistSelfHeaderName');
+    if (headerNameEl && curInputName) headerNameEl.innerText = curInputName;
+
+    if (distSelfDebounceTimer) clearTimeout(distSelfDebounceTimer);
+
+    const session = getActiveDistributorSession() || {};
+    const myId = String(session.memberId || '').trim();
+    saveDistSelfLocalDraft(myId);
+
+    const tip = document.getElementById('distProfileSaveTip');
+    if (tip) {
+      tip.innerHTML = '<span style="color:#2563EB; font-weight:700;">本機已暫存・待點儲存</span>';
+    }
+  }
+
+  async function saveDistSelfProfileManual(isManualClick) {
+    if (isManualClick !== true) return;
+    const session = getActiveDistributorSession();
+    const myId = String(session.memberId || '').trim();
+    if (!myId) {
+      showToast('尚未登入經銷商帳號');
+      return;
+    }
+
+    const idx = (memberCache || []).findIndex(m => String(m.memberId).trim() === myId);
+    const currentMeObj = idx !== -1 ? memberCache[idx] : session;
+    const prevIdentityType = (currentMeObj.identityType && String(currentMeObj.identityType).includes('公司')) ? '公司' : '個人';
+    const nextIdentityType = (document.getElementById('distSelfIdentityType')?.value || '個人').trim();
+    const isIdentityChanged = (prevIdentityType !== nextIdentityType);
+
+    if (nextIdentityType === '公司') {
+      const cTitle = (document.getElementById('distSelfCompanyTitle')?.value || '').trim();
+      const cTax = (document.getElementById('distSelfCompanyTaxId')?.value || '').trim();
+      const cOwner = (document.getElementById('distSelfCompanyOwner')?.value || '').trim();
+      if (!cTitle || !cTax || !cOwner) {
+        showToast('轉換為公司身分請先補齊公司抬頭、統一編號與負責人');
+        return;
+      }
+      if (!distSelfLicenseWorkingArray || distSelfLicenseWorkingArray.length === 0) {
+        showToast('轉換為公司身分請先上傳公司營登文件');
+        return;
+      }
+      if (!distSelfSealWorkingArray || distSelfSealWorkingArray.length === 0) {
+        showToast('轉換為公司身分請先上傳公司大小章');
+        return;
+      }
+    }
+
+    const curAuditSt = getSessionAuditStatus();
+    const isResubmittingSupplement = (curAuditSt === '補件中');
+    const willEnterAudit = Boolean(!isHeadquartersUser() && (isResubmittingSupplement || (curAuditSt === '有效' && isIdentityChanged)));
+
+    const tip = document.getElementById('distProfileSaveTip');
+    const btn = document.getElementById('btnSaveDistSelf');
+
+    const payload = {
+      memberId: myId,
+      submitSupplementReview: isResubmittingSupplement,
+      identityType: nextIdentityType,
+      memberName: (document.getElementById('distSelfName')?.value || '').trim(),
+      phone: (document.getElementById('distSelfPhone')?.value || '').trim(),
+      email: (document.getElementById('distSelfEmail')?.value || '').trim(),
+      address: (document.getElementById('distSelfAddress')?.value || '').trim(),
+      birthday: (document.getElementById('distSelfBirthday')?.value || '').trim(),
+      idOrPassportNumber: (document.getElementById('distSelfIdOrPassport')?.value || '').trim().toUpperCase(),
+      companyTitle: nextIdentityType === '公司' ? (document.getElementById('distSelfCompanyTitle')?.value || '').trim() : '',
+      companyTaxId: nextIdentityType === '公司' ? (document.getElementById('distSelfCompanyTaxId')?.value || '').trim() : '',
+      companyOwner: nextIdentityType === '公司' ? (document.getElementById('distSelfCompanyOwner')?.value || '').trim() : '',
+      bankCode: (document.getElementById('distSelfBankCode')?.value || '').trim(),
+      bankAccount: (document.getElementById('distSelfBankAccount')?.value || '').trim(),
+      idCardImages: distSelfIdCardWorkingArray || [],
+      licenseImages: nextIdentityType === '公司' ? (distSelfLicenseWorkingArray || []) : [],
+      bankImages: distSelfBankImagesWorkingArray || [],
+      companySealImages: nextIdentityType === '公司' ? (distSelfSealWorkingArray || []) : [],
+      photoImages: distSelfPhotoWorkingArray || [],
+      signatureImage: distSelfSignatureNewBase64 || ''
     };
 
     if (tip) tip.innerHTML = '<span style="color:var(--accent);"><i class="ph ph-circle-notch ph-spin"></i> 同步資料庫中...</span>';
@@ -19229,20 +21565,52 @@
       btn.innerHTML = '<i class="ph ph-circle-notch ph-spin" style="font-size:18px;"></i>';
     }
 
-    // 0ms 樂觀更新前端快取
-    const idx = (memberCache || []).findIndex(m => String(m.memberId).trim() === myId);
+    // 0ms 樂觀更新前端快取（沿用原編號與原有效日期，狀態即時切換為「審核中」並鎖定僅顯示經銷頁）
     if (idx !== -1) {
-      memberCache[idx] = { ...memberCache[idx], ...payload };
+      memberCache[idx] = {
+        ...memberCache[idx],
+        ...payload,
+        status: willEnterAudit ? '審核中' : (memberCache[idx].status || '審核中')
+      };
+    }
+    if (willEnterAudit) {
+      session.status = '審核中';
+      localStorage.setItem('YCH_DISTRIBUTOR_SESSION', JSON.stringify(session));
+      applyTabVisibilityAndPermissions();
+      renderPendingAuditNoticeBanner();
     }
 
     try {
       const res = await apiCall('updateDistributorProfile', payload);
       if (res && res.status === 'success') {
-        if (tip) {
-          tip.innerHTML = '<span style="color:var(--success); font-weight:700;"><i class="ph ph-check-circle"></i> 資料已儲存</span>';
-          setTimeout(() => { if (tip) tip.innerHTML = ''; }, 3000);
+        clearDistSelfLocalDraft(myId);
+        distSelfSignatureNewBase64 = '';
+        distSelfSignatureNewDate = '';
+        const d = res.data || {};
+        if (idx !== -1) {
+          if (d.accountStatus) memberCache[idx].status = d.accountStatus;
+          if (d.memLog) memberCache[idx].memLog = d.memLog;
+          if (d.licenseUrls !== undefined) memberCache[idx].licenseUrls = d.licenseUrls;
+          if (d.bankUrl !== undefined) memberCache[idx].bankUrl = d.bankUrl;
+          if (d.photoUrls !== undefined) memberCache[idx].photoUrls = d.photoUrls;
+          if (d.companySealUrls !== undefined) memberCache[idx].companySealUrls = d.companySealUrls;
+          if (d.contractSigned !== undefined) memberCache[idx].contractSigned = d.contractSigned;
         }
-        showToast('經銷個人資料已同步寫入資料庫！');
+        if (d.accountStatus) {
+          session.status = d.accountStatus;
+          localStorage.setItem('YCH_DISTRIBUTOR_SESSION', JSON.stringify(session));
+        }
+        applyTabVisibilityAndPermissions();
+        renderPendingAuditNoticeBanner();
+        renderDistributorSelfProfile();
+
+        if (tip) {
+          tip.innerHTML = isResubmittingSupplement
+            ? '<span style="color:var(--success); font-weight:700;"><i class="ph ph-check-circle"></i> 已轉審核中</span>'
+            : '<span style="color:var(--success); font-weight:700;"><i class="ph ph-check-circle"></i> 資料已儲存</span>';
+          setTimeout(() => { if (tip) tip.innerHTML = ''; }, 3500);
+        }
+        showToast(d.message || '經銷個人資料已同步寫入資料庫');
       } else {
         throw new Error(res?.data?.message || '後端同步未完成');
       }
@@ -19820,14 +22188,18 @@
       } else {
         const esc = (s) => String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
         listEl.innerHTML = unread.map(n => {
+          const isResubmit = String(n.summary || '').includes('完成補件並送出審核');
           const clickAttr = n.kind === 'delete'
             ? `onClickDeleteMemberNotification('${n.eventId}')`
             : `onClickMemberNotification(${n._rowId})`;
-          const badgeTag = n.kind === 'delete'
-            ? `<span style="font-size:10px; background:#FEF2F2; color:#EF4444; border:1px solid #FECACA; padding:1px 5px; border-radius:4px; margin-right:4px;">刪除</span>`
-            : '';
+          let badgeTag = '';
+          if (n.kind === 'delete') {
+            badgeTag = `<span style="font-size:10px; background:#FEF2F2; color:#EF4444; border:1px solid #FECACA; padding:1px 5px; border-radius:4px; margin-right:4px;">刪除</span>`;
+          } else if (isResubmit) {
+            badgeTag = `<span style="font-size:10px; background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; padding:1px 5px; border-radius:4px; margin-right:4px; font-weight:800;">轉審核</span>`;
+          }
           return `
-            <div class="mem-notify-item" onclick="${clickAttr}">
+            <div class="mem-notify-item" onclick="${clickAttr}" style="${isResubmit ? 'background:#F8FAFC; border-left:3px solid #2563EB;' : ''}">
               <div class="mem-notify-item-top">
                 <span>${badgeTag}${esc(n.memberId)} ${esc(n.memberName)}</span>
                 <span class="mem-notify-item-time">${esc(n.timeStr)}</span>
@@ -21063,16 +23435,47 @@
     }
   }
 
-  // 經銷頁小鈴鐺：讀取自己的 AD 欄被撥款紀錄
+  // 經銷頁小鈴鐺：整合「總部補件通知（K欄）」與「總部撥款紀錄（AD欄）」
+  function getDistSupplementNoticesFromKLog(memLogStr) {
+    if (!memLogStr) return [];
+    const blocks = String(memLogStr).split(/(?=\[\d{4}\/\d{2}\/\d{2})/g).filter(b => b.trim() !== '');
+    const notices = [];
+    blocks.forEach(blk => {
+      if (!blk.includes('寄發補件通知信')) return;
+      const lines = blk.trim().split('\n').map(l => l.trim()).filter(Boolean);
+      const header = lines[0] || '';
+      const timeMatch = header.match(/\[([^\]]+)\]/);
+      const timestamp = timeMatch ? timeMatch[1].split('|')[0].trim() : '';
+      const detail = lines.slice(1).join(' ｜ ');
+      notices.push({
+        type: 'supplement',
+        action: '總部補件通知',
+        timestamp: timestamp,
+        detail: detail
+      });
+    });
+    return notices.reverse();
+  }
+
   function updateDistPayoutBellUI() {
     const session = getActiveDistributorSession() || {};
     const myId = String(session.memberId || '').trim();
     const me = (memberCache || []).find(m => String(m.memberId || '').trim() === myId) || session;
-    const entries = parseDistPayoutLogEntries(me.payoutLog || '');
+
+    const suppNotices = getDistSupplementNoticesFromKLog(me.memLog || '');
+    const payoutEntries = parseDistPayoutLogEntries(me.payoutLog || '').map(e => ({
+      type: 'payout',
+      action: e.action,
+      isCancel: e.isCancel,
+      timestamp: e.timestamp,
+      detail: e.detail
+    }));
+
+    const allNotices = suppNotices.concat(payoutEntries);
 
     const readKey = `YCH_DIST_PAYOUT_READ_${myId}`;
     const lastReadCount = Number(localStorage.getItem(readKey) || 0);
-    const unreadCount = Math.max(0, entries.length - lastReadCount);
+    const unreadCount = Math.max(0, allNotices.length - lastReadCount);
 
     const badge = document.getElementById('distPayoutBellBadge');
     const countText = document.getElementById('distPayoutNotifyCountText');
@@ -21086,22 +23489,47 @@
         badge.style.display = 'none';
       }
     }
-    if (countText) countText.innerText = `${entries.length} 筆`;
+    if (countText) countText.innerText = `${allNotices.length} 筆`;
     if (listEl) {
-      if (entries.length === 0) {
-        listEl.innerHTML = '<div style="padding:18px; text-align:center; font-size:12px; color:var(--text-muted);">目前無總部撥款紀錄</div>';
+      if (allNotices.length === 0) {
+        listEl.innerHTML = '<div style="padding:18px; text-align:center; font-size:12px; color:var(--text-muted);">目前無總部通知紀錄</div>';
       } else {
-        listEl.innerHTML = entries.map(e => `
-          <div class="mem-notify-item" style="cursor:default;">
-            <div class="mem-notify-item-top">
-              <span style="color:${e.isCancel ? 'var(--danger)' : '#059669'};">${e.action}</span>
-              <span class="mem-notify-item-time">${e.timestamp}</span>
+        listEl.innerHTML = allNotices.map(e => {
+          if (e.type === 'supplement') {
+            return `
+              <div class="mem-notify-item" onclick="openDistSelfProfileForSupplement()" style="background:#EFF6FF;">
+                <div class="mem-notify-item-top">
+                  <span style="color:#2563EB; font-weight:800;">${e.action}</span>
+                  <span class="mem-notify-item-time">${e.timestamp}</span>
+                </div>
+                <div class="mem-notify-item-desc" style="color:#1E3A8A;">${e.detail}</div>
+              </div>
+            `;
+          }
+          return `
+            <div class="mem-notify-item" style="cursor:default;">
+              <div class="mem-notify-item-top">
+                <span style="color:${e.isCancel ? 'var(--danger)' : '#059669'};">${e.action}</span>
+                <span class="mem-notify-item-time">${e.timestamp}</span>
+              </div>
+              <div class="mem-notify-item-desc">${e.detail}</div>
             </div>
-            <div class="mem-notify-item-desc">${e.detail}</div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
+  }
+
+  function openDistSelfProfileForSupplement() {
+    const dropdown = document.getElementById('distPayoutNotifyDropdown');
+    if (dropdown) dropdown.classList.remove('active');
+    const secProfile = document.getElementById('secDistSelfProfile');
+    const iconProfile = document.getElementById('iconSecDistSelfProfile');
+    if (secProfile) {
+      secProfile.classList.add('open');
+      secProfile.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (iconProfile) iconProfile.className = 'ph ph-caret-up';
   }
 
   function toggleDistPayoutBellDropdown(e) {
@@ -21117,10 +23545,11 @@
     const session = getActiveDistributorSession() || {};
     const myId = String(session.memberId || '').trim();
     const me = (memberCache || []).find(m => String(m.memberId || '').trim() === myId) || session;
-    const entries = parseDistPayoutLogEntries(me.payoutLog || '');
-    localStorage.setItem(`YCH_DIST_PAYOUT_READ_${myId}`, String(entries.length));
+    const suppCount = getDistSupplementNoticesFromKLog(me.memLog || '').length;
+    const payoutCount = parseDistPayoutLogEntries(me.payoutLog || '').length;
+    localStorage.setItem(`YCH_DIST_PAYOUT_READ_${myId}`, String(suppCount + payoutCount));
     updateDistPayoutBellUI();
-    showToast('已將撥款通知全標為已讀');
+    showToast('已將通知全標為已讀');
   }
 </script>
 </body>
