@@ -3059,17 +3059,18 @@
     .mem-notify-dropdown {
       display: none;
       position: absolute;
-      top: calc(100% + 8px);
+      top: calc(100% + 10px);
       right: 0;
-      width: 340px;
-      max-width: calc(100vw - 32px);
-      background: #FFFFFF;
+      width: 400px;
+      max-width: calc(100vw - 28px);
+      background: #F8FAFC;
       border: 1.5px solid var(--accent-line);
-      border-radius: 10px;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
       z-index: 9990;
       overflow: hidden;
       animation: fadeIn 0.15s ease;
+      box-sizing: border-box;
     }
     .mem-notify-dropdown.active {
       display: flex;
@@ -3078,73 +3079,152 @@
     @media (max-width: 768px) {
       .mem-notify-dropdown {
         position: fixed !important;
-        top: 118px !important;
-        left: 12px !important;
-        right: 12px !important;
+        top: 116px !important;
+        left: 14px !important;
+        right: 14px !important;
         width: auto !important;
         max-width: none !important;
+        max-height: calc(100dvh - 140px) !important;
       }
     }
     .mem-notify-header {
-      padding: 10px 14px;
-      background: #F8FAFC;
-      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+      background: #FFFFFF;
+      border-bottom: 1.5px solid var(--border-subtle);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--text);
+      flex-shrink: 0;
     }
     .mem-notify-list {
-      max-height: 320px;
+      max-height: 400px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+    @media (max-width: 768px) {
+      .mem-notify-list {
+        max-height: calc(100dvh - 200px) !important;
+        padding: 10px !important;
+        gap: 10px !important;
+      }
     }
     .mem-notify-item {
-      padding: 11px 14px;
-      border-bottom: 1px dashed var(--border-subtle);
+      background: #FFFFFF;
+      padding: 12px 14px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      transition: background 0.15s ease;
+      gap: 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
       text-align: left;
-    }
-    .mem-notify-item:last-child {
-      border-bottom: none;
+      box-sizing: border-box;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     .mem-notify-item:hover {
-      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(44, 82, 130, 0.10);
+    }
+    .mem-notify-item.is-expanded {
+      border-color: var(--accent);
+      border-width: 1.5px;
     }
     .mem-notify-item-top {
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .mem-notify-subject-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .mem-notify-subject-line {
+      display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text);
+      line-height: 1.4;
+    }
+    .mem-notify-info-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.45;
+      word-break: break-word;
     }
     .mem-notify-item-time {
-      font-size: 10.5px;
+      font-size: 11px;
       font-family: monospace;
       font-weight: 600;
       color: var(--accent);
+      white-space: nowrap;
       flex-shrink: 0;
     }
-    .mem-notify-item-who {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-    .mem-notify-item-desc {
-      font-size: 11.5px;
+    .mem-notify-collapsed-preview {
+      font-size: 12.5px;
       color: #334155;
-      line-height: 1.5;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: #F8FAFC;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+    }
+    .mem-notify-item.is-expanded .mem-notify-collapsed-preview {
+      display: none;
+    }
+    .mem-notify-expanded-body {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 12.5px;
+      color: #1E293B;
+      line-height: 1.65;
       word-break: break-word;
+    }
+    .mem-notify-item.is-expanded .mem-notify-expanded-body {
+      display: flex;
+    }
+    .mem-notify-detail-lines {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #0F172A;
+    }
+    .mem-notify-actions-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      padding-top: 2px;
     }
 
      
@@ -10657,30 +10737,82 @@
     }
   }
 
-  function renderGenericLogBox(targetDomId, logString) {
-    const logBox = document.getElementById(targetDomId);
-    if (!logBox) return;
-    if (!logString || logString.trim() === '') {
-      logBox.innerHTML = '<div style="text-align:center; padding:12px; color:var(--text-muted); font-size:12px;">尚無修改紀錄</div>';
-      return;
-    }
-    const rawBlocks = logString.split(/(?=\[\d{4}\/\d{2}\/\d{2})/g).filter(b => b.trim() !== '');
-    logBox.innerHTML = rawBlocks.map(blk => {
-      const lines = blk.trim().split('\n').filter(l => l.trim() !== '');
-      const header = lines[0] || '';
-      const items = lines.slice(1);
-      return `
-        <div class="log-entry-card">
-          <div class="log-entry-header"><i class="ph ph-clock"></i> ${header}</div>
-          ${items.map(it => `<div class="log-entry-item">${it}</div>`).join('')}
-        </div>
-      `;
-    }).join('');
+  function parseLogBlockTimestampMs(blkStr) {
+    var m = String(blkStr || '').match(/\[(\d{4})[/-](\d{1,2})[/-](\d{1,2})[\s-](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+    if (!m) return 0;
+    return new Date(
+      Number(m[1]),
+      Number(m[2]) - 1,
+      Number(m[3]),
+      Number(m[4] || 0),
+      Number(m[5] || 0),
+      Number(m[6] || 0)
+    ).getTime();
   }
 
-  
-  
-  
+  function sortLogBlocksNewestFirst(rawBlocks) {
+    var decorated = [];
+    for (var i = 0; i < rawBlocks.length; i++) {
+      decorated.push({
+        text: rawBlocks[i],
+        idx: i,
+        ts: parseLogBlockTimestampMs(rawBlocks[i])
+      });
+    }
+    decorated.sort(function(a, b) {
+      if (b.ts !== a.ts) return b.ts - a.ts;
+      return b.idx - a.idx;
+    });
+    var sorted = [];
+    for (var j = 0; j < decorated.length; j++) {
+      sorted.push(decorated[j].text);
+    }
+    return sorted;
+  }
+
+  function renderGenericLogBox(targetDomId, logString) {
+    var logBox = document.getElementById(targetDomId);
+    if (!logBox) return;
+    logBox.innerHTML = '';
+    if (!logString || String(logString).trim() === '') {
+      var emptyDiv = document.createElement('div');
+      emptyDiv.style.cssText = 'text-align:center; padding:12px; color:var(--text-muted); font-size:12px;';
+      emptyDiv.textContent = '尚無修改紀錄';
+      logBox.appendChild(emptyDiv);
+      return;
+    }
+    var rawBlocks = String(logString).split(/(?=\[\d{4}\/\d{2}\/\d{2})/g).filter(function(b) { return b.trim() !== ''; });
+    var sortedBlocks = sortLogBlocksNewestFirst(rawBlocks);
+
+    for (var i = 0; i < sortedBlocks.length; i++) {
+      var lines = sortedBlocks[i].trim().split('\n').filter(function(l) { return l.trim() !== ''; });
+      var header = lines[0] || '';
+      var items = lines.slice(1);
+
+      var card = document.createElement('div');
+      card.className = 'log-entry-card';
+
+      var headerEl = document.createElement('div');
+      headerEl.className = 'log-entry-header';
+      var iconEl = document.createElement('i');
+      iconEl.className = 'ph ph-clock';
+      headerEl.appendChild(iconEl);
+      headerEl.appendChild(document.createTextNode(' ' + header));
+      card.appendChild(headerEl);
+
+      for (var j = 0; j < items.length; j++) {
+        var itemEl = document.createElement('div');
+        itemEl.className = 'log-entry-item';
+        itemEl.textContent = items[j];
+        card.appendChild(itemEl);
+      }
+      logBox.appendChild(card);
+    }
+  }
+
+  // ==============================
+  // 模組：商城上架圖片處理 (1:1白底處理、多圖陣列，支援逐張增刪)
+  // ==============================
   async function handleMallImageSelect(input) {
     let files = Array.from(input.files || []);
     if (files.length === 0) return;
@@ -10722,15 +10854,15 @@
     });
   }
 
-  
-  
-  
+  // ==========================================
+  // 通用圖片左右順序調換引擎 (調換後輸出試算表網址順序即連動調換)
+  // ==========================================
   function moveImageItem(type, index, direction) {
     let arr = type === 'inv' ? invImageStateArray : (type === 'mall' ? mallImageStateArray : logisticsImageStateArray);
     const newIndex = index + direction;
     if (newIndex < 0 || newIndex >= arr.length) return;
     
-    
+    // 交換陣列元素位置
     const temp = arr[index];
     arr[index] = arr[newIndex];
     arr[newIndex] = temp;
@@ -10748,9 +10880,9 @@
     triggerInstantImageSync('mall');
   }
 
-  
-  
-  
+  // ==========================================
+  // 全域照片拖曳引擎 (HTML5 Drag & Drop ＋ Touch 相容，0 秒極速換位)
+  // ==========================================
   let dragSourceType = null;
   let dragSourceIndex = null;
   let autoSaveTimerMap = { inv: null, mall: null, restock: null };
@@ -10793,16 +10925,16 @@
 
     let arr = (type === 'inv') ? invImageStateArray : ((type === 'mall') ? mallImageStateArray : restockImageStateArray);
     
-    
+    // 0 秒陣列切換位置：最左第一張，最右最後一張
     const moved = arr.splice(dragSourceIndex, 1)[0];
     arr.splice(targetIndex, 0, moved);
 
-    
+    // 0ms 立即重繪畫面
     if (type === 'inv') renderInvImages();
     else if (type === 'mall') renderMallImages();
     else if (type === 'restock') renderRestockImages();
 
-    
+    // 觸發 3 秒防抖後端自動回寫
     triggerImageOrderDebounceSave(type);
   }
 
@@ -10813,7 +10945,7 @@
     dragSourceIndex = null;
   }
 
-  
+  // 3 秒防抖自動回寫試算表
   function triggerImageOrderDebounceSave(type) {
     if (autoSaveTimerMap[type]) {
       clearTimeout(autoSaveTimerMap[type]);
@@ -10832,7 +10964,7 @@
       images = restockImageStateArray;
     }
 
-    
+    // 若非編輯既有商品（尚未建檔），只排前端順序，等點擊儲存時一次寫入
     if (!rowId) return;
 
     autoSaveTimerMap[type] = setTimeout(async () => {
@@ -10844,7 +10976,7 @@
         };
         const res = await apiCall('updateItemImageOrder', payload);
         if (res && res.status === 'success') {
-          
+          // 同步本地快取網址順序
           if (type === 'inv' && typeof inventoryCache !== 'undefined') {
             const idx = inventoryCache.findIndex(x => Number(x._rowId) === Number(rowId));
             if (idx !== -1 && res.data && res.data.imageUrl) {
@@ -11021,9 +11153,9 @@
     }
   }
 
-  
-  
-  
+  // ==============================
+  // 模組：進貨建檔圖片處理
+  // ==============================
   function handleInvImageSelect(input) {
     let files = Array.from(input.files || []);
     if (files.length === 0) return;
@@ -11064,7 +11196,7 @@
   }
 
   async function apiCall(action, payload = {}) {
-    
+    // 1. 優先採用 google.script.run 原生通訊
     if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run[action] === 'function') {
       try {
         const result = await new Promise((resolve, reject) => {
@@ -11074,12 +11206,12 @@
             [action](payload);
         });
         if (result && result.status === 'error') {
-          
+          // 後端已回傳明確錯誤訊息，直接透傳顯示
           throw new Error(result.data?.message || '後端執行失敗');
         }
         return result;
       } catch (gasErr) {
-        
+        // 如果是後端拋出的明確錯誤，直接向外拋出顯示給使用者
         if (gasErr && gasErr.message && (gasErr.message.includes('API') || gasErr.message.includes('辨識失敗') || gasErr.message.includes('金鑰'))) {
           throw gasErr;
         }
@@ -11216,7 +11348,7 @@
   }
 
   function renderInventoryList() {
-    // 重要防護：重繪列表前，務必將進貨表單搬回頂部安全插槽，避免被 innerHTML 覆寫銷毀
+    
     closeForm('inv');
 
     const kwElement = document.getElementById('filterKeyword');
@@ -12695,24 +12827,26 @@
   }
 
   function renderRestockHistory(item) {
-    const container = document.getElementById('restockHistoryList');
+    var container = document.getElementById('restockHistoryList');
     if (!container) return;
     container.innerHTML = '';
-
-    const eff = getEffectiveInvView(item);
-    const rawHistory = eff.invLog || '';
-    if (!rawHistory || rawHistory.trim() === '') {
+    var eff = getEffectiveInvView(item);
+    var rawHistory = eff.invLog || '';
+    if (!rawHistory || String(rawHistory).trim() === '') {
       container.innerHTML = '<div style="font-size:11px; color:#94A3B8; text-align:center; padding:8px 0;">尚無歷史入庫記錄</div>';
       return;
     }
-
-    const lines = rawHistory.split('\n').filter(l => l.trim() !== '');
-    lines.forEach(line => {
-      const d = document.createElement('div');
-      d.className = 'restock-history-entry';
-      d.textContent = line;
-      container.appendChild(d);
-    });
+    var rawBlocks = String(rawHistory).split(/(?=\[\d{4}\/\d{2}\/\d{2})/g).filter(function(b) { return b.trim() !== ''; });
+    var sortedBlocks = sortLogBlocksNewestFirst(rawBlocks);
+    for (var i = 0; i < sortedBlocks.length; i++) {
+      var lines = sortedBlocks[i].trim().split('\n').filter(function(l) { return l.trim() !== ''; });
+      for (var j = 0; j < lines.length; j++) {
+        var d = document.createElement('div');
+        d.className = 'restock-history-entry';
+        d.textContent = lines[j];
+        container.appendChild(d);
+      }
+    }
   }
 
   // 二階段原位內聯確認刪除 (替代 window.confirm，徹底免除阻斷彈窗)
@@ -16276,26 +16410,8 @@ ${loginGuideText}
       // 3. 渲染商品清單（預設純檢視・支援解鎖增刪改）
       renderOrderItemsInForm();
 
-      // 4. 渲染後台修改日誌（AH 欄：手機與電腦均以垂直卡片單行換行顯示，絕不擠壓）
-      const logView = document.getElementById('orderFormLogView');
-      if (logView) {
-        if (!order.orderLog || order.orderLog.trim() === '') {
-          logView.innerHTML = '<div style="text-align:center; padding:12px; color:var(--text-muted); font-size:12px;">尚無後台更新紀錄</div>';
-        } else {
-          const rawBlocks = order.orderLog.split(/(?=\[\d{4}\/\d{2}\/\d{2})/g).filter(b => b.trim() !== '');
-          logView.innerHTML = rawBlocks.map(blk => {
-            const lines = blk.trim().split('\n').filter(l => l.trim() !== '');
-            const header = lines[0] || '';
-            const items = lines.slice(1);
-            return `
-              <div class="log-entry-card">
-                <div class="log-entry-header"><i class="ph ph-clock"></i> ${header}</div>
-                ${items.map(it => `<div class="log-entry-item">${it}</div>`).join('')}
-              </div>
-            `;
-          }).join('');
-        }
-      }
+      // 4. 渲染後台修改日誌（AH 欄：依時間近到遠由上至下排列）
+      renderGenericLogBox('orderFormLogView', order.orderLog || '');
     }
 
     if (slot) {
@@ -21603,7 +21719,15 @@ ${loginGuideText}
         applyTabVisibilityAndPermissions();
         renderPendingAuditNoticeBanner();
         renderDistributorSelfProfile();
-
+        var secProfileEl = document.getElementById('secDistSelfProfile');
+        var iconProfileEl = document.getElementById('iconSecDistSelfProfile');
+        if (secProfileEl) {
+          secProfileEl.classList.remove('open');
+          secProfileEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        if (iconProfileEl) {
+          iconProfileEl.className = 'ph ph-caret-down';
+        }
         if (tip) {
           tip.innerHTML = isResubmittingSupplement
             ? '<span style="color:var(--success); font-weight:700;"><i class="ph ph-check-circle"></i> 已轉審核中</span>'
@@ -22165,11 +22289,29 @@ ${loginGuideText}
     return unreadList.sort((a, b) => b.timestampMs - a.timestampMs);
   }
 
+  function buildConciseBellSummary(rawText) {
+    var clean = String(rawText || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return '資料有新異動，點擊前往檢視';
+    // 過濾掉冗長信件正文，只保留核心重點摘要
+    clean = clean.replace(/補件內容摘要[：:].*$/, '已寄出補件通知信');
+    clean = clean.replace(/通知內容摘要[：:].*$/, '已寄出資格開通通知信');
+    var firstPart = clean.split(' · ')[0].replace(/^[·•]\s*/, '').trim();
+    if (firstPart.length > 34) {
+      firstPart = firstPart.slice(0, 34) + '...';
+    }
+    return firstPart || '點擊前往檢視詳細變更';
+  }
+
   function updateMemberBellNotifications() {
-    const badge = document.getElementById('memBellBadge');
-    const countText = document.getElementById('memNotifyCountText');
-    const listEl = document.getElementById('memNotificationList');
-    const unread = getUnreadMemberNotifications();
+    var badge = document.getElementById('memBellBadge');
+    var countText = document.getElementById('memNotifyCountText');
+    var listEl = document.getElementById('memNotificationList');
+    var unread = getUnreadMemberNotifications();
+
+    // 嚴格確保時間近到遠排序（最新在最上面）
+    unread.sort(function(a, b) {
+      return Number(b.timestampMs || 0) - Number(a.timestampMs || 0);
+    });
 
     if (badge) {
       if (unread.length > 0) {
@@ -22180,36 +22322,94 @@ ${loginGuideText}
       }
     }
     if (countText) {
-      countText.innerText = `${unread.length} 筆`;
+      countText.innerText = unread.length + ' 筆';
     }
-    if (listEl) {
-      if (unread.length === 0) {
-        listEl.innerHTML = '<div style="padding:20px; text-align:center; font-size:12px; color:var(--text-muted);">目前無未讀更新通知</div>';
-      } else {
-        const esc = (s) => String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
-        listEl.innerHTML = unread.map(n => {
-          const isResubmit = String(n.summary || '').includes('完成補件並送出審核');
-          const clickAttr = n.kind === 'delete'
-            ? `onClickDeleteMemberNotification('${n.eventId}')`
-            : `onClickMemberNotification(${n._rowId})`;
-          let badgeTag = '';
+    if (!listEl) return;
+
+    listEl.innerHTML = '';
+    if (unread.length === 0) {
+      var emptyBox = document.createElement('div');
+      emptyBox.style.cssText = 'padding:22px 16px; text-align:center; font-size:12.5px; color:var(--text-muted);';
+      emptyBox.textContent = '目前無未讀更新通知';
+      listEl.appendChild(emptyBox);
+      return;
+    }
+
+    for (var i = 0; i < unread.length; i++) {
+      (function(n) {
+        var rawSummary = String(n.summary || '').trim();
+        var isResubmit = rawSummary.indexOf('完成補件並送出審核') !== -1 || rawSummary.indexOf('申請經銷身分變更') !== -1;
+        var badgeLabel = '資料更新';
+        var badgeBg = '#EFF6FF';
+        var badgeColor = '#2C5282';
+        var badgeBorder = '#BFDBFE';
+
+        if (n.kind === 'delete') {
+          badgeLabel = '刪除紀錄';
+          badgeBg = '#FEF2F2';
+          badgeColor = '#DC2626';
+          badgeBorder = '#FECACA';
+        } else if (isResubmit) {
+          badgeLabel = '送出審核';
+          badgeBg = '#EFF6FF';
+          badgeColor = '#2563EB';
+          badgeBorder = '#BFDBFE';
+        } else if (rawSummary.indexOf('寄發補件通知信') !== -1) {
+          badgeLabel = '補件通知';
+          badgeBg = '#FFFBEB';
+          badgeColor = '#D97706';
+          badgeBorder = '#FDE68A';
+        } else if (rawSummary.indexOf('新經銷商資料建檔') !== -1 || rawSummary.indexOf('新會員註冊建檔') !== -1) {
+          badgeLabel = '新註冊';
+          badgeBg = '#ECFDF5';
+          badgeColor = '#059669';
+          badgeBorder = '#A7F3D0';
+        }
+
+        var card = document.createElement('div');
+        card.className = 'mem-notify-item';
+        card.style.cssText = 'background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:5px; cursor:pointer; overflow:hidden;';
+        card.onclick = function() {
           if (n.kind === 'delete') {
-            badgeTag = `<span style="font-size:10px; background:#FEF2F2; color:#EF4444; border:1px solid #FECACA; padding:1px 5px; border-radius:4px; margin-right:4px;">刪除</span>`;
-          } else if (isResubmit) {
-            badgeTag = `<span style="font-size:10px; background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; padding:1px 5px; border-radius:4px; margin-right:4px; font-weight:800;">轉審核</span>`;
+            onClickDeleteMemberNotification(n.eventId);
+          } else {
+            onClickMemberNotification(n._rowId);
           }
-          return `
-            <div class="mem-notify-item" onclick="${clickAttr}" style="${isResubmit ? 'background:#F8FAFC; border-left:3px solid #2563EB;' : ''}">
-              <div class="mem-notify-item-top">
-                <span>${badgeTag}${esc(n.memberId)} ${esc(n.memberName)}</span>
-                <span class="mem-notify-item-time">${esc(n.timeStr)}</span>
-              </div>
-              <div class="mem-notify-item-who">操作者：${esc(n.actor)}</div>
-              <div class="mem-notify-item-desc">${esc(n.summary)}</div>
-            </div>
-          `;
-        }).join('');
-      }
+        };
+
+        var topRow = document.createElement('div');
+        topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; min-width:0;';
+
+        var leftInfo = document.createElement('div');
+        leftInfo.style.cssText = 'display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; flex:1;';
+
+        var tagSpan = document.createElement('span');
+        tagSpan.style.cssText = 'font-size:10.5px; background:' + badgeBg + '; color:' + badgeColor + '; border:1px solid ' + badgeBorder + '; padding:1px 6px; border-radius:5px; font-weight:800; flex-shrink:0;';
+        tagSpan.textContent = badgeLabel;
+
+        var nameSpan = document.createElement('span');
+        nameSpan.style.cssText = 'font-size:12.5px; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+        nameSpan.textContent = (n.memberId || '') + ' ' + (n.memberName || '');
+
+        leftInfo.appendChild(tagSpan);
+        leftInfo.appendChild(nameSpan);
+
+        var timeSpan = document.createElement('span');
+        timeSpan.className = 'mem-notify-item-time';
+        timeSpan.style.cssText = 'font-size:10.5px; font-family:monospace; color:var(--accent); flex-shrink:0;';
+        timeSpan.textContent = n.timeStr || '';
+
+        topRow.appendChild(leftInfo);
+        topRow.appendChild(timeSpan);
+
+        var summaryLine = document.createElement('div');
+        summaryLine.style.cssText = 'font-size:12px; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.45;';
+        summaryLine.textContent = buildConciseBellSummary(rawSummary);
+
+        card.appendChild(topRow);
+        card.appendChild(summaryLine);
+        listEl.appendChild(card);
+      })(unread[i]);
     }
   }
 
@@ -23435,51 +23635,106 @@ ${loginGuideText}
     }
   }
 
-  // 經銷頁小鈴鐺：整合「總部補件通知（K欄）」與「總部撥款紀錄（AD欄）」
+  function getDistReadNoticeKeysMap(myId) {
+    try {
+      var raw = localStorage.getItem('YCH_DIST_READ_KEYS_' + myId) || '{}';
+      var obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function markSingleDistNoticeRead(myId, noticeKey) {
+    if (!myId || !noticeKey) return;
+    var map = getDistReadNoticeKeysMap(myId);
+    if (!map[noticeKey]) {
+      map[noticeKey] = true;
+      try {
+        localStorage.setItem('YCH_DIST_READ_KEYS_' + myId, JSON.stringify(map));
+      } catch (e) {}
+    }
+  }
+
   function getDistSupplementNoticesFromKLog(memLogStr) {
     if (!memLogStr) return [];
-    const blocks = String(memLogStr).split(/(?=\[\d{4}\/\d{2}\/\d{2})/g).filter(b => b.trim() !== '');
-    const notices = [];
-    blocks.forEach(blk => {
-      if (!blk.includes('寄發補件通知信')) return;
-      const lines = blk.trim().split('\n').map(l => l.trim()).filter(Boolean);
-      const header = lines[0] || '';
-      const timeMatch = header.match(/\[([^\]]+)\]/);
-      const timestamp = timeMatch ? timeMatch[1].split('|')[0].trim() : '';
-      const detail = lines.slice(1).join(' ｜ ');
+    var blocks = String(memLogStr).split(/(?=\[\d{4}\/\d{2}\/\d{2})/g).filter(function(b) { return b.trim() !== ''; });
+    var notices = [];
+    for (var i = 0; i < blocks.length; i++) {
+      var blk = blocks[i];
+      var isSupp = blk.indexOf('寄發補件通知信') !== -1;
+      var isWelcome = blk.indexOf('寄發經銷商資格開通恭喜通知信') !== -1;
+      if (!isSupp && !isWelcome) continue;
+
+      var lines = blk.trim().split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+      var header = lines[0] || '';
+      var timeMatch = header.match(/\[([^\]]+)\]/);
+      var timestamp = timeMatch ? timeMatch[1].split('|')[0].trim() : '';
+
+      // 萃取精煉重點摘要，絕不將整封長信塞入小鈴鐺造成溢出
+      var shortSummary = isSupp
+        ? '請展開個人檔案核對並補齊缺漏資料'
+        : '經銷商資格已審核通過開通';
+      for (var j = 1; j < lines.length; j++) {
+        if (lines[j].indexOf('狀態變更') !== -1) {
+          shortSummary = lines[j].replace(/^[·•]\s*/, '').trim();
+          break;
+        }
+      }
+
       notices.push({
+        noticeKey: (isSupp ? 'SUPP_' : 'WEL_') + timestamp + '_' + i,
         type: 'supplement',
-        action: '總部補件通知',
+        action: isSupp ? '總部補件通知' : '資格開通通知',
         timestamp: timestamp,
-        detail: detail
+        timestampMs: parseLogBlockTimestampMs('[' + timestamp + ']'),
+        detail: shortSummary
       });
+    }
+    return notices;
+  }
+
+  function collectAllDistBellNotices(myId, meObj) {
+    var suppNotices = getDistSupplementNoticesFromKLog(meObj.memLog || '');
+    var rawPayouts = parseDistPayoutLogEntries(meObj.payoutLog || '');
+    var payoutEntries = [];
+    for (var i = 0; i < rawPayouts.length; i++) {
+      var p = rawPayouts[i];
+      var cleanDetail = String(p.detail || '').replace(/\s+/g, ' ').trim();
+      if (cleanDetail.length > 34) cleanDetail = cleanDetail.slice(0, 34) + '...';
+      payoutEntries.push({
+        noticeKey: 'PAY_' + (p.timestamp || '') + '_' + i,
+        type: 'payout',
+        action: p.action || '總部撥款紀錄',
+        isCancel: Boolean(p.isCancel),
+        timestamp: p.timestamp || '',
+        timestampMs: parseLogBlockTimestampMs('[' + (p.timestamp || '') + ']'),
+        detail: cleanDetail
+      });
+    }
+    var merged = suppNotices.concat(payoutEntries);
+    // 嚴格時間近到遠排序（最新在最上面）
+    merged.sort(function(a, b) {
+      return Number(b.timestampMs || 0) - Number(a.timestampMs || 0);
     });
-    return notices.reverse();
+    return merged;
   }
 
   function updateDistPayoutBellUI() {
-    const session = getActiveDistributorSession() || {};
-    const myId = String(session.memberId || '').trim();
-    const me = (memberCache || []).find(m => String(m.memberId || '').trim() === myId) || session;
+    var session = getActiveDistributorSession() || {};
+    var myId = String(session.memberId || '').trim();
+    var me = (memberCache || []).find(function(m) { return String(m.memberId || '').trim() === myId; }) || session;
+    var allNotices = collectAllDistBellNotices(myId, me);
+    var readMap = getDistReadNoticeKeysMap(myId);
 
-    const suppNotices = getDistSupplementNoticesFromKLog(me.memLog || '');
-    const payoutEntries = parseDistPayoutLogEntries(me.payoutLog || '').map(e => ({
-      type: 'payout',
-      action: e.action,
-      isCancel: e.isCancel,
-      timestamp: e.timestamp,
-      detail: e.detail
-    }));
+    var unreadCount = 0;
+    for (var i = 0; i < allNotices.length; i++) {
+      if (!readMap[allNotices[i].noticeKey]) unreadCount++;
+    }
 
-    const allNotices = suppNotices.concat(payoutEntries);
-
-    const readKey = `YCH_DIST_PAYOUT_READ_${myId}`;
-    const lastReadCount = Number(localStorage.getItem(readKey) || 0);
-    const unreadCount = Math.max(0, allNotices.length - lastReadCount);
-
-    const badge = document.getElementById('distPayoutBellBadge');
-    const countText = document.getElementById('distPayoutNotifyCountText');
-    const listEl = document.getElementById('distPayoutNotifyList');
+    var badge = document.getElementById('distPayoutBellBadge');
+    var countText = document.getElementById('distPayoutNotifyCountText');
+    var listEl = document.getElementById('distPayoutNotifyList');
 
     if (badge) {
       if (unreadCount > 0) {
@@ -23489,42 +23744,76 @@ ${loginGuideText}
         badge.style.display = 'none';
       }
     }
-    if (countText) countText.innerText = `${allNotices.length} 筆`;
-    if (listEl) {
-      if (allNotices.length === 0) {
-        listEl.innerHTML = '<div style="padding:18px; text-align:center; font-size:12px; color:var(--text-muted);">目前無總部通知紀錄</div>';
-      } else {
-        listEl.innerHTML = allNotices.map(e => {
-          if (e.type === 'supplement') {
-            return `
-              <div class="mem-notify-item" onclick="openDistSelfProfileForSupplement()" style="background:#EFF6FF;">
-                <div class="mem-notify-item-top">
-                  <span style="color:#2563EB; font-weight:800;">${e.action}</span>
-                  <span class="mem-notify-item-time">${e.timestamp}</span>
-                </div>
-                <div class="mem-notify-item-desc" style="color:#1E3A8A;">${e.detail}</div>
-              </div>
-            `;
+    if (countText) {
+      countText.innerText = unreadCount + ' 筆未讀';
+    }
+    if (!listEl) return;
+
+    listEl.innerHTML = '';
+    if (allNotices.length === 0) {
+      var emptyDiv = document.createElement('div');
+      emptyDiv.style.cssText = 'padding:22px 16px; text-align:center; font-size:12.5px; color:var(--text-muted);';
+      emptyDiv.textContent = '目前無總部通知紀錄';
+      listEl.appendChild(emptyDiv);
+      return;
+    }
+
+    for (var k = 0; k < allNotices.length; k++) {
+      (function(item) {
+        var isRead = Boolean(readMap[item.noticeKey]);
+        var isSupp = (item.type === 'supplement');
+        var badgeBg = isSupp ? '#EFF6FF' : (item.isCancel ? '#FEF2F2' : '#ECFDF5');
+        var badgeColor = isSupp ? '#2563EB' : (item.isCancel ? '#DC2626' : '#059669');
+        var badgeBorder = isSupp ? '#BFDBFE' : (item.isCancel ? '#FECACA' : '#A7F3D0');
+
+        var card = document.createElement('div');
+        card.className = 'mem-notify-item';
+        card.style.cssText = 'background:' + (isRead ? '#FAFBFD' : '#FFFFFF') + '; border:1px solid ' + (isRead ? '#E2E8F0' : '#90BEE0') + '; border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:5px; cursor:pointer; opacity:' + (isRead ? '0.72' : '1') + '; overflow:hidden;';
+
+        card.onclick = function() {
+          markSingleDistNoticeRead(myId, item.noticeKey);
+          updateDistPayoutBellUI();
+          if (isSupp) {
+            openDistSelfProfileForSupplement(item.noticeKey);
           }
-          return `
-            <div class="mem-notify-item" style="cursor:default;">
-              <div class="mem-notify-item-top">
-                <span style="color:${e.isCancel ? 'var(--danger)' : '#059669'};">${e.action}</span>
-                <span class="mem-notify-item-time">${e.timestamp}</span>
-              </div>
-              <div class="mem-notify-item-desc">${e.detail}</div>
-            </div>
-          `;
-        }).join('');
-      }
+        };
+
+        var topRow = document.createElement('div');
+        topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; min-width:0;';
+
+        var titleSpan = document.createElement('span');
+        titleSpan.style.cssText = 'font-size:11px; background:' + badgeBg + '; color:' + badgeColor + '; border:1px solid ' + badgeBorder + '; padding:1px 7px; border-radius:5px; font-weight:800; white-space:nowrap;';
+        titleSpan.textContent = item.action;
+
+        var timeSpan = document.createElement('span');
+        timeSpan.style.cssText = 'font-size:10.5px; font-family:monospace; color:var(--accent); white-space:nowrap; flex-shrink:0;';
+        timeSpan.textContent = item.timestamp;
+
+        topRow.appendChild(titleSpan);
+        topRow.appendChild(timeSpan);
+
+        var descDiv = document.createElement('div');
+        descDiv.style.cssText = 'font-size:12px; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.45;';
+        descDiv.textContent = item.detail;
+
+        card.appendChild(topRow);
+        card.appendChild(descDiv);
+        listEl.appendChild(card);
+      })(allNotices[k]);
     }
   }
 
-  function openDistSelfProfileForSupplement() {
-    const dropdown = document.getElementById('distPayoutNotifyDropdown');
+  function openDistSelfProfileForSupplement(noticeKey) {
+    var session = getActiveDistributorSession() || {};
+    var myId = String(session.memberId || '').trim();
+    if (noticeKey) {
+      markSingleDistNoticeRead(myId, noticeKey);
+      updateDistPayoutBellUI();
+    }
+    var dropdown = document.getElementById('distPayoutNotifyDropdown');
     if (dropdown) dropdown.classList.remove('active');
-    const secProfile = document.getElementById('secDistSelfProfile');
-    const iconProfile = document.getElementById('iconSecDistSelfProfile');
+    var secProfile = document.getElementById('secDistSelfProfile');
+    var iconProfile = document.getElementById('iconSecDistSelfProfile');
     if (secProfile) {
       secProfile.classList.add('open');
       secProfile.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -23534,7 +23823,7 @@ ${loginGuideText}
 
   function toggleDistPayoutBellDropdown(e) {
     if (e) e.stopPropagation();
-    const dropdown = document.getElementById('distPayoutNotifyDropdown');
+    var dropdown = document.getElementById('distPayoutNotifyDropdown');
     if (!dropdown) return;
     updateDistPayoutBellUI();
     dropdown.classList.toggle('active');
@@ -23542,12 +23831,13 @@ ${loginGuideText}
 
   function markAllDistPayoutNotificationsRead(e) {
     if (e) e.stopPropagation();
-    const session = getActiveDistributorSession() || {};
-    const myId = String(session.memberId || '').trim();
-    const me = (memberCache || []).find(m => String(m.memberId || '').trim() === myId) || session;
-    const suppCount = getDistSupplementNoticesFromKLog(me.memLog || '').length;
-    const payoutCount = parseDistPayoutLogEntries(me.payoutLog || '').length;
-    localStorage.setItem(`YCH_DIST_PAYOUT_READ_${myId}`, String(suppCount + payoutCount));
+    var session = getActiveDistributorSession() || {};
+    var myId = String(session.memberId || '').trim();
+    var me = (memberCache || []).find(function(m) { return String(m.memberId || '').trim() === myId; }) || session;
+    var allNotices = collectAllDistBellNotices(myId, me);
+    for (var i = 0; i < allNotices.length; i++) {
+      markSingleDistNoticeRead(myId, allNotices[i].noticeKey);
+    }
     updateDistPayoutBellUI();
     showToast('已將通知全標為已讀');
   }
