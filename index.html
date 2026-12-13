@@ -7336,6 +7336,24 @@
   const GAS_WEB_URL = "https://script.google.com/macros/s/AKfycbwMlIHng3Un9fdRjGn6Ty9dMJ2ngSW7BCpsIlTdrm2yvnZHRj9l60jBhTWDOCzYnoHu/exec";
   const GAS_API_URL = GAS_WEB_URL;
 
+  function stripBankCodeBracketsUI(val) {
+    return String(val || '').trim().replace(/^[（(]+|[）)]+$/g, '').trim();
+  }
+
+  function formatBankCodeForSheetUI(val) {
+    const clean = stripBankCodeBracketsUI(val);
+    return clean ? ('（' + clean + '）') : '';
+  }
+
+  function stripBankAccountBracketsUI(val) {
+    return String(val || '').trim().replace(/^[【\[]+|[】\]]+$/g, '').trim();
+  }
+
+  function formatBankAccountForSheetUI(val) {
+    const clean = stripBankAccountBracketsUI(val);
+    return clean ? ('【' + clean + '】') : '';
+  }
+
   
   
   
@@ -10227,8 +10245,8 @@
       companyTitle: (document.getElementById('regCompanyTitle')?.value || '').trim(),
       companyTaxId: (document.getElementById('regCompanyTaxId')?.value || '').trim(),
       companyOwner: (document.getElementById('regCompanyOwner')?.value || '').trim(),
-      bankCode: (document.getElementById('regBankCode')?.value || '').trim(),
-      bankAccount: (document.getElementById('regBankAccount')?.value || '').trim(),
+      bankCode: formatBankCodeForSheetUI((document.getElementById('regBankCode')?.value || '').trim()),
+      bankAccount: formatBankAccountForSheetUI((document.getElementById('regBankAccount')?.value || '').trim()),
       referrerId: referrerId,
       distId: distId,
       contractSigned: true,
@@ -16366,8 +16384,8 @@
     if (compTitleEl) compTitleEl.value = item.companyTitle || '';
     if (compTaxEl) compTaxEl.value = item.companyTaxId || '';
     if (compOwnerEl) compOwnerEl.value = item.companyOwner || '';
-    if (bankCodeEl) bankCodeEl.value = item.bankCode || '';
-    if (bankAccEl) bankAccEl.value = item.bankAccount || '';
+    if (bankCodeEl) bankCodeEl.value = stripBankCodeBracketsUI(item.bankCode);
+    if (bankAccEl) bankAccEl.value = stripBankAccountBracketsUI(item.bankAccount);
 
     [idTypeEl, idNumEl, addrEl, compTitleEl, compTaxEl, compOwnerEl, bankCodeEl, bankAccEl].forEach(function(el) {
       if (!el) return;
@@ -16830,8 +16848,8 @@ ${loginGuideText}
       payload.companyTitle = (document.getElementById('hqAuditCompanyTitle')?.value || '').trim();
       payload.companyTaxId = (document.getElementById('hqAuditCompanyTaxId')?.value || '').trim();
       payload.companyOwner = (document.getElementById('hqAuditCompanyOwner')?.value || '').trim();
-      payload.bankCode = (document.getElementById('hqAuditBankCode')?.value || '').trim();
-      payload.bankAccount = (document.getElementById('hqAuditBankAccount')?.value || '').trim();
+      payload.bankCode = formatBankCodeForSheetUI((document.getElementById('hqAuditBankCode')?.value || '').trim());
+      payload.bankAccount = formatBankAccountForSheetUI((document.getElementById('hqAuditBankAccount')?.value || '').trim());
       payload.firstPurchaseAmount = (document.getElementById('hqAuditFirstPurchaseAmt')?.value || '300000').trim();
       payload.isThresholdMet = (document.getElementById('hqAuditThresholdMet')?.value || '是').trim();
       payload.idCardImages = hqAuditIdCardWorkingArray || [];
@@ -21266,9 +21284,9 @@ ${loginGuideText}
     setEditableVal('distSelfAddress', me.address);
     setEditableVal('distSelfBirthday', me.birthday);
 
-    // 回填銀行代碼與銀行帳號
-    setEditableVal('distSelfBankCode', me.bankCode || '');
-    setEditableVal('distSelfBankAccount', me.bankAccount || '');
+    // 回填銀行代碼與銀行帳號（輸入框還原純數字保留前導 0，寫入試算表時自動加（）與【】）
+    setEditableVal('distSelfBankCode', stripBankCodeBracketsUI(me.bankCode));
+    setEditableVal('distSelfBankAccount', stripBankAccountBracketsUI(me.bankAccount));
 
     // 回填存摺照片預覽
     renderDistSelfBankPhotos(me.bankUrl || '');
@@ -23047,8 +23065,8 @@ ${loginGuideText}
       setIfIdle('distSelfCompanyTitle', d.companyTitle);
       setIfIdle('distSelfCompanyTaxId', d.companyTaxId);
       setIfIdle('distSelfCompanyOwner', d.companyOwner);
-      setIfIdle('distSelfBankCode', d.bankCode);
-      setIfIdle('distSelfBankAccount', d.bankAccount);
+      setIfIdle('distSelfBankCode', stripBankCodeBracketsUI(d.bankCode));
+      setIfIdle('distSelfBankAccount', stripBankAccountBracketsUI(d.bankAccount));
 
       const headerNameEl = document.getElementById('lblDistSelfHeaderName');
       if (headerNameEl && d.memberName) headerNameEl.innerText = d.memberName;
@@ -23156,8 +23174,8 @@ ${loginGuideText}
       companyTitle: nextIdentityType === '公司' ? (document.getElementById('distSelfCompanyTitle')?.value || '').trim() : '',
       companyTaxId: nextIdentityType === '公司' ? (document.getElementById('distSelfCompanyTaxId')?.value || '').trim() : '',
       companyOwner: nextIdentityType === '公司' ? (document.getElementById('distSelfCompanyOwner')?.value || '').trim() : '',
-      bankCode: (document.getElementById('distSelfBankCode')?.value || '').trim(),
-      bankAccount: (document.getElementById('distSelfBankAccount')?.value || '').trim(),
+      bankCode: formatBankCodeForSheetUI((document.getElementById('distSelfBankCode')?.value || '').trim()),
+      bankAccount: formatBankAccountForSheetUI((document.getElementById('distSelfBankAccount')?.value || '').trim()),
       idCardImages: distSelfIdCardWorkingArray || [],
       licenseImages: nextIdentityType === '公司' ? (distSelfLicenseWorkingArray || []) : [],
       bankImages: distSelfBankImagesWorkingArray || [],
