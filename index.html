@@ -7332,6 +7332,9 @@
   <img id="imageModalImg" src="" alt="原尺寸預覽" onclick="event.stopPropagation()">
 </div>
 
+
+<script id="gasServerBootstrapData" type="application/json"><?!= getBootstrapPayloadJson() ?></script>
+
 <script>
   const GAS_WEB_URL = "https://script.google.com/macros/s/AKfycbwMlIHng3Un9fdRjGn6Ty9dMJ2ngSW7BCpsIlTdrm2yvnZHRj9l60jBhTWDOCzYnoHu/exec";
   const GAS_API_URL = GAS_WEB_URL;
@@ -10873,18 +10876,280 @@
   let activeScanOrderId = null;
   let activeScanItemIdx = null;
 
+  const APP_SWR_BOOTSTRAP_KEY = 'YCH_APP_SWR_BOOTSTRAP_V1';
+
+  function applyBootstrapBundleToCaches(bundleData) {
+    if (!bundleData || typeof bundleData !== 'object') return false;
+    let applied = false;
+
+    if (bundleData.productFee && typeof bundleData.productFee === 'object') {
+      if (Array.isArray(bundleData.productFee.uniqueNames)) {
+        productFeeNamesCache = bundleData.productFee.uniqueNames;
+      }
+      if (bundleData.productFee.twPriceMap && typeof bundleData.productFee.twPriceMap === 'object') {
+        productFeeTwPriceMap = bundleData.productFee.twPriceMap;
+      }
+      applied = true;
+    }
+    if (Array.isArray(bundleData.inventory)) {
+      inventoryCache = bundleData.inventory;
+      isInventoryLoaded = true;
+      applied = true;
+    }
+    if (Array.isArray(bundleData.mall)) {
+      mallCache = bundleData.mall;
+      isMallLoaded = true;
+      applied = true;
+    }
+    if (Array.isArray(bundleData.members)) {
+      memberCache = bundleData.members;
+      isMemberLoaded = true;
+      applied = true;
+    }
+    if (Array.isArray(bundleData.orders)) {
+      orderCache = bundleData.orders;
+      isOrderLoaded = true;
+      applied = true;
+    }
+    if (Array.isArray(bundleData.logistics)) {
+      logisticsCache = bundleData.logistics;
+      isLogisticsLoaded = true;
+      applied = true;
+    }
+    return applied;
+  }
+
+  function saveAppBootstrapSnapshot() {
+    try {
+      const snapshot = {
+        savedAt: Date.now(),
+        productFee: {
+          uniqueNames: Array.isArray(productFeeNamesCache) ? productFeeNamesCache : [],
+          twPriceMap: productFeeTwPriceMap || {}
+        },
+        inventory: Array.isArray(inventoryCache) ? inventoryCache : [],
+        mall: Array.isArray(mallCache) ? mallCache : [],
+        members: Array.isArray(memberCache) ? memberCache : [],
+        orders: Array.isArray(orderCache) ? orderCache : [],
+        logistics: Array.isArray(logisticsCache) ? logisticsCache : []
+      };
+      localStorage.setItem(APP_SWR_BOOTSTRAP_KEY, JSON.stringify(snapshot));
+    } catch (e) {}
+  }
+
+  function hydrateAllCachesZeroLatency() {
+    let hydratedFromServer = false;
+    try {
+      const tag = document.getElementById('gasServerBootstrapData');
+      const raw = tag ? String(tag.textContent || '').trim() : '';
+      if (raw && raw.startsWith('{')) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.status === 'success' && parsed.data) {
+          hydratedFromServer = applyBootstrapBundleToCaches(parsed.data);
+          if (hydratedFromServer) {
+            saveAppBootstrapSnapshot();
+          }
+        }
+      }
+    } catch (e) {}
+
+    if (!hydratedFromServer) {
+      try {
+        const localRaw = localStorage.getItem(APP_SWR_BOOTSTRAP_KEY);
+        if (localRaw) {
+          const localParsed = JSON.parse(localRaw);
+          if (localParsed && typeof localParsed === 'object') {
+            applyBootstrapBundleToCaches(localParsed);
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (typeof syncProductNameDropdownUI === 'function') syncProductNameDropdownUI();
+    if (typeof syncInventorySelectUI === 'function') syncInventorySelectUI();
+    if (typeof syncMallShelfSelectUI === 'function') syncMallShelfSelectUI();
+  }
+
+  function isAnyEditorFormCurrentlyOpen() {
+    const formIds = [
+      'addFormContainer',
+      'mallAddFormContainer',
+      'memAddFormContainer',
+      'orderAddFormContainer',
+      'logisticsAddFormContainer',
+      'tab8AddHqForm'
+    ];
+    for (let i = 0; i < formIds.length; i++) {
+      const el = document.getElementById(formIds[i]);
+      if (el && el.style.display !== 'none' && el.style.display !== '') return true;
+    }
+    return false;
+  }
+
+  function refreshCurrentVisibleTabSilently() {
+    const curSession = getActiveDistributorSession();
+    if (curSession && curSession.memberId && Array.isArray(memberCache) && memberCache.length > 0) {
+      const me = memberCache.find(function(m) {
+        return String(m.memberId || '').trim() === String(curSession.memberId || '').trim();
+      });
+      if (me) {
+        if (me.status) curSession.status = me.status;
+        if (me.permissions) {
+          try {
+            const pObj = (typeof me.permissions === 'string') ? JSON.parse(me.permissions) : me.permissions;
+            if (pObj && typeof pObj === 'object') curSession.permissions = pObj;
+          } catch (e) {}
+        }
+        localStorage.setItem('YCH_DISTRIBUTOR_SESSION', JSON.stringify(curSession));
+      }
+    }
+
+    if (typeof renderCompanyDistributorSwitcher === 'function') renderCompanyDistributorSwitcher();
+    if (typeof renderPendingAuditNoticeBanner === 'function') renderPendingAuditNoticeBanner();
+    if (typeof applyTabVisibilityAndPermissions === 'function') applyTabVisibilityAndPermissions();
+    if (typeof syncProductNameDropdownUI === 'function') syncProductNameDropdownUI();
+    if (typeof syncInventorySelectUI === 'function') syncInventorySelectUI();
+    if (typeof syncMallShelfSelectUI === 'function') syncMallShelfSelectUI();
+
+    if (isAnyEditorFormCurrentlyOpen()) return;
+
+    const activeTab = document.querySelector('.tab-content.active');
+    const activeId = activeTab ? activeTab.id : '';
+    if (activeId === 'tab1') {
+      renderInventoryList();
+    } else if (activeId === 'tab2') {
+      renderMallList();
+    } else if (activeId === 'tab3') {
+      renderMemberList();
+    } else if (activeId === 'tab4') {
+      renderOrderList();
+    } else if (activeId === 'tab5') {
+      renderLogisticsPendingBoard();
+      renderLogisticsList();
+    } else if (activeId === 'tab6') {
+      initDashboardDatePickers();
+      computeAndRenderDashboard();
+    } else if (activeId === 'tab7') {
+      renderDistributorGenealogy();
+      if (typeof updateDistPayoutBellUI === 'function') updateDistPayoutBellUI();
+      applyDistCustomDateFilter();
+    } else if (activeId === 'tab8') {
+      renderTab8List();
+    } else if (activeId === 'tab9') {
+      renderTab9PayoutList();
+    }
+  }
+
+  let isGlobalPulseRunning = false;
+  let globalSyncPulseTimer = null;
+  let hasDeferredVisualRefresh = false;
+
+  async function reconcileBootstrapDataSilently(forceFresh) {
+    try {
+      const res = await apiCall('getBootstrapAllData', { forceFresh: Boolean(forceFresh) });
+      if (res && res.status === 'success' && res.data) {
+        if (res.data.rev) currentGlobalSyncRev = String(res.data.rev);
+        if (res.data.sig) currentGlobalSyncSig = String(res.data.sig);
+        applyBootstrapBundleToCaches(res.data);
+        saveAppBootstrapSnapshot();
+        refreshCurrentVisibleTabSilently();
+      }
+    } catch (e) {}
+  }
+
+  async function pollGlobalSyncPulseSilently() {
+    const session = getActiveDistributorSession();
+    if (!session || !session.memberId) return;
+    if (document.hidden || isGlobalPulseRunning) return;
+    if (Date.now() < globalSyncMutationLockUntil) return;
+
+    isGlobalPulseRunning = true;
+    try {
+      const res = await apiCall('checkGlobalSyncPulse', {
+        rev: currentGlobalSyncRev,
+        sig: currentGlobalSyncSig
+      });
+      if (Date.now() < globalSyncMutationLockUntil) return;
+
+      if (res && res.status === 'success' && res.data) {
+        if (res.data.rev) currentGlobalSyncRev = String(res.data.rev);
+        if (res.data.sig) currentGlobalSyncSig = String(res.data.sig);
+
+        if (res.data.hasChanges && res.data.bundle) {
+          applyBootstrapBundleToCaches(res.data.bundle);
+          saveAppBootstrapSnapshot();
+
+          if (isAnyEditorFormCurrentlyOpen()) {
+            hasDeferredVisualRefresh = true;
+            if (typeof updateMemberBellNotifications === 'function') updateMemberBellNotifications();
+            if (typeof updateDistPayoutBellUI === 'function') updateDistPayoutBellUI();
+          } else {
+            hasDeferredVisualRefresh = false;
+            refreshCurrentVisibleTabSilently();
+          }
+        }
+      }
+    } catch (e) {
+      
+    } finally {
+      isGlobalPulseRunning = false;
+    }
+  }
+
+  function startGlobalRealtimeSyncEngine() {
+    if (globalSyncPulseTimer) clearInterval(globalSyncPulseTimer);
+    globalSyncPulseTimer = setInterval(pollGlobalSyncPulseSilently, 3000);
+
+    
+    window.addEventListener('storage', function(e) {
+      if (e.key === APP_SWR_BOOTSTRAP_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && typeof parsed === 'object') {
+            applyBootstrapBundleToCaches(parsed);
+            if (!isAnyEditorFormCurrentlyOpen()) {
+              refreshCurrentVisibleTabSilently();
+            } else {
+              hasDeferredVisualRefresh = true;
+            }
+          }
+        } catch (err) {}
+      }
+    });
+
+    
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        if (isInventoryLoaded || isMemberLoaded || isOrderLoaded) {
+          saveAppBootstrapSnapshot();
+        }
+      } else {
+        pollGlobalSyncPulseSilently();
+      }
+    });
+    window.addEventListener('focus', pollGlobalSyncPulseSilently);
+    window.addEventListener('online', pollGlobalSyncPulseSilently);
+  }
+
+  
+  const _origCloseFormFn = closeForm;
+  closeForm = function(type) {
+    _origCloseFormFn(type);
+    if (hasDeferredVisualRefresh && !isAnyEditorFormCurrentlyOpen()) {
+      hasDeferredVisualRefresh = false;
+      setTimeout(refreshCurrentVisibleTabSilently, 0);
+    }
+  };
+
   window.addEventListener('DOMContentLoaded', function() {
+    hydrateAllCachesZeroLatency();
     checkExistingSession();
-    resetDistCurrentMonth(); 
-    loadProductFeeList(true);
-    loadInventoryDropdown(true);
-    loadMallList(true);
-    loadMemberList(true);
-    loadOrderList(true);
-    loadLogisticsList(true);
+    resetDistCurrentMonth();
     renderInvImages();
     renderMallImages();
     renderLogisticsImages();
+    reconcileBootstrapDataSilently(false);
+    startGlobalRealtimeSyncEngine();
   });
 
   function toggleMobileNavDrawer() {
@@ -12207,7 +12472,57 @@
     document.getElementById('imageModalImg').src = '';
   }
 
+  const READ_ONLY_API_ACTIONS = new Set([
+    'getBootstrapAllData',
+    'checkGlobalSyncPulse',
+    'getInventoryList',
+    'getProductFeeList',
+    'getMallList',
+    'getMemberList',
+    'syncMemberUpdates',
+    'getOrderList',
+    'getLogisticsList',
+    'syncOrderLogisticsUpdates',
+    'getHqIdPreview',
+    'getDistributorIdPreview',
+    'getSignatureImageBase64',
+    'directLoginDistributor',
+    'verifyLoginCode',
+    'sendLoginVerificationCode',
+    'aiAuditDistributorSupplement',
+    'analyzeImageWithGemini',
+    'analyzeLogisticsReceiptWithGemini',
+    'matchBottleOrLabelWithGemini',
+    'autoSaveDistributorDraft'
+  ]);
+
+  let currentGlobalSyncRev = '';
+  let currentGlobalSyncSig = '';
+  let globalSyncMutationLockUntil = 0;
+
+  function onAfterMutatingApiSuccess(action, result) {
+    if (READ_ONLY_API_ACTIONS.has(action)) return;
+    if (!result || result.status !== 'success') return;
+
+    globalSyncMutationLockUntil = Date.now() + 3500;
+    if (result.data && result.data._syncRev) {
+      currentGlobalSyncRev = String(result.data._syncRev);
+    }
+    currentGlobalSyncSig = '';
+
+    setTimeout(function() {
+      if (typeof saveAppBootstrapSnapshot === 'function') {
+        saveAppBootstrapSnapshot();
+      }
+    }, 0);
+  }
+
   async function apiCall(action, payload = {}) {
+    if (!READ_ONLY_API_ACTIONS.has(action)) {
+      globalSyncMutationLockUntil = Date.now() + 3500;
+    }
+
+    let finalResult;
     // 1. 優先採用 google.script.run 原生通訊
     if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run[action] === 'function') {
       try {
@@ -12218,21 +12533,22 @@
             [action](payload);
         });
         if (result && result.status === 'error') {
-          // 後端已回傳明確錯誤訊息，直接透傳顯示
           throw new Error(result.data?.message || '後端執行失敗');
         }
-        return result;
+        finalResult = result;
       } catch (gasErr) {
-        // 如果是後端拋出的明確錯誤，直接向外拋出顯示給使用者
         if (gasErr && gasErr.message && (gasErr.message.includes('API') || gasErr.message.includes('辨識失敗') || gasErr.message.includes('金鑰'))) {
           throw gasErr;
         }
         console.warn(`[apiCall] google.script.run ${action} 網路連線中斷，啟動 fetch 備援降級:`, gasErr);
-        return await executeFetchFallback(action, payload, gasErr);
+        finalResult = await executeFetchFallback(action, payload, gasErr);
       }
     } else {
-      return await executeFetchFallback(action, payload);
+      finalResult = await executeFetchFallback(action, payload);
     }
+
+    onAfterMutatingApiSuccess(action, finalResult);
+    return finalResult;
   }
 
   async function executeFetchFallback(action, payload, originalErr = null) {
