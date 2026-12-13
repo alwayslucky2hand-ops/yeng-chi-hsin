@@ -12872,7 +12872,82 @@
         finalResult = await executeFetchFallback(action, payload, gasErr);
       }
     } else {
-      finalResult = await executeFetchFallback(action, payload);
+      if (action === 'directLoginDistributor') {
+        const typeVal = String(document.getElementById('loginIdentityType')?.value || '').trim();
+        const domTax = String(document.getElementById('loginCompanyTaxId')?.value || '').replace(/\.0+$/, '').replace(/\D/g, '');
+        const domEmail = String(document.getElementById('loginEmail')?.value || '').trim().toLowerCase();
+        const domPhone = String(document.getElementById('loginPhone')?.value || '').replace(/\D/g, '');
+        const isComp = (typeVal === 'company' || typeVal.indexOf('公司') !== -1 || (domTax !== '' && !domPhone));
+
+        payload = Object.assign({}, payload, {
+          loginType: isComp ? 'company' : 'personal',
+          email: String(payload.email || domEmail).trim().toLowerCase(),
+          companyTaxId: String(payload.companyTaxId || payload.taxId || domTax).replace(/\.0+$/, '').replace(/\D/g, ''),
+          phone: String(payload.phone || domPhone).replace(/\D/g, '')
+        });
+      }
+
+      try {
+        finalResult = await executeFetchFallback(action, payload);
+      } catch (fetchErr) {
+        if (action !== 'directLoginDistributor') throw fetchErr;
+        finalResult = null;
+      }
+
+      // 外部網頁備援：若後端尚未發布新版本導致 action 未命中，自動透過會員清單精準核對統編/電話與信箱
+      if (action === 'directLoginDistributor' && (!finalResult || finalResult.status === 'error')) {
+        let pool = Array.isArray(memberCache) && memberCache.length > 0 ? memberCache : [];
+        if (pool.length === 0) {
+          const memListRes = await executeFetchFallback('getMemberList', {});
+          if (memListRes && memListRes.status === 'success' && Array.isArray(memListRes.data)) {
+            pool = memListRes.data;
+          }
+        }
+        const cleanNormTax = (v) => String(v || '').trim().replace(/\.0+$/, '').replace(/\D/g, '');
+        const targetEmail = String(payload.email || '').trim().toLowerCase();
+        const targetTax = cleanNormTax(payload.companyTaxId);
+        const targetPhone = String(payload.phone || '').replace(/\D/g, '');
+        const isCompMode = (payload.loginType === 'company');
+
+        const hits = pool.filter(function(m) {
+          const id = String(m.memberId || '').trim().toUpperCase();
+          if (!id || /^(?:[A-Z]{2}-)?MEM-/.test(id)) return false;
+          const mEmail = String(m.email || '').trim().toLowerCase();
+          if (mEmail !== targetEmail) return false;
+          if (isCompMode) {
+            return cleanNormTax(m.companyTaxId) === targetTax && targetTax !== '';
+          }
+          const mPhone = String(m.phone || '').replace(/\D/g, '');
+          return targetPhone.length >= 6 && mPhone.endsWith(targetPhone.slice(-8));
+        });
+
+        if (hits.length > 0) {
+          const linked = isCompMode
+            ? pool.filter(function(m) {
+                const id = String(m.memberId || '').trim().toUpperCase();
+                return id && !/^(?:[A-Z]{2}-)?MEM-/.test(id) && cleanNormTax(m.companyTaxId) === targetTax;
+              })
+            : hits;
+          finalResult = {
+            status: 'success',
+            data: {
+              isRegistered: true,
+              member: hits[0],
+              linkedDistributors: linked.length > 0 ? linked : hits
+            }
+          };
+        } else {
+          finalResult = {
+            status: 'success',
+            data: {
+              isRegistered: false,
+              message: isCompMode
+                ? '查無相符的公司統編與信箱紀錄，請確認或切換註冊申請。'
+                : '查無相符的手機號碼與信箱紀錄，請確認或切換註冊申請。'
+            }
+          };
+        }
+      }
     }
 
     onAfterMutatingApiSuccess(action, finalResult);
