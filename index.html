@@ -239,20 +239,58 @@
     }
     .auth-file-preview-strip {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
       overflow-x: auto;
-      padding: 4px 0;
+      overflow-y: visible;
+      padding: 8px 8px 4px 2px;
+      -webkit-overflow-scrolling: touch;
     }
     .auth-file-thumb {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 8px;
       border: 1px solid var(--border-subtle);
       background: #FFFFFF;
       flex-shrink: 0;
       cursor: zoom-in !important;
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .thumb-remove-badge {
+      position: absolute !important;
+      top: -6px !important;
+      right: -6px !important;
+      width: 20px !important;
+      height: 20px !important;
+      min-width: 20px !important;
+      min-height: 20px !important;
+      max-width: 20px !important;
+      max-height: 20px !important;
+      aspect-ratio: 1 / 1 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 50% !important;
+      background: #EF4444 !important;
+      color: #FFFFFF !important;
+      border: 1.5px solid #FFFFFF !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25) !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 11px !important;
+      line-height: 1 !important;
+      cursor: pointer !important;
+      z-index: 3 !important;
+      box-sizing: border-box !important;
+      transition: transform 0.15s ease, background-color 0.15s ease !important;
+    }
+    .thumb-remove-badge:hover {
+      background: #DC2626 !important;
+      transform: scale(1.08);
+    }
+    .thumb-remove-badge:active {
+      transform: scale(0.92);
     }
     .auth-file-thumb:hover {
       transform: scale(1.06);
@@ -3910,6 +3948,8 @@
   <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
   
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 
@@ -6804,9 +6844,12 @@
           <button type="button" class="icon-btn" id="btnTab9SortSales" onclick="toggleTab9Sort('sales')" style="padding:5px 10px; border-radius:16px; font-size:12px;">售貨業績</button>
           <button type="button" class="icon-btn" id="btnTab9SortRec" onclick="toggleTab9Sort('rec')" style="padding:5px 10px; border-radius:16px; font-size:12px;">推薦人數</button>
         </div>
-        <div id="tab9BonusFilterBar" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <div id="tab9BonusFilterBar" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; width:100%;">
           <button type="button" class="icon-btn" id="btnTab9FilterHasBonus" onclick="toggleTab9BonusFilter('has')" style="padding:5px 11px; border-radius:16px; font-size:12px; font-weight:700; border:1px solid #10B981; background:rgba(16, 185, 129, 0.12); color:#059669;">有獎金 (<span id="cntTab9HasBonus">0</span>)</button>
           <button type="button" class="icon-btn" id="btnTab9FilterNoBonus" onclick="toggleTab9BonusFilter('none')" style="padding:5px 11px; border-radius:16px; font-size:12px; font-weight:700; border:1px solid #64748B; background:#F1F5F9; color:#475569;">無獎金 (<span id="cntTab9NoBonus">0</span>)</button>
+          <button type="button" class="icon-btn" id="btnTab9BatchDownloadPdf" onclick="openBatchTab9PayoutPdfModal()" title="批量預覽並下載當前篩選結果之 A4 撥款明細單" style="margin-left:auto; padding:6px 11px; border-radius:16px; border-color:var(--accent); color:var(--accent); background:#FFFFFF; flex-shrink:0;">
+            <i class="ph ph-download-simple" style="font-size:18px;"></i>
+          </button>
         </div>
       </div>
 
@@ -7245,7 +7288,7 @@
     <div class="contract-pdf-header" style="padding:12px 18px; background:#FFFFFF; border-bottom:1px solid #CBD5E1; display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <div style="display:flex; align-items:center; gap:8px; min-width:0;">
         <i class="ph ph-file-text" style="font-size:20px; color:var(--accent); flex-shrink:0;"></i>
-        <span style="font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">經銷申請契約書</span>
+        <span id="contractPdfModalTitle" style="font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">經銷申請契約書</span>
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
         <button type="button" class="icon-btn" onclick="adjustContractPdfZoom(-0.2)" title="縮小檢視" style="padding:6px 8px;">
@@ -7253,6 +7296,9 @@
         </button>
         <button type="button" class="icon-btn" onclick="adjustContractPdfZoom(0.2)" title="放大檢視" style="padding:6px 8px;">
           <i class="ph ph-magnifying-glass-plus" style="font-size:18px;"></i>
+        </button>
+        <button type="button" id="btnDownloadActivePdfFile" class="icon-btn" onclick="downloadCurrentModalPdfFile()" title="下載 A4 PDF 至本機裝置" style="background:#0F172A; color:#FFFFFF; border-color:#0F172A; padding:6px 10px;">
+          <i class="ph ph-download-simple" style="font-size:18px;"></i>
         </button>
         <button type="button" class="icon-btn" onclick="closeContractPdfModal()" title="關閉" style="border:none; padding:6px;">
           <i class="ph ph-x" style="font-size:20px;"></i>
@@ -7839,7 +7885,13 @@
   function openContractPdfModal(auditMember) {
     const modal = document.getElementById('contractPdfModal');
     const printArea = document.getElementById('contractPrintArea');
+    const titleEl = document.getElementById('contractPdfModalTitle');
     if (!modal || !printArea) return;
+    if (titleEl) titleEl.textContent = '經銷申請契約書';
+    const docIdForName = (auditMember && auditMember.memberId)
+      ? String(auditMember.memberId).trim()
+      : String(document.getElementById('regDistributorId')?.value || 'DIST').trim();
+    window._activePdfDownloadFilename = '經銷申請契約書_' + docIdForName + '.pdf';
 
     const isAuditView = Boolean(auditMember && typeof auditMember === 'object');
 
@@ -8864,10 +8916,10 @@
       return;
     }
     box.innerHTML = `
-      <div style="position:relative; width:54px; height:54px; flex-shrink:0;">
+      <div style="position:relative; width:56px; height:56px; flex-shrink:0;">
         <img src="${imgSrc}" class="auth-file-thumb" onclick="openImageModal('${imgSrc}')">
-        <span class="icon-btn danger" style="position:absolute; top:-4px; right:-4px; width:16px; height:16px; padding:0; background:#EF4444; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; cursor:pointer;" onclick="event.stopPropagation(); (${onRemove})()">
-          <i class="ph ph-x"></i>
+        <span class="thumb-remove-badge" title="移除此照片" onclick="event.stopPropagation(); (${onRemove})()">
+          <i class="ph ph-x" style="font-weight:bold;"></i>
         </span>
       </div>
     `;
@@ -9664,10 +9716,10 @@
            </div>`
         : `<img src="${imgSrc}" class="auth-file-thumb" onclick="openImageModal('${imgSrc}')">`;
       return `
-        <div style="position:relative; width:54px; height:54px; flex-shrink:0;">
+        <div style="position:relative; width:56px; height:56px; flex-shrink:0;">
           ${thumbHtml}
-          <span onclick="removeRegImage('${containerId}', ${idx})" style="position:absolute; top:-4px; right:-4px; width:16px; height:16px; background:#EF4444; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; cursor:pointer;">
-            <i class="ph ph-x"></i>
+          <span class="thumb-remove-badge" title="移除此檔案" onclick="event.stopPropagation(); removeRegImage('${containerId}', ${idx})">
+            <i class="ph ph-x" style="font-weight:bold;"></i>
           </span>
         </div>
       `;
@@ -9824,10 +9876,49 @@
             regTel.value = phone;
           }
         } else {
+          const linkedArr = Array.isArray(d.linkedDistributors) && d.linkedDistributors.length > 0
+            ? d.linkedDistributors
+            : [d.member];
           const sessionObj = Object.assign({}, d.member, {
-            linkedDistributors: Array.isArray(d.linkedDistributors) ? d.linkedDistributors : [d.member]
+            linkedDistributors: linkedArr
           });
           localStorage.setItem('YCH_DISTRIBUTOR_SESSION', JSON.stringify(sessionObj));
+
+          // 清空上一位帳號的圖片工作陣列，避免跨帳號切換殘留
+          distSelfBankImagesWorkingArray = [];
+          distSelfIdCardWorkingArray = [];
+          distSelfLicenseWorkingArray = [];
+          distSelfSealWorkingArray = [];
+          distSelfPhotoWorkingArray = [];
+          distSelfSignatureNewBase64 = '';
+          distSelfSignatureNewDate = '';
+
+          
+          if (!Array.isArray(memberCache)) memberCache = [];
+          linkedArr.forEach(function(item) {
+            const itemId = String((item && item.memberId) || '').trim();
+            if (!itemId) return;
+            const existIdx = memberCache.findIndex(function(m) {
+              return String((m && m.memberId) || '').trim() === itemId;
+            });
+            if (existIdx !== -1) {
+              memberCache[existIdx] = Object.assign({}, memberCache[existIdx], item);
+            } else {
+              memberCache.unshift(Object.assign({}, item));
+            }
+          });
+          isMemberLoaded = true;
+
+          if (typeof tabPaginationState !== 'undefined') {
+            Object.keys(tabPaginationState).forEach(function(tid) {
+              tabPaginationState[tid].synced = false;
+              tabPaginationState[tid].dirty = true;
+            });
+          }
+          if (typeof saveAppBootstrapSnapshot === 'function') {
+            saveAppBootstrapSnapshot();
+          }
+
           unlockMainApplication(sessionObj);
           showToast(`歡迎 ${sessionObj.memberName || ''} 登入系統`);
         }
@@ -9844,9 +9935,9 @@
     }
   }
 
-  // ============================================================
-  // 純本機 localStorage 暫存引擎（未按下最終送出打勾前，絕不寫入後端試算表）
-  // ============================================================
+  
+  
+  
   const REG_LOCAL_DRAFT_KEY = 'YCH_DISTRIBUTOR_REG_LOCAL_DRAFT_V1';
   let regAutoSaveTimer = null;
 
@@ -10016,7 +10107,7 @@
     try { localStorage.removeItem(REG_LOCAL_DRAFT_KEY); } catch (e) {}
   }
 
-  // 監聽註冊表單所有 input / textarea / select，達成停止打字 1 秒極速靜默回寫
+  
   function bindRegistrationAutoSaveEvents() {
     const panel = document.getElementById('authRegisterPanel');
     if (!panel) return;
@@ -10028,9 +10119,9 @@
   }
   setTimeout(bindRegistrationAutoSaveEvents, 300);
 
-  // ============================================================
-  // 一鍵發送 A4 契約書 PDF 至申請人信箱
-  // ============================================================
+  
+  
+  
   async function sendContractPdfEmailAction() {
     const email = (document.getElementById('regEmail')?.value || '').trim();
     const memberName = (document.getElementById('regMemberName')?.value || '經銷商夥伴').trim();
@@ -10043,7 +10134,7 @@
       return;
     }
 
-    // 確保已在後台生成最新 A4 內容
+    
     const printArea = document.getElementById('contractPrintArea');
     if (!printArea || !printArea.innerHTML.trim()) {
       openContractPdfModal();
@@ -10085,7 +10176,7 @@
     }
   }
 
-  // 經銷商註冊建檔（狀態直接跳「審核中」，寫入 A~X 欄）
+  
   async function submitDistributorRegisterAction() {
     const memberName = (document.getElementById('regMemberName')?.value || '').trim();
     const countryCode = document.getElementById('regCountryCode')?.value || '+886';
@@ -10103,14 +10194,14 @@
     const distId = document.getElementById('regDistributorId')?.value;
     const btn = document.getElementById('btnRegSubmit');
 
-    // 1. 姓名檢查（必填）
+    
     if (!memberName) {
       showToast('請填寫申請人姓名');
       document.getElementById('regMemberName')?.focus();
       return;
     }
 
-    // 2. 公司註冊檢查：抬頭、統編、負責人皆為必填與格式驗證
+    
     if (identityType === '公司') {
       const compTitle = (document.getElementById('regCompanyTitle')?.value || '').trim();
       const compTaxId = (document.getElementById('regCompanyTaxId')?.value || '').trim();
@@ -10136,7 +10227,7 @@
       }
     }
 
-    // 3. 電話格式驗證（必填）
+    
     const cleanPhone = phone.replace(/[\s-]/g, '');
     if (iso === 'TW' && !/^(09\d{8}|\+?8869\d{8})$/.test(cleanPhone)) {
       showToast('請輸入有效的台灣手機號碼（例如：0912345678）');
@@ -10148,14 +10239,14 @@
       return;
     }
 
-    // 4. Email 嚴格正規化驗證（必填）
+    
     if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
       showToast('請填寫正確有效的電子信箱格式');
       document.getElementById('regEmail')?.focus();
       return;
     }
 
-    // 5. 完整地址驗證機制（必填）
+    
     if (iso === 'TW') {
       const hasCity = /(市|縣)/.test(address);
       const hasRoad = /(路|街|道|巷|弄|號|樓)/.test(address);
@@ -10170,14 +10261,14 @@
       return;
     }
 
-    // 6. 出生年月日驗證（必填）
+    
     if (!birthday) {
       showToast('請選擇出生年月日');
       document.getElementById('regBirthday')?.focus();
       return;
     }
 
-    // 7. 身分證字號 / 護照號碼驗證（必填，且個人身分證號唯一限申請一個經銷商編號）
+    
     if (iso === 'TW') {
       if (!/^[A-Z][12]\d{8}$/.test(idOrPassportNumber)) {
         showToast('請輸入有效的 10 碼台灣身分證字號');
@@ -10205,7 +10296,7 @@
       }
     }
 
-    // 8. 台灣經銷商之銀行代碼與銀行帳號驗證（必填；外國經銷免填）
+    
     if (iso === 'TW') {
       const bankCode = (document.getElementById('regBankCode')?.value || '').trim();
       const bankAcc = (document.getElementById('regBankAccount')?.value || '').trim();
@@ -10221,7 +10312,7 @@
       }
     }
 
-    // 9. 合約條款同意與親筆手寫簽名（皆為必填；所有圖片上傳欄位為非必填，可於後續審查補件）
+    
     if (!contractAgreed) {
       showToast('請先勾選同意線上經銷合約規範');
       document.getElementById('regContractAgreement')?.focus();
@@ -10268,15 +10359,38 @@
       const res = await apiCall('registerDistributor', payload);
       if (res && res.status === 'success') {
         clearRegLocalDraft();
+        const createdId = (res.data && res.data.distId) || distId || '';
+        if (createdId && typeof clearDistSelfLocalDraft === 'function') {
+          clearDistSelfLocalDraft(createdId);
+        }
+        if (typeof tabPaginationState !== 'undefined') {
+          if (tabPaginationState.tab3) tabPaginationState.tab3.dirty = true;
+          if (tabPaginationState.tab7) tabPaginationState.tab7.dirty = true;
+        }
         showToast(res.data.message || '註冊成功！資料已提交審核');
-        // 自動切換至登入分頁並填入帳號
+        
         setTimeout(() => {
           switchAuthMode('login');
+          const loginTypeEl = document.getElementById('loginIdentityType');
           const loginEmailEl = document.getElementById('loginEmail');
           const loginPhoneEl = document.getElementById('loginPhone');
+          const loginTaxEl = document.getElementById('loginCompanyTaxId');
+          const regTaxVal = (document.getElementById('regCompanyTaxId')?.value || '').trim();
           if (loginEmailEl) loginEmailEl.value = email;
-          if (loginPhoneEl) loginPhoneEl.value = phone;
-        }, 1500);
+          if (identityType === '公司') {
+            if (loginTypeEl) {
+              loginTypeEl.value = 'company';
+              switchLoginIdentityMode('company');
+            }
+            if (loginTaxEl) loginTaxEl.value = regTaxVal;
+          } else {
+            if (loginTypeEl) {
+              loginTypeEl.value = 'personal';
+              switchLoginIdentityMode('personal');
+            }
+            if (loginPhoneEl) loginPhoneEl.value = phone;
+          }
+        }, 1200);
       } else {
         showToast(res?.data?.message || '註冊失敗，請重試');
       }
@@ -11148,6 +11262,7 @@
       initDashboardDatePickers();
       computeAndRenderDashboard();
     } else if (activeId === 'tab7') {
+      renderDistributorSelfProfile();
       renderDistributorGenealogy();
       if (typeof updateDistPayoutBellUI === 'function') updateDistPayoutBellUI();
       applyDistCustomDateFilter();
@@ -17008,9 +17123,10 @@
 
       if (canEdit) {
         const delBtn = document.createElement('span');
-        delBtn.style.cssText = 'position:absolute; top:-4px; right:-4px; width:16px; height:16px; background:#EF4444; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; cursor:pointer;';
-        delBtn.innerHTML = '<i class="ph ph-x"></i>';
-        delBtn.onclick = function() { removeHqAuditDocItem(docType, idx); };
+        delBtn.className = 'thumb-remove-badge';
+        delBtn.title = '移除此檔案';
+        delBtn.innerHTML = '<i class="ph ph-x" style="font-weight:bold;"></i>';
+        delBtn.onclick = function(e) { if (e) e.stopPropagation(); removeHqAuditDocItem(docType, idx); };
         wrap.appendChild(delBtn);
       }
 
@@ -21814,8 +21930,8 @@ ${loginGuideText}
     setEditableVal('distSelfBankCode', stripBankCodeBracketsUI(me.bankCode));
     setEditableVal('distSelfBankAccount', stripBankAccountBracketsUI(me.bankAccount));
 
-    // 回填存摺照片預覽
-    renderDistSelfBankPhotos(me.bankUrl || '');
+    // 回填存摺照片預覽（相容 bankUrl 與 bankPhotoUrls 雙欄位）
+    renderDistSelfBankPhotos(me.bankUrl || me.bankPhotoUrls || '');
 
     // 回填修改歷程日誌 (K 欄)
     renderGenericLogBox('distSelfLogView', me.memLog || '');
@@ -25183,7 +25299,12 @@ ${loginGuideText}
     renderTab9PayoutList();
   }
 
-  // 台灣國稅與健保規格：逐筆計算經銷商於指定區間的獎金來源明細
+  function formatDateToYearMonthSlash(dateObj) {
+    if (!dateObj || isNaN(dateObj.getTime())) return '-';
+    return dateObj.getFullYear() + '/' + String(dateObj.getMonth() + 1).padStart(2, '0');
+  }
+
+  // 台灣國稅與健保規格：逐筆計算經銷商當期應撥款獎金（所選月份補貨獎金 ＋ 前一月份首購推薦獎金）
   function computeDistributorBonusLedgerForPeriod(distMember, startDate, endDate) {
     const distId = String(distMember.memberId || '').trim();
     const members = Array.isArray(memberCache) ? memberCache : [];
@@ -25193,9 +25314,20 @@ ${loginGuideText}
       return isNaN(n) ? 0 : n;
     };
     const isPaidOrder = (st) => ['收款', '出貨', '配送', '到貨', '收貨'].includes(String(st || '').trim());
+    const isHqAccountId = (m) => {
+      const id = String((m && m.memberId) || '').trim().toUpperCase();
+      return (
+        id === 'TW-NAMIS' ||
+        id.startsWith('TW-NAMIS-') ||
+        id === 'HQ' ||
+        id === 'ADMIN' ||
+        String((m && m.memberType) || '').trim() === '總部人員' ||
+        Boolean(m && m.isHQ === true)
+      );
+    };
     const isDistId = (m) => {
       const id = String(m.memberId || '').trim().toUpperCase();
-      if (!id || /^(?:[A-Z]{2}-)?MEM-/.test(id)) return false;
+      if (!id || /^(?:[A-Z]{2}-)?MEM-/.test(id) || isHqAccountId(m)) return false;
       return (String(m.memberType || '').trim() === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(id);
     };
 
@@ -25218,78 +25350,154 @@ ${loginGuideText}
       return gen1Ids.has(ref) && isDistId(m) && (mId !== distId);
     });
 
-    // 當期一代新推薦人數決定一代首購推薦階梯 (0-2人:8.8%, 3-4人:11.8%, 5人+:13.8%)
-    let gen1NewCount = 0;
+    // 計算「所選月份 (selectedYm)」與「前一月份 (prevYm)」
+    const isMonthlyMode = (tab9StepGranularity === 'month');
+    const selectedYm = tab9ActiveYear + '/' + String(tab9ActiveMonth + 1).padStart(2, '0');
+    const prevYear = (tab9ActiveMonth === 0) ? (tab9ActiveYear - 1) : tab9ActiveYear;
+    const prevMonth = (tab9ActiveMonth === 0) ? 11 : (tab9ActiveMonth - 1);
+    const prevYm = prevYear + '/' + String(prevMonth + 1).padStart(2, '0');
+
+    // 依各年月 (yyyy/mm) 統計該月直推一代新加入人數，決定該月首購推薦階梯 (0-2人:8.8%, 3-4人:11.8%, 5人+:13.8%)
+    const gen1NewCountByYm = {};
     gen1Members.forEach(g1 => {
       const jd = parseOrderDateString(g1.registerTime || g1.timestamp);
-      if (jd && (!startDate || jd >= startDate) && (!endDate || jd <= endDate)) {
-        gen1NewCount++;
+      if (jd) {
+        const ymKey = formatDateToYearMonthSlash(jd);
+        gen1NewCountByYm[ymKey] = (gen1NewCountByYm[ymKey] || 0) + 1;
       }
     });
-    const gen1FirstRate = gen1NewCount >= 5 ? 0.138 : (gen1NewCount >= 3 ? 0.118 : 0.088);
 
-    const rows = [];
-    const appendOrdersForChild = (childMember, genNum) => {
+    const candidateEntries = [];
+    const firstGen1DistinctByYm = {};
+
+    const collectOrdersForChild = (childMember, genNum) => {
       const childId = String(childMember.memberId || '').trim();
-      const joinD = parseOrderDateString(childMember.registerTime || childMember.timestamp);
-      const isNewInPeriod = joinD && (!startDate || joinD >= startDate) && (!endDate || joinD <= endDate);
+      const childDisplayName = String(childMember.memberName || childMember.name || childMember.companyOwner || childId).trim();
 
-      const childOrders = orders.filter(o => {
-        if (!isPaidOrder(o.status)) return false;
-        const od = parseOrderDateString(o.orderTime);
-        if (od) {
-          if (startDate && od < startDate) return false;
-          if (endDate && od > endDate) return false;
+      // 依時間由早到晚排序該經銷商所有已付款訂單，精準判定「首購」與「補貨」
+      const allChildPaidOrders = orders
+        .filter(o => isPaidOrder(o.status) && (String(o.memberId || '').trim() === childId || String(o.referrerId || '').trim() === childId))
+        .slice()
+        .sort((a, b) => parseTab9FullTimestampMs(a.orderTime) - parseTab9FullTimestampMs(b.orderTime));
+      const firstEverOrderId = allChildPaidOrders.length > 0 ? String(allChildPaidOrders[0].orderId || '').trim() : '';
+
+      allChildPaidOrders.forEach((ord, idx) => {
+        const od = parseOrderDateString(ord.orderTime);
+        if (!od) return;
+        const ordYm = formatDateToYearMonthSlash(od);
+        const curOrdId = String(ord.orderId || '').trim();
+        const isFirst = firstEverOrderId ? (curOrdId === firstEverOrderId) : (idx === 0);
+
+        if (isMonthlyMode) {
+          // 月結撥款雙月機制：所選月份 (selectedYm) 採計「補貨」、前一月份 (prevYm) 採計「首購」
+          if (isFirst) {
+            if (ordYm !== prevYm) return;
+          } else {
+            if (ordYm !== selectedYm) return;
+          }
+        } else {
+          if (startDate && od < startDate) return;
+          if (endDate && od > endDate) return;
         }
-        return (String(o.memberId || '').trim() === childId || String(o.referrerId || '').trim() === childId);
-      });
 
-      childOrders.forEach((ord, idx) => {
-        const isFirst = isNewInPeriod && idx === 0;
-        const bonusType = isFirst ? '推薦' : '補貨';
-        const genLabel = (genNum === 1) ? '一代' : '二代';
-        const rate = (genNum === 1)
-          ? (isFirst ? gen1FirstRate : 0.03)
-          : (isFirst ? 0.03 : 0.02);
+        if (isFirst && genNum === 1) {
+          if (!firstGen1DistinctByYm[ordYm]) firstGen1DistinctByYm[ordYm] = new Set();
+          firstGen1DistinctByYm[ordYm].add(childId);
+        }
 
-        const grossSales = parseNum(ord.totalAmount);
-        // 售貨金額（扣除5%營業稅）
-        const untaxedSales = Math.round(grossSales / 1.05);
-        const baseBonus = Math.round((untaxedSales * 0.5) * rate);
-        const tax5 = isCompany ? Math.round(baseBonus * 0.05) : 0;
-        const nhi211 = !isCompany ? Math.round(untaxedSales * 0.0211) : 0;
-        const netBonus = Math.max(0, baseBonus + tax5 - nhi211);
-
-        rows.push({
-          orderId: ord.orderId || '-',
-          childName: childMember.memberName || childId,
-          bonusType,
-          genLabel,
-          ratePct: (rate * 100).toFixed(1).replace(/\.0$/, '') + '%',
-          untaxedSales,
-          distEntityLabel,
-          baseBonus,
-          tax5,
-          nhi211,
-          netBonus
+        candidateEntries.push({
+          ord,
+          od,
+          ordYm,
+          isFirst,
+          genNum,
+          childId,
+          childDisplayName
         });
       });
     };
 
-    gen1Members.forEach(g1 => appendOrdersForChild(g1, 1));
-    gen2Members.forEach(g2 => appendOrdersForChild(g2, 2));
+    gen1Members.forEach(g1 => collectOrdersForChild(g1, 1));
+    gen2Members.forEach(g2 => collectOrdersForChild(g2, 2));
 
+    const getGen1FirstRateByYm = (ymKey) => {
+      const regCnt = gen1NewCountByYm[ymKey] || 0;
+      const ordCnt = firstGen1DistinctByYm[ymKey] ? firstGen1DistinctByYm[ymKey].size : 0;
+      const cnt = Math.max(regCnt, ordCnt);
+      if (cnt >= 5) return 0.138;
+      if (cnt >= 3) return 0.118;
+      return 0.088;
+    };
+
+    const rows = candidateEntries.map(item => {
+      const { ord, ordYm, isFirst, genNum, childId, childDisplayName } = item;
+      const bonusType = isFirst ? '推薦獎金' : '補貨獎金';
+      const orderType = isFirst ? '首購' : '補貨';
+      const genLabel = (genNum === 1) ? '一代' : '二代';
+      const gen1FirstRate = getGen1FirstRateByYm(ordYm);
+      const rate = (genNum === 1)
+        ? (isFirst ? gen1FirstRate : 0.03)
+        : (isFirst ? 0.03 : 0.02);
+
+      const grossSales = parseNum(ord.totalAmount);
+      // 購貨額（扣除5%營業稅）
+      const untaxedSales = Math.round(grossSales / 1.05);
+      // 依代數與首購／補貨對應獎金%數計算該列未稅獎金
+      const baseBonus = Math.round((untaxedSales * 0.5) * rate);
+
+      return {
+        orderId: ord.orderId || '-',
+        orderYm: ordYm,
+        orderTimeMs: parseTab9FullTimestampMs(ord.orderTime),
+        childId: childId,
+        childName: childDisplayName,
+        bonusType,
+        orderType,
+        genLabel,
+        ratePct: (rate * 100).toFixed(1).replace(/\.0$/, '') + '%',
+        untaxedSales,
+        distEntityLabel,
+        baseBonus
+      };
+    });
+
+    rows.sort((a, b) => (a.orderTimeMs || 0) - (b.orderTimeMs || 0));
+
+    const restockRows = rows.filter(r => r.orderType === '補貨');
+    const firstRows = rows.filter(r => r.orderType === '首購');
+
+    const restockPurchaseTotal = restockRows.reduce((s, r) => s + r.untaxedSales, 0);
+    const restockGen1Count = new Set(restockRows.filter(r => r.genLabel === '一代').map(r => r.childId)).size;
+    const restockGen2Count = new Set(restockRows.filter(r => r.genLabel === '二代').map(r => r.childId)).size;
+
+    const firstPurchaseTotal = firstRows.reduce((s, r) => s + r.untaxedSales, 0);
+    const firstGen1Count = new Set(firstRows.filter(r => r.genLabel === '一代').map(r => r.childId)).size;
+    const firstGen2Count = new Set(firstRows.filter(r => r.genLabel === '二代').map(r => r.childId)).size;
+    const prevYmRateVal = getGen1FirstRateByYm(prevYm);
+    const firstGen1RatePct = (prevYmRateVal * 100).toFixed(1).replace(/\.0$/, '') + '%';
+
+    // 累加所有明細列的未稅獎金為「未稅獎金總計」，再依公司戶(+5%稅)或個人戶(-2.11%二代健保)核算實領合計
     const totalBase = rows.reduce((s, r) => s + r.baseBonus, 0);
-    const totalTax5 = rows.reduce((s, r) => s + r.tax5, 0);
-    const totalNhi211 = rows.reduce((s, r) => s + r.nhi211, 0);
-    const totalNetBonus = rows.reduce((s, r) => s + r.netBonus, 0);
-    const totalRecBonus = rows.filter(r => r.bonusType === '推薦').reduce((s, r) => s + r.netBonus, 0);
-    const totalRestockBonus = rows.filter(r => r.bonusType === '補貨').reduce((s, r) => s + r.netBonus, 0);
+    const totalTax5 = isCompany ? Math.round(totalBase * 0.05) : 0;
+    const totalNhi211 = !isCompany ? Math.round(totalBase * 0.0211) : 0;
+    const totalNetBonus = Math.max(0, totalBase + totalTax5 - totalNhi211);
+    const totalRecBonus = firstRows.reduce((s, r) => s + r.baseBonus, 0);
+    const totalRestockBonus = restockRows.reduce((s, r) => s + r.baseBonus, 0);
 
     return {
       isCompany,
       distEntityLabel,
+      selectedYm,
+      prevYm,
+      isMonthlyMode,
       rows,
+      restockPurchaseTotal,
+      restockGen1Count,
+      restockGen2Count,
+      firstPurchaseTotal,
+      firstGen1Count,
+      firstGen2Count,
+      firstGen1RatePct,
       totalBase,
       totalTax5,
       totalNhi211,
@@ -25307,11 +25515,19 @@ ${loginGuideText}
     const kw = (document.getElementById('filterTab9Keyword')?.value || '').trim().toLowerCase();
     const members = Array.isArray(memberCache) ? memberCache : [];
 
-    // 篩選出所有經銷商（排除一般/VIP會員與總部主帳號 TW-NAMIS）
+    // 篩選出所有純經銷商（排除一般/VIP會員與所有總部人員帳號 TW-NAMIS / TW-NAMIS-xxx）
     const distMembers = members.filter(m => {
       const id = String(m.memberId || '').trim();
       const idUpper = id.toUpperCase();
-      if (!id || /^(?:[A-Z]{2}-)?MEM-/.test(idUpper) || idUpper === 'TW-NAMIS') return false;
+      const isHqMember = (
+        idUpper === 'TW-NAMIS' ||
+        idUpper.startsWith('TW-NAMIS-') ||
+        idUpper === 'HQ' ||
+        idUpper === 'ADMIN' ||
+        String(m.memberType || '').trim() === '總部人員' ||
+        Boolean(m.isHQ === true)
+      );
+      if (!id || /^(?:[A-Z]{2}-)?MEM-/.test(idUpper) || isHqMember) return false;
       const isDist = (String(m.memberType || '').trim() === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(idUpper);
       if (!isDist) return false;
       if (!kw) return true;
@@ -25319,7 +25535,17 @@ ${loginGuideText}
       return blob.includes(kw);
     });
 
+    const syncBatchBtnState = (count) => {
+      const batchBtn = document.getElementById('btnTab9BatchDownloadPdf');
+      if (!batchBtn) return;
+      batchBtn.disabled = (count <= 0);
+      batchBtn.style.opacity = (count <= 0) ? '0.45' : '1';
+      batchBtn.style.cursor = (count <= 0) ? 'not-allowed' : 'pointer';
+    };
+
     if (distMembers.length === 0) {
+      window.tab9CurrentVisibleList = [];
+      syncBatchBtnState(0);
       container.innerHTML = '<div style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">查無符合條件的經銷商資料</div>';
       return;
     }
@@ -25340,6 +25566,8 @@ ${loginGuideText}
     updateTab9BonusFilterUI(hasBonusCount, noBonusCount);
 
     if (!tab9BonusFilter.has && !tab9BonusFilter.none) {
+      window.tab9CurrentVisibleList = [];
+      syncBatchBtnState(0);
       container.innerHTML = '<div style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">已取消有獎金與無獎金過篩顯示，請點選上方按鈕以檢視經銷商。</div>';
       return;
     }
@@ -25350,6 +25578,8 @@ ${loginGuideText}
     });
 
     if (visibleList.length === 0) {
+      window.tab9CurrentVisibleList = [];
+      syncBatchBtnState(0);
       container.innerHTML = '<div style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">目前沒有符合該獎金條件的經銷商</div>';
       return;
     }
@@ -25366,6 +25596,9 @@ ${loginGuideText}
       if (tab9SortState.key === 'rec') return (a.recTotal - b.recTotal) * dir;
       return 0;
     });
+
+    window.tab9CurrentVisibleList = visibleList.slice();
+    syncBatchBtnState(visibleList.length);
 
     const fmtMoney = (n) => `NT$ ${Math.round(n || 0).toLocaleString()}`;
 
@@ -25414,13 +25647,13 @@ ${loginGuideText}
       const rowsHtml = ledger.rows.length > 0
         ? ledger.rows.map(r => `
             <tr style="border-bottom:1px solid #F1F5F9;">
-              <td style="padding:8px 8px; font-weight:700; white-space:nowrap;">${r.bonusType} <span style="font-size:10.5px; color:var(--text-muted);">(${r.ratePct})</span></td>
+              <td style="padding:8px 8px; font-weight:700; white-space:nowrap; color:var(--text);">${r.orderType}</td>
               <td style="padding:8px 8px; white-space:nowrap;">${r.genLabel}</td>
+              <td style="padding:8px 8px; font-weight:700; white-space:nowrap; color:var(--text);">${r.childName}</td>
+              <td style="padding:8px 8px; font-family:monospace; font-weight:700; white-space:nowrap; color:var(--accent);">${r.orderYm}</td>
               <td style="padding:8px 8px; font-family:monospace; white-space:nowrap;">${fmtMoney(r.untaxedSales)}</td>
-              <td style="padding:8px 8px; white-space:nowrap;">${r.distEntityLabel}</td>
-              <td style="padding:8px 8px; font-family:monospace; white-space:nowrap; color:${r.tax5 > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${r.tax5 > 0 ? '+ ' + fmtMoney(r.tax5) : 'NT$ 0'}</td>
-              <td style="padding:8px 8px; font-family:monospace; white-space:nowrap; color:${r.nhi211 > 0 ? 'var(--danger)' : 'var(--text-muted)'};">${r.nhi211 > 0 ? '- ' + fmtMoney(r.nhi211) : 'NT$ 0'}</td>
-              <td style="padding:8px 8px; font-family:monospace; font-weight:800; white-space:nowrap; color:var(--text);">${fmtMoney(r.netBonus)}</td>
+              <td style="padding:8px 8px; font-family:monospace; font-weight:700; white-space:nowrap; color:var(--accent);">${r.ratePct}</td>
+              <td style="padding:8px 8px; font-family:monospace; font-weight:800; white-space:nowrap; color:var(--text);">${fmtMoney(r.baseBonus)}</td>
             </tr>
           `).join('')
         : `<tr><td colspan="7" style="padding:18px 8px; text-align:center; color:var(--text-muted); font-size:12px;">該期間尚無可核算之獎金來源明細</td></tr>`;
@@ -25429,28 +25662,36 @@ ${loginGuideText}
         ? ledger.rows.map((r, idx) => `
             <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:6px; font-size:12.5px; line-height:1.6;">
               <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed #F1F5F9; padding-bottom:6px;">
-                <span style="font-weight:800; color:var(--text);">#${idx + 1} ${r.bonusType}（${r.ratePct}）· ${r.genLabel}</span>
-                <span class="dist-level-badge" data-gen="${r.distEntityLabel === '公司' ? '2' : '1'}">${r.distEntityLabel}</span>
+                <span style="font-weight:800; color:var(--text);">#${idx + 1} ${r.orderType} · ${r.genLabel}</span>
+                <span class="dist-level-badge" data-gen="${r.orderType === '首購' ? '2' : '1'}">${r.orderYm}</span>
               </div>
               <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
-                <span>售貨金額（扣5%稅）</span>
+                <span>類型</span>
+                <strong style="color:var(--text);">${r.orderType}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+                <span>代數</span>
+                <strong style="color:var(--text);">${r.genLabel}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+                <span>姓名</span>
+                <strong style="color:var(--text);">${r.childName}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+                <span>年月份</span>
+                <strong style="font-family:monospace; color:var(--accent);">${r.orderYm}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+                <span>購貨額（扣5%稅）</span>
                 <strong style="font-family:monospace; color:var(--text);">${fmtMoney(r.untaxedSales)}</strong>
               </div>
-              ${r.tax5 > 0 ? `
-                <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
-                  <span>營業稅額（+5%）</span>
-                  <strong style="font-family:monospace; color:var(--accent);">+ ${fmtMoney(r.tax5)}</strong>
-                </div>
-              ` : ''}
-              ${r.nhi211 > 0 ? `
-                <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
-                  <span>二代健保（2.11%）</span>
-                  <strong style="font-family:monospace; color:var(--danger);">- ${fmtMoney(r.nhi211)}</strong>
-                </div>
-              ` : ''}
+              <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+                <span>獎金%數</span>
+                <strong style="font-family:monospace; color:var(--accent);">${r.ratePct}</strong>
+              </div>
               <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #E2E8F0; padding-top:6px; margin-top:2px;">
-                <span style="font-weight:700; color:var(--text);">實領獎金</span>
-                <strong style="font-family:monospace; font-size:14px; font-weight:900; color:var(--accent);">${fmtMoney(r.netBonus)}</strong>
+                <span style="font-weight:700; color:var(--text);">未稅獎金</span>
+                <strong style="font-family:monospace; font-size:14px; font-weight:900; color:var(--accent);">${fmtMoney(r.baseBonus)}</strong>
               </div>
             </div>
           `).join('')
@@ -25485,6 +25726,9 @@ ${loginGuideText}
                 <div style="font-size:16px; font-weight:900; font-family:monospace; color:${isPaidPeriod ? '#059669' : 'var(--accent)'};">${fmtMoney(ledger.totalNetBonus)}</div>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" class="icon-btn" onclick="openTab9PayoutPdfModal('${mId}')" title="下載 A4 撥款明細 PDF" style="padding:7px 9px; background:#FFFFFF; color:var(--accent); border-color:var(--accent-line);">
+                  <i class="ph ph-download-simple" style="font-size:20px;"></i>
+                </button>
                 ${canTogglePayout ? `
                   <button type="button" class="icon-btn" onclick="toggleTab9PayoutCheck('${mId}', '${periodKey}', ${ledger.totalNetBonus}, ${m._rowId})" title="${isPaidPeriod ? '點擊取消該期撥款標記' : '點擊標記該期已完成撥款'}" style="padding:7px 9px; ${isPaidPeriod ? 'background:#059669; color:#FFFFFF; border-color:#059669;' : 'background:#FFFFFF; color:#64748B; border-color:#CBD5E1;'}">
                     <i class="ph ${isPaidPeriod ? 'ph-check-square' : 'ph-square'}" style="font-size:20px;"></i>
@@ -25498,7 +25742,7 @@ ${loginGuideText}
           </div>
 
           ${isExpanded ? `
-            <div onclick="event.stopPropagation()" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border-subtle); cursor:default; user-select:text; animation:fadeIn 0.15s ease;">
+            <div onclick="event.stopPropagation()" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border-subtle); cursor:default; user-select:text;">
               <!-- 1. 經銷商基本與效期資訊（垂直換行好閱讀） -->
               <div style="display:flex; flex-direction:column; gap:6px; font-size:12.5px; padding:6px 0 10px 0; border-bottom:1px dashed #F1F5F9; line-height:1.6;">
                 <div style="display:flex; justify-content:space-between;">
@@ -25515,47 +25759,35 @@ ${loginGuideText}
                 </div>
               </div>
 
-              <!-- 2. 四大銷售額與組織人數 -->
-              <div class="dist-sales-grid">
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">本月銷售額</span>
-                  <span class="dist-sales-val">${fmtMoney(sales.thisMonth)}</span>
-                </div>
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">上月銷售額</span>
-                  <span class="dist-sales-val">${fmtMoney(sales.lastMonth)}</span>
-                </div>
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">本年度總銷售額</span>
-                  <span class="dist-sales-val">${fmtMoney(sales.thisYear)}</span>
-                </div>
-                <div class="dist-sales-tile">
-                  <span class="dist-sales-label">累積總銷售額</span>
-                  <span class="dist-sales-val">${fmtMoney(sales.lifetime)}</span>
-                </div>
-              </div>
-
+              <!-- 2. 本月補貨總額 與 上月首購總額 雙核對卡 -->
               <div class="dist-sales-grid" style="margin-top:8px;">
                 <div class="dist-sales-tile">
-                  <span class="dist-sales-label">經銷會員</span>
-                  <span class="dist-sales-val">共 ${orgCounts.gen1 + orgCounts.gen2} 位</span>
-                  <span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600; line-height:1.5;">一代 ${orgCounts.gen1} 位<br>二代 ${orgCounts.gen2} 位</span>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span class="dist-sales-label">本月補貨總額</span>
+                    <span style="font-size:11px; font-family:monospace; color:var(--accent); font-weight:700;">${ledger.selectedYm}</span>
+                  </div>
+                  <span class="dist-sales-val">${fmtMoney(ledger.restockPurchaseTotal)}</span>
+                  <span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600; line-height:1.6; margin-top:2px;">一代 ${ledger.restockGen1Count} 位（3%）<br>二代 ${ledger.restockGen2Count} 位（2%）</span>
                 </div>
                 <div class="dist-sales-tile">
-                  <span class="dist-sales-label">消費會員</span>
-                  <span class="dist-sales-val">共 ${orgCounts.normal + orgCounts.vip} 位</span>
-                  <span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600; line-height:1.5;">一般 ${orgCounts.normal} 位<br>VIP ${orgCounts.vip} 位</span>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span class="dist-sales-label">上月首購總額</span>
+                    <span style="font-size:11px; font-family:monospace; color:#7C3AED; font-weight:700;">${ledger.prevYm}</span>
+                  </div>
+                  <span class="dist-sales-val">${fmtMoney(ledger.firstPurchaseTotal)}</span>
+                  <span style="font-size:12px; color:var(--text-muted); font-family:monospace; font-weight:600; line-height:1.6; margin-top:2px;">一代 ${ledger.firstGen1Count} 位（${ledger.firstGen1RatePct}）<br>二代 ${ledger.firstGen2Count} 位（3%）</span>
                 </div>
               </div>
 
               <!-- 3. 獎金累加總結與來源明細 -->
               <div style="margin-top:14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px;">
-                <div style="font-size:13px; font-weight:800; color:var(--text); margin-bottom:8px;">
-                  本期應發獎金累加明細
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                  <span style="font-size:13px; font-weight:800; color:var(--text);">本期應發獎金累加明細</span>
+                  ${ledger.isMonthlyMode ? `<span style="font-size:11px; font-family:monospace; color:var(--accent); font-weight:700;">核算基準：${ledger.selectedYm} 補貨 ＋ ${ledger.prevYm} 首購</span>` : ''}
                 </div>
                 <div style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--text-muted); font-family:monospace; line-height:1.6; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:6px; padding:8px 10px; margin-bottom:10px;">
                   <div style="display:flex; justify-content:space-between;">
-                    <span>未稅獎金</span>
+                    <span>未稅獎金總計</span>
                     <strong style="color:var(--text);">${fmtMoney(ledger.totalBase)}</strong>
                   </div>
                   <div style="display:flex; justify-content:space-between;">
@@ -25578,13 +25810,13 @@ ${loginGuideText}
                   <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
                     <thead>
                       <tr style="background:#F1F5F9; color:var(--text-muted); font-size:11px;">
-                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">獎金類型</th>
+                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">類型</th>
                         <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">代數</th>
-                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">售貨金額(扣5%稅)</th>
-                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">經銷類型</th>
-                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">稅額(+5%)</th>
-                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">二代健保(2.11%)</th>
-                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">實領獎金</th>
+                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">姓名</th>
+                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">年月份</th>
+                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">購貨額(扣5%稅)</th>
+                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">獎金%數</th>
+                        <th style="position:sticky; top:0; z-index:2; background:#F1F5F9; padding:8px 8px; white-space:nowrap; border-bottom:1.5px solid #CBD5E1;">未稅獎金</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -25630,6 +25862,335 @@ ${loginGuideText}
     }).join('');
   }
 
+  function buildDistributorA4SheetsArray(m, precomputedLedger) {
+    const cleanId = String((m && m.memberId) || '').trim();
+    const ledger = precomputedLedger || computeDistributorBonusLedgerForPeriod(m, tab9StartDateObj, tab9EndDateObj);
+    const fmtMoney = (n) => 'NT$ ' + Math.round(n || 0).toLocaleString();
+
+    const periodTitle = ledger.isMonthlyMode
+      ? `${ledger.selectedYm}（含 ${ledger.selectedYm} 補貨 ＋ ${ledger.prevYm} 首購）`
+      : (document.getElementById('lblTab9SelectedMonth')?.innerText || getTab9PeriodKey());
+
+    const joinDateStr = m.registerTime || m.timestamp || '-';
+    const expDate = m.distExpiry || m.vipExpiry || '常態有效';
+    const statusText = m.status || '有效';
+    const statusColor = statusText === '有效' ? '#059669' : '#EF4444';
+
+    const bankUrls = String(m.bankUrl || '').split('\n').map(u => u.trim()).filter(u => u.startsWith('http'));
+    const bankImgsHtml = bankUrls.length > 0
+      ? bankUrls.map(url => {
+          const match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/file\/d\/([a-zA-Z0-9_-]+)/);
+          const thumb = (match && match[1]) ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1600` : url;
+          return `<img src="${thumb}" style="max-height:66mm; width:auto; max-width:100%; object-fit:contain; border-radius:6px; border:1px solid #CBD5E1; display:block; margin:0 auto; background:#FFFFFF;">`;
+        }).join('')
+      : '<div style="font-size:11px; color:#64748B; text-align:center; padding:10px 0;">尚未上傳銀行存摺封面圖片</div>';
+
+    // 每一張 A4 最多顯示 10 筆細項，超過 10 筆自動換下一頁，且每頁上下皆完整呈現姓名數據與匯款帳戶資訊圖片
+    const ROWS_PER_A4 = 10;
+    const chunks = [];
+    if (ledger.rows.length === 0) {
+      chunks.push([]);
+    } else {
+      for (let i = 0; i < ledger.rows.length; i += ROWS_PER_A4) {
+        chunks.push(ledger.rows.slice(i, i + ROWS_PER_A4));
+      }
+    }
+    const distTotalPages = chunks.length;
+
+    return chunks.map((pageRows, pageIdx) => {
+      const pageNum = pageIdx + 1;
+
+      const tableRowsHtml = pageRows.length > 0
+        ? pageRows.map((r) => `
+            <tr style="border-bottom:1px solid #E2E8F0;">
+              <td style="padding:3.5px 6px; font-weight:700; white-space:nowrap;">${r.orderType}</td>
+              <td style="padding:3.5px 6px; white-space:nowrap;">${r.genLabel}</td>
+              <td style="padding:3.5px 6px; font-weight:700; white-space:nowrap;">${r.childName}</td>
+              <td style="padding:3.5px 6px; font-family:monospace; font-weight:700; white-space:nowrap; color:#2C5282;">${r.orderYm}</td>
+              <td style="padding:3.5px 6px; font-family:monospace; white-space:nowrap;">${fmtMoney(r.untaxedSales)}</td>
+              <td style="padding:3.5px 6px; font-family:monospace; font-weight:700; white-space:nowrap; color:#2C5282;">${r.ratePct}</td>
+              <td style="padding:3.5px 6px; font-family:monospace; font-weight:800; white-space:nowrap; color:#0F172A;">${fmtMoney(r.baseBonus)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="7" style="padding:12px 8px; text-align:center; color:#64748B; font-size:11px;">該期間尚無可核算之獎金來源明細</td></tr>`;
+
+      return `
+        <div class="contract-a4-sheet" style="padding:9mm 12mm; justify-content:space-between;">
+          <div>
+            <!-- 頁首標題 -->
+            <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #0F172A; padding-bottom:4px; margin-bottom:6px;">
+              <div style="font-size:14.5px; font-weight:900; letter-spacing:0.8px; color:#0F172A;">妍之馨生技 ｜ 經銷商獎金撥款明細單</div>
+              <div style="font-size:10px; font-family:monospace; color:#475569; font-weight:700;">期間: ${periodTitle} · 第 ${pageNum} / ${distTotalPages} 頁</div>
+            </div>
+
+            <!-- 上方：經銷商姓名資訊與基本資料 -->
+            <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; padding:6px 10px; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed #CBD5E1; padding-bottom:4px; margin-bottom:4px;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-size:13.5px; color:#0F172A;">${m.memberName || '經銷夥伴'}</strong>
+                  <span style="font-size:10px; font-weight:800; padding:1px 6px; border-radius:9999px; background:#EFF6FF; color:#2C5282; border:1px solid #BFDBFE;">${ledger.distEntityLabel}</span>
+                  <span style="font-size:10.5px; font-family:monospace; font-weight:700; color:#0F172A; background:#FFFFFF; border:1px solid #CBD5E1; padding:1px 6px; border-radius:4px;">${cleanId}</span>
+                  ${m.companyTitle ? `<span style="font-size:11px; color:#334155; font-weight:700;">（${m.companyTitle}）</span>` : ''}
+                </div>
+                <div style="font-size:12px; font-weight:900; font-family:monospace; color:#2C5282;">該月實領獎金：${fmtMoney(ledger.totalNetBonus)}</div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; font-size:10px; color:#334155;">
+                <div>聯絡電話：<strong style="font-family:monospace;">${m.phone || '-'}</strong></div>
+                <div>經銷狀態：<strong style="color:${statusColor};">${statusText}</strong></div>
+                <div>加入時間：<strong style="font-family:monospace;">${String(joinDateStr).split('-')[0]}</strong></div>
+                <div>有效到期：<strong style="font-family:monospace; color:#7C3AED;">${expDate}</strong></div>
+              </div>
+            </div>
+
+            <!-- 上方：本月補貨總額 與 上月首購總額 雙核對卡 -->
+            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; margin-bottom:6px;">
+              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:6px; padding:5px 9px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:9.5px; font-weight:700; color:#475569;">本月補貨總額</span>
+                  <span style="font-size:9px; font-family:monospace; font-weight:700; color:#2C5282;">${ledger.selectedYm}</span>
+                </div>
+                <div style="font-size:12.5px; font-weight:900; font-family:monospace; color:#0F172A; margin:1px 0;">${fmtMoney(ledger.restockPurchaseTotal)}</div>
+                <div style="font-size:9px; font-family:monospace; color:#475569; font-weight:600;">一代 ${ledger.restockGen1Count} 位（3%） ｜ 二代 ${ledger.restockGen2Count} 位（2%）</div>
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:6px; padding:5px 9px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:9.5px; font-weight:700; color:#475569;">上月首購總額</span>
+                  <span style="font-size:9px; font-family:monospace; font-weight:700; color:#7C3AED;">${ledger.prevYm}</span>
+                </div>
+                <div style="font-size:12.5px; font-weight:900; font-family:monospace; color:#0F172A; margin:1px 0;">${fmtMoney(ledger.firstPurchaseTotal)}</div>
+                <div style="font-size:9px; font-family:monospace; color:#475569; font-weight:600;">一代 ${ledger.firstGen1Count} 位（${ledger.firstGen1RatePct}） ｜ 二代 ${ledger.firstGen2Count} 位（3%）</div>
+              </div>
+            </div>
+
+            <!-- 上方：本期應發獎金累加明細 -->
+            <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:6px; padding:5px 9px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; font-size:10.5px; font-family:monospace;">
+              <span>未稅獎金總計：<strong style="color:#0F172A;">${fmtMoney(ledger.totalBase)}</strong></span>
+              <span>${ledger.isCompany ? '營業稅（+5%）' : '二代健保（2.11%）'}：<strong style="color:${ledger.isCompany ? '#2C5282' : '#EF4444'};">${ledger.isCompany ? '+ ' + fmtMoney(ledger.totalTax5) : '- ' + fmtMoney(ledger.totalNhi211)}</strong></span>
+              <span style="font-size:11.5px; font-weight:900; color:#2C5282;">實領合計：${fmtMoney(ledger.totalNetBonus)}</span>
+            </div>
+
+            <!-- 中間：獎金來源細項表格（本頁最多 10 筆） -->
+            <div style="border:1px solid #0F172A; border-radius:6px; overflow:hidden; margin-bottom:6px;">
+              <div style="background:#0F172A; color:#FFFFFF; padding:3.5px 8px; font-size:10px; font-weight:800; display:flex; justify-content:space-between;">
+                <span>獎金來源細項明細（每頁最多 10 筆）</span>
+                <span style="font-family:monospace;">共 ${ledger.rows.length} 筆 · 本頁第 ${pageNum}/${distTotalPages} 頁</span>
+              </div>
+              <table style="width:100%; border-collapse:collapse; font-size:9.3px; text-align:left; line-height:1.35;">
+                <thead>
+                  <tr style="background:#F1F5F9; color:#334155; border-bottom:1px solid #CBD5E1;">
+                    <th style="padding:4px 6px; white-space:nowrap;">類型</th>
+                    <th style="padding:4px 6px; white-space:nowrap;">代數</th>
+                    <th style="padding:4px 6px; white-space:nowrap;">姓名</th>
+                    <th style="padding:4px 6px; white-space:nowrap;">年月份</th>
+                    <th style="padding:4px 6px; white-space:nowrap;">購貨額(扣5%稅)</th>
+                    <th style="padding:4px 6px; white-space:nowrap;">獎金%數</th>
+                    <th style="padding:4px 6px; white-space:nowrap;">未稅獎金</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${tableRowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 下方：撥款銀行帳戶資訊與存摺圖片（每頁底部皆完整顯示） -->
+          <div style="border:1px solid #CBD5E1; border-radius:6px; padding:6px 9px; background:#FAFBFD; margin-top:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; font-family:monospace; border-bottom:1px dashed #CBD5E1; padding-bottom:4px; margin-bottom:5px;">
+              <strong style="font-family:inherit; font-size:11px; color:#0F172A;">撥款銀行帳戶資訊</strong>
+              <span>銀行代碼：<strong style="color:#0F172A;">${m.bankCode || '-'}</strong> ｜ 銀行帳號：<strong style="color:#0F172A;">${m.bankAccount || '-'}</strong></span>
+            </div>
+            <div>
+              ${bankImgsHtml}
+            </div>
+          </div>
+
+          <!-- 頁尾 -->
+          <div style="display:flex; justify-content:space-between; font-size:9px; color:#94A3B8; border-top:1px dashed #CBD5E1; padding-top:4px; margin-top:6px;">
+            <span>妍之馨生技有限公司 ‧ ${m.memberName || cleanId} (${cleanId})</span>
+            <span>第 ${pageNum} 頁 / 共 ${distTotalPages} 頁</span>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function presentA4PreviewModalWithHtml(pagesHtml, modalTitleText, downloadFilename) {
+    const modal = document.getElementById('contractPdfModal');
+    const printArea = document.getElementById('contractPrintArea');
+    const titleEl = document.getElementById('contractPdfModalTitle');
+    if (!modal || !printArea) return;
+
+    if (titleEl) titleEl.textContent = modalTitleText;
+    window._activePdfDownloadFilename = downloadFilename;
+    printArea.innerHTML = pagesHtml;
+
+    if (window.innerWidth <= 820) {
+      printArea.querySelectorAll('.contract-a4-sheet').forEach(function(sheetEl) {
+        sheetEl.style.setProperty('display', 'block', 'important');
+        sheetEl.style.setProperty('width', '100%', 'important');
+        sheetEl.style.setProperty('max-width', '100%', 'important');
+        sheetEl.style.setProperty('height', 'auto', 'important');
+        sheetEl.style.setProperty('min-height', 'auto', 'important');
+        sheetEl.style.setProperty('max-height', 'none', 'important');
+        sheetEl.style.setProperty('overflow', 'visible', 'important');
+      });
+    }
+
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    applyContractPdfZoom(1);
+    bindContractPinchZoomOnce();
+  }
+
+  function openTab9PayoutPdfModal(memberId) {
+    const cleanId = String(memberId || '').trim();
+    const members = Array.isArray(memberCache) ? memberCache : [];
+    const m = members.find(x => String(x.memberId || '').trim() === cleanId);
+    if (!m) {
+      showToast('找不到該經銷商資料');
+      return;
+    }
+
+    const ledger = computeDistributorBonusLedgerForPeriod(m, tab9StartDateObj, tab9EndDateObj);
+    const sheetsArr = buildDistributorA4SheetsArray(m, ledger);
+    const safePeriodForFile = (ledger.isMonthlyMode ? ledger.selectedYm : getTab9PeriodKey()).replace(/\//g, '');
+    const titleStr = `獎金撥款明細單 · ${m.memberName || cleanId} (${cleanId})`;
+    const fileStr = `獎金撥款明細單_${m.memberName || cleanId}_${cleanId}_${safePeriodForFile}.pdf`;
+
+    presentA4PreviewModalWithHtml(sheetsArr.join(''), titleStr, fileStr);
+  }
+
+  function openBatchTab9PayoutPdfModal() {
+    const filteredItems = Array.isArray(window.tab9CurrentVisibleList) ? window.tab9CurrentVisibleList : [];
+    if (filteredItems.length === 0) {
+      showToast('目前篩選條件下沒有可匯出的經銷商資料');
+      return;
+    }
+
+    const allSheets = [];
+    filteredItems.forEach(function(item) {
+      const m = item.m;
+      const ledger = item.ledger || computeDistributorBonusLedgerForPeriod(m, tab9StartDateObj, tab9EndDateObj);
+      const distSheets = buildDistributorA4SheetsArray(m, ledger);
+      distSheets.forEach(function(sheetHtml) {
+        allSheets.push(sheetHtml);
+      });
+    });
+
+    const safePeriodForFile = getTab9PeriodKey().replace(/\//g, '');
+    const titleStr = `批量獎金撥款明細單 · 共 ${filteredItems.length} 位經銷商 (${allSheets.length} 頁 A4)`;
+    const fileStr = `批量獎金撥款明細單_${safePeriodForFile}_共${filteredItems.length}位.pdf`;
+
+    presentA4PreviewModalWithHtml(allSheets.join(''), titleStr, fileStr);
+  }
+
+  async function downloadCurrentModalPdfFile() {
+    const printArea = document.getElementById('contractPrintArea');
+    const btn = document.getElementById('btnDownloadActivePdfFile');
+    if (!printArea || !printArea.innerHTML.trim()) return;
+
+    const titleText = (document.getElementById('contractPdfModalTitle')?.textContent || '文件明細').trim();
+    const fallbackName = titleText.replace(/[\\/:*?"<>|\s]+/g, '_') + '.pdf';
+    const fileName = window._activePdfDownloadFilename || fallbackName;
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ph ph-circle-notch ph-spin" style="font-size:18px;"></i>';
+    }
+    showToast('正在生成 A4 PDF 檔案並下載至本機...');
+
+    let offscreenHost = null;
+    try {
+      offscreenHost = document.createElement('div');
+      offscreenHost.style.cssText = 'position:fixed; left:-99999px; top:0; width:210mm; background:#FFFFFF; z-index:-1; pointer-events:none;';
+
+      const clonedArea = printArea.cloneNode(true);
+      clonedArea.style.transform = '';
+      clonedArea.style.width = '210mm';
+      clonedArea.style.display = 'block';
+
+      const sheets = clonedArea.querySelectorAll('.contract-a4-sheet');
+      sheets.forEach(function(sheetEl, idx) {
+        sheetEl.style.setProperty('display', 'flex', 'important');
+        sheetEl.style.setProperty('flex-direction', 'column', 'important');
+        sheetEl.style.setProperty('justify-content', 'space-between', 'important');
+        sheetEl.style.setProperty('width', '210mm', 'important');
+        sheetEl.style.setProperty('max-width', '210mm', 'important');
+        sheetEl.style.setProperty('min-height', '296mm', 'important');
+        sheetEl.style.setProperty('height', '296mm', 'important');
+        sheetEl.style.setProperty('max-height', '296mm', 'important');
+        sheetEl.style.setProperty('margin', '0', 'important');
+        sheetEl.style.setProperty('box-shadow', 'none', 'important');
+        sheetEl.style.setProperty('border', 'none', 'important');
+        sheetEl.style.setProperty('border-radius', '0', 'important');
+        sheetEl.style.setProperty('overflow', 'hidden', 'important');
+        sheetEl.style.setProperty('page-break-after', idx < sheets.length - 1 ? 'always' : 'auto', 'important');
+      });
+
+      offscreenHost.appendChild(clonedArea);
+      document.body.appendChild(offscreenHost);
+
+      // 分批轉換 Google Drive 外部圖檔並快取，確保多頁批量匯出時存摺與簽名完整顯示且不塞車
+      if (!window._pdfImgBase64Cache) window._pdfImgBase64Cache = {};
+      const remoteImgs = Array.from(clonedArea.querySelectorAll('img')).filter(function(img) {
+        const src = String(img.getAttribute('src') || '').trim();
+        return src.startsWith('http');
+      });
+
+      const BATCH_IMG_SIZE = 4;
+      for (let i = 0; i < remoteImgs.length; i += BATCH_IMG_SIZE) {
+        const batch = remoteImgs.slice(i, i + BATCH_IMG_SIZE);
+        await Promise.all(batch.map(async function(imgEl) {
+          const rawUrl = String(imgEl.getAttribute('src') || '').trim();
+          if (window._pdfImgBase64Cache[rawUrl]) {
+            imgEl.src = window._pdfImgBase64Cache[rawUrl];
+            return;
+          }
+          try {
+            const res = await apiCall('getSignatureImageBase64', { fileUrl: rawUrl });
+            if (res && res.status === 'success' && res.data && res.data.dataUrl) {
+              window._pdfImgBase64Cache[rawUrl] = res.data.dataUrl;
+              imgEl.src = res.data.dataUrl;
+            }
+          } catch (e) {}
+        }));
+      }
+
+      if (typeof html2pdf === 'function') {
+        const opt = {
+          margin: 0,
+          filename: fileName,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: '#FFFFFF',
+            scrollX: 0,
+            scrollY: 0
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css', 'legacy'] }
+        };
+        await html2pdf().set(opt).from(clonedArea).save();
+        showToast('PDF 檔案已成功下載至本機裝置');
+      } else {
+        throw new Error('PDF 元件尚未就緒');
+      }
+    } catch (err) {
+      showToast('PDF 下載異常：' + (err.message || err));
+    } finally {
+      if (offscreenHost && offscreenHost.parentNode) {
+        offscreenHost.parentNode.removeChild(offscreenHost);
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ph ph-download-simple" style="font-size:18px;"></i>';
+      }
+    }
+  }
+
   function getTab9PeriodKey() {
     const lbl = document.getElementById('lblTab9SelectedMonth')?.innerText || '';
     const m = lbl.match(/(\d{4})\s*年\s*(\d{1,2})\s*月/);
@@ -25657,7 +26218,7 @@ ${loginGuideText}
         detail: rest
       });
     });
-    return list.reverse(); // 最新在最上方
+    return list.reverse(); 
   }
 
   function isDistPaidForPeriod(payoutLogStr, periodKey) {
@@ -25744,7 +26305,7 @@ ${loginGuideText}
       var timeMatch = header.match(/\[([^\]]+)\]/);
       var timestamp = timeMatch ? timeMatch[1].split('|')[0].trim() : '';
 
-      // 萃取精煉重點摘要，絕不將整封長信塞入小鈴鐺造成溢出
+      
       var shortSummary = isSupp
         ? '請展開個人檔案核對並補齊缺漏資料'
         : '經銷商資格已審核通過開通';
@@ -25785,7 +26346,7 @@ ${loginGuideText}
       });
     }
     var merged = suppNotices.concat(payoutEntries);
-    // 嚴格時間近到遠排序（最新在最上面）
+    
     merged.sort(function(a, b) {
       return Number(b.timestampMs || 0) - Number(a.timestampMs || 0);
     });
