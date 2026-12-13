@@ -7332,9 +7332,6 @@
   <img id="imageModalImg" src="" alt="原尺寸預覽" onclick="event.stopPropagation()">
 </div>
 
-
-<script id="gasServerBootstrapData" type="application/json"><?!= getBootstrapPayloadJson() ?></script>
-
 <script>
   const GAS_WEB_URL = "https://script.google.com/macros/s/AKfycbwMlIHng3Un9fdRjGn6Ty9dMJ2ngSW7BCpsIlTdrm2yvnZHRj9l60jBhTWDOCzYnoHu/exec";
   const GAS_API_URL = GAS_WEB_URL;
@@ -10877,8 +10874,107 @@
   let activeScanItemIdx = null;
 
   const APP_SWR_BOOTSTRAP_KEY = 'YCH_APP_SWR_BOOTSTRAP_V1';
+  const APP_QUICK_SLICE_KEY = 'YCH_QUICK_BOOT_SLICE_V2';
+  const YCH_IDB_NAME = 'YCH_ERP_PAGED_DB_V1';
+  const YCH_IDB_STORE = 'tab_slices';
 
-  function applyBootstrapBundleToCaches(bundleData) {
+  const tabPaginationState = {
+    tab1: { page: 1, pageSize: 30, hasMore: false, totalCount: 0, loadingMore: false, synced: false, dirty: false },
+    tab2: { page: 1, pageSize: 30, hasMore: false, totalCount: 0, loadingMore: false, synced: false, dirty: false },
+    tab3: { page: 1, pageSize: 30, hasMore: false, totalCount: 0, loadingMore: false, synced: false, dirty: false },
+    tab4: { page: 1, pageSize: 25, hasMore: false, totalCount: 0, loadingMore: false, synced: false, dirty: false },
+    tab5: { page: 1, pageSize: 30, hasMore: false, totalCount: 0, loadingMore: false, synced: false, dirty: false },
+    tab6: { page: 1, pageSize: 60, hasMore: false, totalCount: 0, loadingMore: false, synced: false, dirty: false },
+    tab7: { page: 1, pageSize: 100, hasMore: false, totalCount: 0, loadingMore: false, synced: false, dirty: false },
+    tab8: { page: 1, pageSize: 100, hasMore: false, totalCount: 0, loadingMore: false, synced: false, dirty: false },
+    tab9: { page: 1, pageSize: 100, hasMore: false, totalCount: 0, loadingMore: false, synced: false, dirty: false }
+  };
+
+  function getActiveScopeCachePrefix() {
+    const s = getActiveDistributorSession() || {};
+    const mId = String(s.memberId || 'GUEST').trim().toUpperCase();
+    const tax = String(s.companyTaxId || '').trim();
+    return tax ? ('TAX_' + tax) : ('ID_' + mId);
+  }
+
+  function openYchIndexedDb() {
+    return new Promise(function(resolve) {
+      if (typeof indexedDB === 'undefined') {
+        resolve(null);
+        return;
+      }
+      try {
+        const req = indexedDB.open(YCH_IDB_NAME, 1);
+        req.onupgradeneeded = function(e) {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(YCH_IDB_STORE)) {
+            db.createObjectStore(YCH_IDB_STORE, { keyPath: 'cacheKey' });
+          }
+        };
+        req.onsuccess = function(e) {
+          resolve(e.target.result);
+        };
+        req.onerror = function() {
+          resolve(null);
+        };
+      } catch (err) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function idbPutSlice(cacheKey, payloadObj) {
+    const db = await openYchIndexedDb();
+    if (!db) return;
+    try {
+      const tx = db.transaction(YCH_IDB_STORE, 'readwrite');
+      tx.objectStore(YCH_IDB_STORE).put({
+        cacheKey: cacheKey,
+        savedAt: Date.now(),
+        payload: payloadObj
+      });
+    } catch (e) {}
+  }
+
+  async function idbGetAllForPrefix(prefix) {
+    const db = await openYchIndexedDb();
+    if (!db) return [];
+    return new Promise(function(resolve) {
+      try {
+        const tx = db.transaction(YCH_IDB_STORE, 'readonly');
+        const req = tx.objectStore(YCH_IDB_STORE).getAll();
+        req.onsuccess = function(e) {
+          const all = Array.isArray(e.target.result) ? e.target.result : [];
+          resolve(all.filter(function(row) {
+            return row && String(row.cacheKey || '').indexOf(prefix + '::') === 0;
+          }));
+        };
+        req.onerror = function() { resolve([]); };
+      } catch (err) {
+        resolve([]);
+      }
+    });
+  }
+
+  function mergeArrayByKey(existingArr, incomingArr, keyField, appendMode) {
+    const base = Array.isArray(existingArr) ? existingArr : [];
+    const next = Array.isArray(incomingArr) ? incomingArr : [];
+    if (!appendMode) {
+      return next;
+    }
+    const map = new Map();
+    base.forEach(function(item) {
+      const k = String((item && item[keyField]) || '').trim();
+      if (k) map.set(k, item);
+    });
+    next.forEach(function(item) {
+      const k = String((item && item[keyField]) || '').trim();
+      if (k) map.set(k, item);
+    });
+    return Array.from(map.values());
+  }
+
+  function applyBootstrapBundleToCaches(bundleData, appendMode) {
     if (!bundleData || typeof bundleData !== 'object') return false;
     let applied = false;
 
@@ -10892,82 +10988,104 @@
       applied = true;
     }
     if (Array.isArray(bundleData.inventory)) {
-      inventoryCache = bundleData.inventory;
+      inventoryCache = mergeArrayByKey(inventoryCache, bundleData.inventory, '_rowId', appendMode);
       isInventoryLoaded = true;
       applied = true;
     }
     if (Array.isArray(bundleData.mall)) {
-      mallCache = bundleData.mall;
+      mallCache = mergeArrayByKey(mallCache, bundleData.mall, '_rowId', appendMode);
       isMallLoaded = true;
       applied = true;
     }
     if (Array.isArray(bundleData.members)) {
-      memberCache = bundleData.members;
+      memberCache = mergeArrayByKey(memberCache, bundleData.members, 'memberId', appendMode);
       isMemberLoaded = true;
       applied = true;
     }
     if (Array.isArray(bundleData.orders)) {
-      orderCache = bundleData.orders;
+      orderCache = mergeArrayByKey(orderCache, bundleData.orders, 'orderId', appendMode);
       isOrderLoaded = true;
       applied = true;
     }
     if (Array.isArray(bundleData.logistics)) {
-      logisticsCache = bundleData.logistics;
+      logisticsCache = mergeArrayByKey(logisticsCache, bundleData.logistics, '_rowId', appendMode);
       isLogisticsLoaded = true;
       applied = true;
+    }
+
+    const tId = bundleData.tabId;
+    if (tId && tabPaginationState[tId]) {
+      if (bundleData.page !== undefined) tabPaginationState[tId].page = Number(bundleData.page) || 1;
+      if (bundleData.hasMore !== undefined) tabPaginationState[tId].hasMore = Boolean(bundleData.hasMore);
+      if (bundleData.totalCount !== undefined) tabPaginationState[tId].totalCount = Number(bundleData.totalCount) || 0;
     }
     return applied;
   }
 
-  function saveAppBootstrapSnapshot() {
+  function saveQuickBootMirror() {
     try {
-      const snapshot = {
+      const compact = {
+        scope: getActiveScopeCachePrefix(),
         savedAt: Date.now(),
         productFee: {
-          uniqueNames: Array.isArray(productFeeNamesCache) ? productFeeNamesCache : [],
+          uniqueNames: Array.isArray(productFeeNamesCache) ? productFeeNamesCache.slice(0, 120) : [],
           twPriceMap: productFeeTwPriceMap || {}
         },
-        inventory: Array.isArray(inventoryCache) ? inventoryCache : [],
-        mall: Array.isArray(mallCache) ? mallCache : [],
-        members: Array.isArray(memberCache) ? memberCache : [],
-        orders: Array.isArray(orderCache) ? orderCache : [],
-        logistics: Array.isArray(logisticsCache) ? logisticsCache : []
+        inventory: Array.isArray(inventoryCache) ? inventoryCache.slice(0, 30) : [],
+        mall: Array.isArray(mallCache) ? mallCache.slice(0, 30) : [],
+        members: Array.isArray(memberCache) ? memberCache.slice(0, 40) : [],
+        orders: Array.isArray(orderCache) ? orderCache.slice(0, 25) : [],
+        logistics: Array.isArray(logisticsCache) ? logisticsCache.slice(0, 25) : []
       };
-      localStorage.setItem(APP_SWR_BOOTSTRAP_KEY, JSON.stringify(snapshot));
+      localStorage.setItem(APP_QUICK_SLICE_KEY, JSON.stringify(compact));
+      localStorage.setItem(APP_SWR_BOOTSTRAP_KEY, String(Date.now()));
     } catch (e) {}
   }
 
+  function saveAppBootstrapSnapshot() {
+    saveQuickBootMirror();
+    const prefix = getActiveScopeCachePrefix();
+    idbPutSlice(prefix + '::ALL_STATE', {
+      productFee: {
+        uniqueNames: Array.isArray(productFeeNamesCache) ? productFeeNamesCache : [],
+        twPriceMap: productFeeTwPriceMap || {}
+      },
+      inventory: Array.isArray(inventoryCache) ? inventoryCache : [],
+      mall: Array.isArray(mallCache) ? mallCache : [],
+      members: Array.isArray(memberCache) ? memberCache : [],
+      orders: Array.isArray(orderCache) ? orderCache : [],
+      logistics: Array.isArray(logisticsCache) ? logisticsCache : []
+    });
+  }
+
   function hydrateAllCachesZeroLatency() {
-    let hydratedFromServer = false;
     try {
-      const tag = document.getElementById('gasServerBootstrapData');
-      const raw = tag ? String(tag.textContent || '').trim() : '';
-      if (raw && raw.startsWith('{')) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.status === 'success' && parsed.data) {
-          hydratedFromServer = applyBootstrapBundleToCaches(parsed.data);
-          if (hydratedFromServer) {
-            saveAppBootstrapSnapshot();
-          }
+      const quickRaw = localStorage.getItem(APP_QUICK_SLICE_KEY);
+      if (quickRaw) {
+        const parsed = JSON.parse(quickRaw);
+        if (parsed && parsed.scope === getActiveScopeCachePrefix()) {
+          applyBootstrapBundleToCaches(parsed, false);
         }
       }
     } catch (e) {}
 
-    if (!hydratedFromServer) {
-      try {
-        const localRaw = localStorage.getItem(APP_SWR_BOOTSTRAP_KEY);
-        if (localRaw) {
-          const localParsed = JSON.parse(localRaw);
-          if (localParsed && typeof localParsed === 'object') {
-            applyBootstrapBundleToCaches(localParsed);
-          }
-        }
-      } catch (e) {}
-    }
-
     if (typeof syncProductNameDropdownUI === 'function') syncProductNameDropdownUI();
     if (typeof syncInventorySelectUI === 'function') syncInventorySelectUI();
     if (typeof syncMallShelfSelectUI === 'function') syncMallShelfSelectUI();
+
+    
+    const prefix = getActiveScopeCachePrefix();
+    idbGetAllForPrefix(prefix).then(function(rows) {
+      if (!rows || rows.length === 0) return;
+      rows.forEach(function(r) {
+        if (r && r.payload) {
+          applyBootstrapBundleToCaches(r.payload, true);
+        }
+      });
+      if (!isAnyEditorFormCurrentlyOpen()) {
+        refreshCurrentVisibleTabSilently();
+      }
+    });
   }
 
   function isAnyEditorFormCurrentlyOpen() {
@@ -11040,22 +11158,120 @@
     }
   }
 
-  let isGlobalPulseRunning = false;
-  let globalSyncPulseTimer = null;
-  let hasDeferredVisualRefresh = false;
+  const inflightTabRequests = {};
 
-  async function reconcileBootstrapDataSilently(forceFresh) {
-    try {
-      const res = await apiCall('getBootstrapAllData', { forceFresh: Boolean(forceFresh) });
+  async function fetchSingleTabSlice(tabId, options) {
+    const opts = options || {};
+    const page = opts.page || 1;
+    const appendMode = Boolean(opts.appendMode);
+    const forceFresh = Boolean(opts.forceFresh);
+    const state = tabPaginationState[tabId] || { pageSize: 30 };
+    const reqKey = tabId + '_P' + page;
+
+    if (inflightTabRequests[reqKey]) return inflightTabRequests[reqKey];
+
+    const session = getActiveDistributorSession() || {};
+    const payload = {
+      tabId: tabId,
+      operatorId: String(session.memberId || '').trim(),
+      companyTaxId: String(session.companyTaxId || '').trim(),
+      page: page,
+      pageSize: state.pageSize || 30,
+      forceFresh: forceFresh
+    };
+
+    const p = apiCall('getTabPageSlice', payload).then(function(res) {
       if (res && res.status === 'success' && res.data) {
         if (res.data.rev) currentGlobalSyncRev = String(res.data.rev);
         if (res.data.sig) currentGlobalSyncSig = String(res.data.sig);
-        applyBootstrapBundleToCaches(res.data);
-        saveAppBootstrapSnapshot();
-        refreshCurrentVisibleTabSilently();
+        applyBootstrapBundleToCaches(res.data, appendMode);
+
+        if (tabPaginationState[tabId]) {
+          tabPaginationState[tabId].synced = true;
+          tabPaginationState[tabId].dirty = false;
+        }
+
+        const prefix = getActiveScopeCachePrefix();
+        idbPutSlice(prefix + '::' + tabId, res.data);
+        saveQuickBootMirror();
+
+        const activeTab = document.querySelector('.tab-content.active');
+        if (activeTab && activeTab.id === tabId && !isAnyEditorFormCurrentlyOpen()) {
+          refreshCurrentVisibleTabSilently();
+        }
       }
-    } catch (e) {}
+      return res;
+    }).catch(function(err) {
+      return null;
+    }).finally(function() {
+      delete inflightTabRequests[reqKey];
+    });
+
+    inflightTabRequests[reqKey] = p;
+    return p;
   }
+
+  function ensureTabSliceFresh(tabId) {
+    if (!tabId || !tabPaginationState[tabId]) return;
+    const st = tabPaginationState[tabId];
+    if (!st.synced || st.dirty) {
+      fetchSingleTabSlice(tabId, { page: 1, appendMode: false, forceFresh: st.dirty });
+    }
+  }
+
+  async function loadMoreTabPage(tabId) {
+    const st = tabPaginationState[tabId];
+    if (!st || !st.hasMore || st.loadingMore) return;
+    st.loadingMore = true;
+    refreshCurrentVisibleTabSilently();
+    try {
+      await fetchSingleTabSlice(tabId, { page: (st.page || 1) + 1, appendMode: true, forceFresh: false });
+    } finally {
+      st.loadingMore = false;
+      refreshCurrentVisibleTabSilently();
+    }
+  }
+
+  function buildLoadMoreButtonHtml(tabId) {
+    const st = tabPaginationState[tabId];
+    if (!st || !st.hasMore) return '';
+    const isBusy = Boolean(st.loadingMore);
+    return '<div style="display:flex; justify-content:center; padding:14px 0 6px 0; width:100%;">' +
+      '<button type="button" class="icon-btn" onclick="loadMoreTabPage(\'' + tabId + '\')" ' + (isBusy ? 'disabled' : '') + ' title="載入更多資料" style="padding:8px 18px; border-radius:9999px; border-color:var(--accent); color:var(--accent); background:#FFFFFF;">' +
+        '<i class="ph ' + (isBusy ? 'ph-circle-notch ph-spin' : 'ph-caret-double-down') + '" style="font-size:18px;"></i>' +
+      '</button>' +
+    '</div>';
+  }
+
+  function scheduleIdlePrefetchQueue() {
+    const runNextPrefetch = function() {
+      const session = getActiveDistributorSession() || {};
+      if (!session.memberId || document.hidden || isAnyEditorFormCurrentlyOpen()) {
+        setTimeout(scheduleIdlePrefetchQueue, 2500);
+        return;
+      }
+      const perms = getCurrentUserPermissions();
+      const candidateTabs = ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6', 'tab7', 'tab9'];
+      const nextTab = candidateTabs.find(function(tid) {
+        return perms[tid] && perms[tid] !== 'none' && tabPaginationState[tid] && !tabPaginationState[tid].synced;
+      });
+      if (!nextTab) return;
+
+      fetchSingleTabSlice(nextTab, { page: 1, appendMode: false, forceFresh: false }).then(function() {
+        setTimeout(scheduleIdlePrefetchQueue, 1200);
+      });
+    };
+
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(runNextPrefetch, { timeout: 2000 });
+    } else {
+      setTimeout(runNextPrefetch, 1200);
+    }
+  }
+
+  let isGlobalPulseRunning = false;
+  let globalSyncPulseTimer = null;
+  let hasDeferredVisualRefresh = false;
 
   async function pollGlobalSyncPulseSilently() {
     const session = getActiveDistributorSession();
@@ -11075,22 +11291,23 @@
         if (res.data.rev) currentGlobalSyncRev = String(res.data.rev);
         if (res.data.sig) currentGlobalSyncSig = String(res.data.sig);
 
-        if (res.data.hasChanges && res.data.bundle) {
-          applyBootstrapBundleToCaches(res.data.bundle);
-          saveAppBootstrapSnapshot();
+        if (res.data.hasChanges) {
+          Object.keys(tabPaginationState).forEach(function(tid) {
+            tabPaginationState[tid].dirty = true;
+          });
+
+          const activeTab = document.querySelector('.tab-content.active');
+          const activeId = activeTab ? activeTab.id : 'tab1';
 
           if (isAnyEditorFormCurrentlyOpen()) {
             hasDeferredVisualRefresh = true;
-            if (typeof updateMemberBellNotifications === 'function') updateMemberBellNotifications();
-            if (typeof updateDistPayoutBellUI === 'function') updateDistPayoutBellUI();
           } else {
             hasDeferredVisualRefresh = false;
-            refreshCurrentVisibleTabSilently();
+            await fetchSingleTabSlice(activeId, { page: 1, appendMode: false, forceFresh: true });
           }
         }
       }
     } catch (e) {
-      
     } finally {
       isGlobalPulseRunning = false;
     }
@@ -11098,26 +11315,24 @@
 
   function startGlobalRealtimeSyncEngine() {
     if (globalSyncPulseTimer) clearInterval(globalSyncPulseTimer);
-    globalSyncPulseTimer = setInterval(pollGlobalSyncPulseSilently, 3000);
+    globalSyncPulseTimer = setInterval(pollGlobalSyncPulseSilently, 4000);
 
-    
     window.addEventListener('storage', function(e) {
       if (e.key === APP_SWR_BOOTSTRAP_KEY && e.newValue) {
-        try {
-          const parsed = JSON.parse(e.newValue);
-          if (parsed && typeof parsed === 'object') {
-            applyBootstrapBundleToCaches(parsed);
-            if (!isAnyEditorFormCurrentlyOpen()) {
-              refreshCurrentVisibleTabSilently();
-            } else {
-              hasDeferredVisualRefresh = true;
-            }
+        const prefix = getActiveScopeCachePrefix();
+        idbGetAllForPrefix(prefix).then(function(rows) {
+          rows.forEach(function(r) {
+            if (r && r.payload) applyBootstrapBundleToCaches(r.payload, true);
+          });
+          if (!isAnyEditorFormCurrentlyOpen()) {
+            refreshCurrentVisibleTabSilently();
+          } else {
+            hasDeferredVisualRefresh = true;
           }
-        } catch (err) {}
+        });
       }
     });
 
-    
     document.addEventListener('visibilitychange', function() {
       if (document.hidden) {
         if (isInventoryLoaded || isMemberLoaded || isOrderLoaded) {
@@ -11131,13 +11346,14 @@
     window.addEventListener('online', pollGlobalSyncPulseSilently);
   }
 
-  
   const _origCloseFormFn = closeForm;
   closeForm = function(type) {
     _origCloseFormFn(type);
     if (hasDeferredVisualRefresh && !isAnyEditorFormCurrentlyOpen()) {
       hasDeferredVisualRefresh = false;
-      setTimeout(refreshCurrentVisibleTabSilently, 0);
+      const activeTab = document.querySelector('.tab-content.active');
+      const activeId = activeTab ? activeTab.id : 'tab1';
+      fetchSingleTabSlice(activeId, { page: 1, appendMode: false, forceFresh: true });
     }
   };
 
@@ -11148,7 +11364,12 @@
     renderInvImages();
     renderMallImages();
     renderLogisticsImages();
-    reconcileBootstrapDataSilently(false);
+
+    const activeTab = document.querySelector('.tab-content.active');
+    const firstActiveId = activeTab ? activeTab.id : 'tab1';
+    fetchSingleTabSlice(firstActiveId, { page: 1, appendMode: false, forceFresh: false }).then(function() {
+      scheduleIdlePrefetchQueue();
+    });
     startGlobalRealtimeSyncEngine();
   });
 
@@ -11223,41 +11444,29 @@
     if (btnAddMem) btnAddMem.style.display = canEditTab('tab3') ? 'inline-flex' : 'none';
 
     if (tabId === 'tab1') {
-      if (!isInventoryLoaded) loadInventoryDropdown(true);
-      else renderInventoryList();
+      renderInventoryList();
     } else if (tabId === 'tab2') {
-      if (!isInventoryLoaded) loadInventoryDropdown(true);
-      if (!isMallLoaded) loadMallList(true);
-      else renderMallList();
+      renderMallList();
     } else if (tabId === 'tab3') {
-      if (!isMemberLoaded) loadMemberList(true);
-      else renderMemberList();
+      renderMemberList();
     } else if (tabId === 'tab4') {
-      if (!isOrderLoaded) loadOrderList(true);
-      else renderOrderList();
+      renderOrderList();
     } else if (tabId === 'tab5') {
-      if (!isLogisticsLoaded) loadLogisticsList(true);
-      else {
-        renderLogisticsPendingBoard();
-        renderLogisticsList();
-      }
+      renderLogisticsPendingBoard();
+      renderLogisticsList();
     } else if (tabId === 'tab6') {
       initDashboardDatePickers();
-      if (!isOrderLoaded) {
-        loadOrderList(true).then(() => {
-          computeAndRenderDashboard();
-        }).catch(() => {
-          computeAndRenderDashboard();
-        });
-      } else {
-        computeAndRenderDashboard();
-      }
+      computeAndRenderDashboard();
     } else if (tabId === 'tab7') {
-      loadDistributorTab();
+      loadDistributorTab(false);
     } else if (tabId === 'tab8') {
-      loadTab8Permissions();
+      renderTab8List();
     } else if (tabId === 'tab9') {
-      loadTab9PayoutTab();
+      loadTab9PayoutTab(false);
+    }
+
+    if (typeof ensureTabSliceFresh === 'function') {
+      ensureTabSliceFresh(tabId);
     }
   }
 
@@ -12473,6 +12682,7 @@
   }
 
   const READ_ONLY_API_ACTIONS = new Set([
+    'getTabPageSlice',
     'getBootstrapAllData',
     'checkGlobalSyncPulse',
     'getInventoryList',
@@ -12756,7 +12966,7 @@
           <div id="form-slot-inv-${item._rowId}"></div>
         </div>
       `;
-    }).join('');
+    }).join('') + (typeof buildLoadMoreButtonHtml === 'function' ? buildLoadMoreButtonHtml('tab1') : '');
   }
 
   function getThumbnailHtml(urlStr) {
