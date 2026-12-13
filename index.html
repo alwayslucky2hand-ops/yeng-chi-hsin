@@ -7291,10 +7291,10 @@
         <span id="contractPdfModalTitle" style="font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">經銷申請契約書</span>
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
-        <button type="button" class="icon-btn" onclick="adjustContractPdfZoom(-0.2)" title="縮小檢視" style="padding:6px 8px;">
+        <button type="button" id="btnZoomOutA4Pdf" class="icon-btn" onclick="adjustContractPdfZoom(-0.2)" title="縮小檢視（最小至滿寬）" style="padding:6px 8px;">
           <i class="ph ph-magnifying-glass-minus" style="font-size:18px;"></i>
         </button>
-        <button type="button" class="icon-btn" onclick="adjustContractPdfZoom(0.2)" title="放大檢視" style="padding:6px 8px;">
+        <button type="button" id="btnZoomInA4Pdf" class="icon-btn" onclick="adjustContractPdfZoom(0.2)" title="放大檢視" style="padding:6px 8px;">
           <i class="ph ph-magnifying-glass-plus" style="font-size:18px;"></i>
         </button>
         <button type="button" id="btnResetA4FitWidth" class="icon-btn" onclick="resetA4PreviewToFitWidth()" title="一鍵切回滿寬預覽" style="padding:6px 8px;">
@@ -26025,11 +26025,22 @@ ${loginGuideText}
   window._a4FitWidthScale = 1;
   window._a4IsFitWidthMode = true;
 
+  function getTrueA4ViewportScrollHost() {
+    const modal = document.getElementById('contractPdfModal');
+    if (!modal) return null;
+    const bodyHost = modal.querySelector('.contract-pdf-body');
+    if (bodyHost) return bodyHost;
+    const printArea = document.getElementById('contractPrintArea');
+    if (!printArea || !printArea.parentElement) return null;
+    return (printArea.parentElement.id === 'a4TrueRatioSizer')
+      ? printArea.parentElement.parentElement
+      : printArea.parentElement;
+  }
+
   function computeExactA4FitScale() {
     const modal = document.getElementById('contractPdfModal');
     const dialog = modal ? modal.querySelector('.contract-pdf-dialog') : null;
-    const printArea = document.getElementById('contractPrintArea');
-    const scrollWrap = printArea ? printArea.parentElement : null;
+    const scrollWrap = getTrueA4ViewportScrollHost();
 
     const vw = Math.min(
       window.innerWidth || 9999,
@@ -26039,6 +26050,7 @@ ${loginGuideText}
     if (dialog) {
       if (vw <= 860) {
         dialog.style.setProperty('width', '100vw', 'important');
+        dialog.style.setProperty('min-width', '100vw', 'important');
         dialog.style.setProperty('max-width', '100vw', 'important');
         dialog.style.setProperty('height', '100dvh', 'important');
         dialog.style.setProperty('max-height', '100dvh', 'important');
@@ -26046,6 +26058,7 @@ ${loginGuideText}
         dialog.style.setProperty('border-radius', '0', 'important');
       } else {
         dialog.style.removeProperty('width');
+        dialog.style.removeProperty('min-width');
         dialog.style.removeProperty('max-width');
         dialog.style.removeProperty('height');
         dialog.style.removeProperty('max-height');
@@ -26054,32 +26067,50 @@ ${loginGuideText}
       }
     }
 
-    const wrapW = (scrollWrap && scrollWrap.clientWidth > 0) ? scrollWrap.clientWidth : vw;
-    const usableW = Math.max(240, wrapW - (A4_SIDE_BACKDROP_PX * 2));
-    const fit = Math.max(0.28, Math.min(1, usableW / A4_DESIGN_WIDTH_PX));
+    if (scrollWrap) {
+      scrollWrap.style.setProperty('width', '100%', 'important');
+      scrollWrap.style.setProperty('min-width', '100%', 'important');
+      scrollWrap.style.setProperty('max-width', '100%', 'important');
+      scrollWrap.style.setProperty('box-sizing', 'border-box', 'important');
+    }
+
+    const baseHostW = (dialog && dialog.clientWidth > 0)
+      ? dialog.clientWidth
+      : ((scrollWrap && scrollWrap.clientWidth > 0) ? scrollWrap.clientWidth : vw);
+    const usableW = Math.max(220, baseHostW - (A4_SIDE_BACKDROP_PX * 2));
+    const fit = Math.max(0.25, Math.min(1, Number((usableW / A4_DESIGN_WIDTH_PX).toFixed(4))));
     window._a4FitWidthScale = fit;
     return fit;
   }
 
   function updateA4FitButtonVisualState() {
     const fitBtn = document.getElementById('btnResetA4FitWidth');
-    if (!fitBtn) return;
-    if (window._a4IsFitWidthMode) {
-      fitBtn.style.borderColor = 'var(--accent)';
-      fitBtn.style.color = 'var(--accent)';
-      fitBtn.style.background = '#EFF6FF';
-    } else {
-      fitBtn.style.borderColor = '';
-      fitBtn.style.color = '';
-      fitBtn.style.background = '';
+    const zoomOutBtn = document.getElementById('btnZoomOutA4Pdf');
+    const isAtFit = Boolean(window._a4IsFitWidthMode);
+
+    if (fitBtn) {
+      if (isAtFit) {
+        fitBtn.style.borderColor = 'var(--accent)';
+        fitBtn.style.color = 'var(--accent)';
+        fitBtn.style.background = '#EFF6FF';
+      } else {
+        fitBtn.style.borderColor = '';
+        fitBtn.style.color = '';
+        fitBtn.style.background = '';
+      }
+    }
+
+    if (zoomOutBtn) {
+      zoomOutBtn.disabled = isAtFit;
+      zoomOutBtn.style.opacity = isAtFit ? '0.4' : '1';
+      zoomOutBtn.style.cursor = isAtFit ? 'not-allowed' : 'pointer';
     }
   }
 
   function applyTrueA4ScaleAndLayout(targetZoom) {
     const printArea = document.getElementById('contractPrintArea');
-    if (!printArea) return;
-    const scrollWrap = printArea.parentElement;
-    if (!scrollWrap) return;
+    const scrollWrap = getTrueA4ViewportScrollHost();
+    if (!printArea || !scrollWrap) return;
 
     let sizer = document.getElementById('a4TrueRatioSizer');
     if (!sizer) {
@@ -26091,10 +26122,15 @@ ${loginGuideText}
     }
 
     const fitScale = computeExactA4FitScale();
-    const minScale = Math.min(0.28, fitScale);
-    const clamped = Math.max(minScale, Math.min(2.5, Number(targetZoom) || fitScale));
+    const maxScale = Math.max(2.5, fitScale * 2.5);
+    const rawTarget = (targetZoom === undefined || targetZoom === null || isNaN(Number(targetZoom)))
+      ? fitScale
+      : Number(targetZoom);
+    // 最小縮小下限嚴格鎖定為一鍵滿寬比例 (fitScale)，絕不允許縮得比滿寬更小
+    const clamped = Math.max(fitScale, Math.min(maxScale, rawTarget));
+
     window._a4TruePreviewScale = clamped;
-    window._a4IsFitWidthMode = (Math.abs(clamped - fitScale) < 0.008);
+    window._a4IsFitWidthMode = (Math.abs(clamped - fitScale) < 0.004);
     updateA4FitButtonVisualState();
 
     const sheetCount = Math.max(1, printArea.querySelectorAll('.contract-a4-sheet').length);
@@ -26112,20 +26148,19 @@ ${loginGuideText}
   }
 
   function resetA4PreviewToFitWidth() {
-    const printArea = document.getElementById('contractPrintArea');
-    const scrollWrap = printArea ? printArea.parentElement : null;
+    const scrollWrap = getTrueA4ViewportScrollHost();
     const fit = computeExactA4FitScale();
     applyTrueA4ScaleAndLayout(fit);
     if (scrollWrap) {
       scrollWrap.scrollLeft = 0;
+      scrollWrap.scrollTop = 0;
     }
   }
 
   function enforceTrueA4PreviewViewport() {
     const printArea = document.getElementById('contractPrintArea');
-    if (!printArea) return;
-    const scrollWrap = printArea.parentElement;
-    if (!scrollWrap) return;
+    const scrollWrap = getTrueA4ViewportScrollHost();
+    if (!printArea || !scrollWrap) return;
 
     scrollWrap.style.setProperty('overflow-x', 'auto', 'important');
     scrollWrap.style.setProperty('overflow-y', 'auto', 'important');
@@ -26135,6 +26170,9 @@ ${loginGuideText}
     scrollWrap.style.setProperty('background', '#CBD5E1', 'important');
     scrollWrap.style.setProperty('box-sizing', 'border-box', 'important');
     scrollWrap.style.setProperty('display', 'block', 'important');
+    scrollWrap.style.setProperty('width', '100%', 'important');
+    scrollWrap.style.setProperty('min-width', '100%', 'important');
+    scrollWrap.style.setProperty('max-width', '100%', 'important');
 
     printArea.style.setProperty('display', 'flex', 'important');
     printArea.style.setProperty('flex-direction', 'column', 'important');
@@ -26163,12 +26201,9 @@ ${loginGuideText}
     });
 
     resetA4PreviewToFitWidth();
-    scrollWrap.scrollTop = 0;
 
-    // 確保行動裝置與通訊軟體 WebView 視窗完成繪製後再次精準鎖定滿寬比例
     requestAnimationFrame(function() {
       resetA4PreviewToFitWidth();
-      scrollWrap.scrollTop = 0;
     });
     setTimeout(function() {
       if (window._a4IsFitWidthMode) {
@@ -26224,7 +26259,7 @@ ${loginGuideText}
           if (now - lastSingleTapTime < 280) {
             e.preventDefault();
             if (window._a4IsFitWidthMode) {
-              applyTrueA4ScaleAndLayout(Math.min(1.5, (window._a4FitWidthScale || 0.45) * 1.85));
+              applyTrueA4ScaleAndLayout(Math.min(2.5, (window._a4FitWidthScale || 0.5) * 1.8));
             } else {
               resetA4PreviewToFitWidth();
             }
@@ -26239,8 +26274,10 @@ ${loginGuideText}
         if (e.touches && e.touches.length === 2 && pinchStartDist > 0) {
           e.preventDefault();
           const curDist = getTouchDistance(e.touches[0], e.touches[1]);
-          const fitMin = Math.min(0.28, window._a4FitWidthScale || 0.4);
-          const nextScale = Math.max(fitMin, Math.min(2.5, pinchStartScale * (curDist / pinchStartDist)));
+          const fitFloor = window._a4FitWidthScale || computeExactA4FitScale();
+          const maxCeil = Math.max(2.5, fitFloor * 2.5);
+          // 雙指捏合縮小的最小下限嚴格鎖定為一鍵滿寬比例 (fitFloor)
+          const nextScale = Math.max(fitFloor, Math.min(maxCeil, pinchStartScale * (curDist / pinchStartDist)));
           const rect = scrollWrap.getBoundingClientRect();
           const screenMidX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
           const screenMidY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
@@ -26258,7 +26295,7 @@ ${loginGuideText}
       scrollWrap.addEventListener('touchend', function() {
         pinchStartDist = 0;
         const fit = window._a4FitWidthScale || 1;
-        if (Math.abs((window._a4TruePreviewScale || fit) - fit) < 0.035) {
+        if (Math.abs((window._a4TruePreviewScale || fit) - fit) < 0.025) {
           resetA4PreviewToFitWidth();
         }
       }, { passive: true });
@@ -26270,8 +26307,11 @@ ${loginGuideText}
   };
 
   adjustContractPdfZoom = function(delta) {
-    const cur = window._a4TruePreviewScale || window._a4FitWidthScale || 1;
-    applyTrueA4ScaleAndLayout(cur + (Number(delta) || 0));
+    const fit = window._a4FitWidthScale || computeExactA4FitScale();
+    const cur = window._a4TruePreviewScale || fit;
+    const step = Number(delta) || 0;
+    const next = (step < 0) ? Math.max(fit, cur + step) : (cur + step);
+    applyTrueA4ScaleAndLayout(next);
   };
 
   if (typeof openContractPdfModal === 'function') {
