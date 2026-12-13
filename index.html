@@ -12873,18 +12873,68 @@
       }
     } else {
       if (action === 'directLoginDistributor') {
-        const typeVal = String(document.getElementById('loginIdentityType')?.value || '').trim();
-        const domTax = String(document.getElementById('loginCompanyTaxId')?.value || '').replace(/\.0+$/, '').replace(/\D/g, '');
-        const domEmail = String(document.getElementById('loginEmail')?.value || '').trim().toLowerCase();
-        const domPhone = String(document.getElementById('loginPhone')?.value || '').replace(/\D/g, '');
-        const isComp = (typeVal === 'company' || typeVal.indexOf('公司') !== -1 || (domTax !== '' && !domPhone));
+        const cleanTaxStr = (v) => String(v || '').trim().replace(/\.0+$/, '').replace(/\D/g, '');
+        const cleanPhoneStr = (v) => String(v || '').replace(/\D/g, '');
+
+        let resolvedMode = String(payload.loginType || payload.mode || payload.identityType || '').trim().toLowerCase();
+        let resolvedTax = cleanTaxStr(payload.companyTaxId || payload.taxId || payload.uniformNo);
+        let resolvedEmail = String(payload.email || '').trim().toLowerCase();
+        let resolvedPhone = cleanPhoneStr(payload.phone);
+
+        // 自動掃描登入卡片內實際可見的下拉選單與輸入框，不依賴固定 DOM ID
+        const authRoot = document.getElementById('authOverlay') || document;
+        const selects = Array.from(authRoot.querySelectorAll('select'));
+        for (let i = 0; i < selects.length; i++) {
+          const sel = selects[i];
+          if (sel.offsetParent === null) continue;
+          const optText = (sel.options && sel.selectedIndex >= 0) ? String(sel.options[sel.selectedIndex].text || '') : '';
+          const combinedSel = (String(sel.value || '') + ' ' + optText).toLowerCase();
+          if (combinedSel.indexOf('company') !== -1 || combinedSel.indexOf('公司') !== -1 || combinedSel.indexOf('統編') !== -1) {
+            resolvedMode = 'company';
+            break;
+          } else if (combinedSel.indexOf('personal') !== -1 || combinedSel.indexOf('個人') !== -1 || combinedSel.indexOf('手機') !== -1) {
+            if (!resolvedMode) resolvedMode = 'personal';
+          }
+        }
+
+        const inputs = Array.from(authRoot.querySelectorAll('input'));
+        for (let i = 0; i < inputs.length; i++) {
+          const inp = inputs[i];
+          if (inp.offsetParent === null) continue;
+          const val = String(inp.value || '').trim();
+          if (!val) continue;
+          const hint = (String(inp.id || '') + ' ' + String(inp.name || '') + ' ' + String(inp.placeholder || '')).toLowerCase();
+          if (inp.type === 'email' || val.indexOf('@') !== -1) {
+            if (!resolvedEmail) resolvedEmail = val.toLowerCase();
+          } else if (hint.indexOf('tax') !== -1 || hint.indexOf('統編') !== -1 || hint.indexOf('統一編號') !== -1) {
+            if (!resolvedTax) resolvedTax = cleanTaxStr(val);
+          } else if (hint.indexOf('phone') !== -1 || hint.indexOf('手機') !== -1 || hint.indexOf('電話') !== -1) {
+            if (!resolvedPhone) resolvedPhone = cleanPhoneStr(val);
+          } else {
+            const digits = cleanTaxStr(val);
+            if (digits.length === 8 && !digits.startsWith('09') && !resolvedTax) {
+              resolvedTax = digits;
+            } else if (digits.length >= 9 && !resolvedPhone) {
+              resolvedPhone = digits;
+            }
+          }
+        }
+
+        const isComp = (
+          resolvedMode === 'company' ||
+          resolvedMode.indexOf('公司') !== -1 ||
+          (resolvedTax !== '' && resolvedPhone === '')
+        );
 
         payload = Object.assign({}, payload, {
           loginType: isComp ? 'company' : 'personal',
-          email: String(payload.email || domEmail).trim().toLowerCase(),
-          companyTaxId: String(payload.companyTaxId || payload.taxId || domTax).replace(/\.0+$/, '').replace(/\D/g, ''),
-          phone: String(payload.phone || domPhone).replace(/\D/g, '')
+          email: resolvedEmail,
+          companyTaxId: isComp ? resolvedTax : '',
+          phone: isComp ? '' : resolvedPhone
         });
+
+        const toastEl = document.getElementById('toast');
+        if (toastEl) toastEl.style.zIndex = '999999';
       }
 
       try {
@@ -12894,15 +12944,21 @@
         finalResult = null;
       }
 
-      // 外部網頁備援：若後端尚未發布新版本導致 action 未命中，自動透過會員清單精準核對統編/電話與信箱
-      if (action === 'directLoginDistributor' && (!finalResult || finalResult.status === 'error')) {
+      // 外部網頁備援：若後端尚未更新或未命中，自動透過會員清單精準核對公司統編/手機與信箱
+      const needClientVerifyFallback = (
+        action === 'directLoginDistributor' &&
+        (!finalResult || finalResult.status === 'error' || !finalResult.data || finalResult.data.isRegistered !== true)
+      );
+
+      if (needClientVerifyFallback) {
         let pool = Array.isArray(memberCache) && memberCache.length > 0 ? memberCache : [];
-        if (pool.length === 0) {
+        try {
           const memListRes = await executeFetchFallback('getMemberList', {});
-          if (memListRes && memListRes.status === 'success' && Array.isArray(memListRes.data)) {
+          if (memListRes && memListRes.status === 'success' && Array.isArray(memListRes.data) && memListRes.data.length > 0) {
             pool = memListRes.data;
           }
-        }
+        } catch (e) {}
+
         const cleanNormTax = (v) => String(v || '').trim().replace(/\.0+$/, '').replace(/\D/g, '');
         const targetEmail = String(payload.email || '').trim().toLowerCase();
         const targetTax = cleanNormTax(payload.companyTaxId);
@@ -12936,7 +12992,7 @@
               linkedDistributors: linked.length > 0 ? linked : hits
             }
           };
-        } else {
+        } else if (!finalResult || !finalResult.data) {
           finalResult = {
             status: 'success',
             data: {
