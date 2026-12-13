@@ -7297,6 +7297,9 @@
         <button type="button" class="icon-btn" onclick="adjustContractPdfZoom(0.2)" title="放大檢視" style="padding:6px 8px;">
           <i class="ph ph-magnifying-glass-plus" style="font-size:18px;"></i>
         </button>
+        <button type="button" id="btnResetA4FitWidth" class="icon-btn" onclick="resetA4PreviewToFitWidth()" title="一鍵切回滿寬預覽" style="padding:6px 8px;">
+          <i class="ph ph-frame-corners" style="font-size:18px;"></i>
+        </button>
         <button type="button" id="btnDownloadActivePdfFile" class="icon-btn" onclick="downloadCurrentModalPdfFile()" title="下載 A4 PDF 至本機裝置" style="background:#0F172A; color:#FFFFFF; border-color:#0F172A; padding:6px 10px;">
           <i class="ph ph-download-simple" style="font-size:18px;"></i>
         </button>
@@ -26015,6 +26018,270 @@ ${loginGuideText}
     });
   }
 
+  const A4_DESIGN_WIDTH_PX = 794;
+  const A4_DESIGN_HEIGHT_PX = 1123;
+  const A4_SIDE_BACKDROP_PX = 12;
+  window._a4TruePreviewScale = 1;
+  window._a4FitWidthScale = 1;
+  window._a4IsFitWidthMode = true;
+
+  function computeExactA4FitScale() {
+    const modal = document.getElementById('contractPdfModal');
+    const dialog = modal ? modal.querySelector('.contract-pdf-dialog') : null;
+    const printArea = document.getElementById('contractPrintArea');
+    const scrollWrap = printArea ? printArea.parentElement : null;
+
+    const vw = Math.min(
+      window.innerWidth || 9999,
+      (document.documentElement && document.documentElement.clientWidth) || 9999
+    );
+
+    if (dialog) {
+      if (vw <= 860) {
+        dialog.style.setProperty('width', '100vw', 'important');
+        dialog.style.setProperty('max-width', '100vw', 'important');
+        dialog.style.setProperty('height', '100dvh', 'important');
+        dialog.style.setProperty('max-height', '100dvh', 'important');
+        dialog.style.setProperty('margin', '0', 'important');
+        dialog.style.setProperty('border-radius', '0', 'important');
+      } else {
+        dialog.style.removeProperty('width');
+        dialog.style.removeProperty('max-width');
+        dialog.style.removeProperty('height');
+        dialog.style.removeProperty('max-height');
+        dialog.style.removeProperty('margin');
+        dialog.style.removeProperty('border-radius');
+      }
+    }
+
+    const wrapW = (scrollWrap && scrollWrap.clientWidth > 0) ? scrollWrap.clientWidth : vw;
+    const usableW = Math.max(240, wrapW - (A4_SIDE_BACKDROP_PX * 2));
+    const fit = Math.max(0.28, Math.min(1, usableW / A4_DESIGN_WIDTH_PX));
+    window._a4FitWidthScale = fit;
+    return fit;
+  }
+
+  function updateA4FitButtonVisualState() {
+    const fitBtn = document.getElementById('btnResetA4FitWidth');
+    if (!fitBtn) return;
+    if (window._a4IsFitWidthMode) {
+      fitBtn.style.borderColor = 'var(--accent)';
+      fitBtn.style.color = 'var(--accent)';
+      fitBtn.style.background = '#EFF6FF';
+    } else {
+      fitBtn.style.borderColor = '';
+      fitBtn.style.color = '';
+      fitBtn.style.background = '';
+    }
+  }
+
+  function applyTrueA4ScaleAndLayout(targetZoom) {
+    const printArea = document.getElementById('contractPrintArea');
+    if (!printArea) return;
+    const scrollWrap = printArea.parentElement;
+    if (!scrollWrap) return;
+
+    let sizer = document.getElementById('a4TrueRatioSizer');
+    if (!sizer) {
+      sizer = document.createElement('div');
+      sizer.id = 'a4TrueRatioSizer';
+      sizer.style.cssText = 'position:relative; margin:0 auto; flex-shrink:0;';
+      scrollWrap.insertBefore(sizer, printArea);
+      sizer.appendChild(printArea);
+    }
+
+    const fitScale = computeExactA4FitScale();
+    const minScale = Math.min(0.28, fitScale);
+    const clamped = Math.max(minScale, Math.min(2.5, Number(targetZoom) || fitScale));
+    window._a4TruePreviewScale = clamped;
+    window._a4IsFitWidthMode = (Math.abs(clamped - fitScale) < 0.008);
+    updateA4FitButtonVisualState();
+
+    const sheetCount = Math.max(1, printArea.querySelectorAll('.contract-a4-sheet').length);
+    const rawW = A4_DESIGN_WIDTH_PX;
+    const rawH = (sheetCount * A4_DESIGN_HEIGHT_PX) + ((sheetCount - 1) * 16);
+
+    printArea.style.setProperty('position', 'absolute', 'important');
+    printArea.style.setProperty('left', '0', 'important');
+    printArea.style.setProperty('top', '0', 'important');
+    printArea.style.setProperty('transform-origin', '0 0', 'important');
+    printArea.style.setProperty('transform', 'scale(' + clamped + ')', 'important');
+
+    sizer.style.width = Math.floor(rawW * clamped) + 'px';
+    sizer.style.height = Math.ceil(rawH * clamped) + 'px';
+  }
+
+  function resetA4PreviewToFitWidth() {
+    const printArea = document.getElementById('contractPrintArea');
+    const scrollWrap = printArea ? printArea.parentElement : null;
+    const fit = computeExactA4FitScale();
+    applyTrueA4ScaleAndLayout(fit);
+    if (scrollWrap) {
+      scrollWrap.scrollLeft = 0;
+    }
+  }
+
+  function enforceTrueA4PreviewViewport() {
+    const printArea = document.getElementById('contractPrintArea');
+    if (!printArea) return;
+    const scrollWrap = printArea.parentElement;
+    if (!scrollWrap) return;
+
+    scrollWrap.style.setProperty('overflow-x', 'auto', 'important');
+    scrollWrap.style.setProperty('overflow-y', 'auto', 'important');
+    scrollWrap.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
+    scrollWrap.style.setProperty('touch-action', 'pan-x pan-y', 'important');
+    scrollWrap.style.setProperty('padding', A4_SIDE_BACKDROP_PX + 'px', 'important');
+    scrollWrap.style.setProperty('background', '#CBD5E1', 'important');
+    scrollWrap.style.setProperty('box-sizing', 'border-box', 'important');
+    scrollWrap.style.setProperty('display', 'block', 'important');
+
+    printArea.style.setProperty('display', 'flex', 'important');
+    printArea.style.setProperty('flex-direction', 'column', 'important');
+    printArea.style.setProperty('gap', '16px', 'important');
+    printArea.style.setProperty('width', A4_DESIGN_WIDTH_PX + 'px', 'important');
+    printArea.style.setProperty('min-width', A4_DESIGN_WIDTH_PX + 'px', 'important');
+    printArea.style.setProperty('max-width', A4_DESIGN_WIDTH_PX + 'px', 'important');
+    printArea.style.setProperty('margin', '0', 'important');
+
+    printArea.querySelectorAll('.contract-a4-sheet').forEach(function(sheetEl) {
+      sheetEl.style.setProperty('display', 'flex', 'important');
+      sheetEl.style.setProperty('flex-direction', 'column', 'important');
+      sheetEl.style.setProperty('justify-content', 'space-between', 'important');
+      sheetEl.style.setProperty('width', A4_DESIGN_WIDTH_PX + 'px', 'important');
+      sheetEl.style.setProperty('min-width', A4_DESIGN_WIDTH_PX + 'px', 'important');
+      sheetEl.style.setProperty('max-width', A4_DESIGN_WIDTH_PX + 'px', 'important');
+      sheetEl.style.setProperty('height', A4_DESIGN_HEIGHT_PX + 'px', 'important');
+      sheetEl.style.setProperty('min-height', A4_DESIGN_HEIGHT_PX + 'px', 'important');
+      sheetEl.style.setProperty('max-height', A4_DESIGN_HEIGHT_PX + 'px', 'important');
+      sheetEl.style.setProperty('margin', '0', 'important');
+      sheetEl.style.setProperty('background', '#FFFFFF', 'important');
+      sheetEl.style.setProperty('box-shadow', '0 6px 24px rgba(15, 23, 42, 0.18)', 'important');
+      sheetEl.style.setProperty('box-sizing', 'border-box', 'important');
+      sheetEl.style.setProperty('flex-shrink', '0', 'important');
+      sheetEl.style.setProperty('overflow', 'hidden', 'important');
+    });
+
+    resetA4PreviewToFitWidth();
+    scrollWrap.scrollTop = 0;
+
+    // 確保行動裝置與通訊軟體 WebView 視窗完成繪製後再次精準鎖定滿寬比例
+    requestAnimationFrame(function() {
+      resetA4PreviewToFitWidth();
+      scrollWrap.scrollTop = 0;
+    });
+    setTimeout(function() {
+      if (window._a4IsFitWidthMode) {
+        resetA4PreviewToFitWidth();
+      }
+    }, 80);
+
+    if (!window._a4ResizeListenerBound) {
+      window._a4ResizeListenerBound = true;
+      const onViewportGeometryChange = function() {
+        const modalEl = document.getElementById('contractPdfModal');
+        if (!modalEl || !modalEl.classList.contains('active')) return;
+        if (window._a4IsFitWidthMode) {
+          resetA4PreviewToFitWidth();
+        } else {
+          applyTrueA4ScaleAndLayout(window._a4TruePreviewScale);
+        }
+      };
+      window.addEventListener('resize', onViewportGeometryChange);
+      window.addEventListener('orientationchange', function() {
+        setTimeout(onViewportGeometryChange, 120);
+      });
+    }
+
+    if (!scrollWrap.dataset.trueA4PinchBound) {
+      scrollWrap.dataset.trueA4PinchBound = '1';
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let pinchMidRatioX = 0.5;
+      let pinchMidRatioY = 0.5;
+      let lastSingleTapTime = 0;
+
+      const getTouchDistance = function(t1, t2) {
+        const dx = t2.clientX - t1.clientX;
+        const dy = t2.clientY - t1.clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+      };
+
+      scrollWrap.addEventListener('touchstart', function(e) {
+        if (e.touches && e.touches.length === 2) {
+          pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+          pinchStartScale = window._a4TruePreviewScale || window._a4FitWidthScale || 1;
+          const rect = scrollWrap.getBoundingClientRect();
+          const midX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left + scrollWrap.scrollLeft;
+          const midY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top + scrollWrap.scrollTop;
+          const sizerEl = document.getElementById('a4TrueRatioSizer');
+          const curW = (sizerEl && sizerEl.offsetWidth) || 1;
+          const curH = (sizerEl && sizerEl.offsetHeight) || 1;
+          pinchMidRatioX = Math.max(0, Math.min(1, midX / curW));
+          pinchMidRatioY = Math.max(0, Math.min(1, midY / curH));
+        } else if (e.touches && e.touches.length === 1) {
+          const now = Date.now();
+          if (now - lastSingleTapTime < 280) {
+            e.preventDefault();
+            if (window._a4IsFitWidthMode) {
+              applyTrueA4ScaleAndLayout(Math.min(1.5, (window._a4FitWidthScale || 0.45) * 1.85));
+            } else {
+              resetA4PreviewToFitWidth();
+            }
+            lastSingleTapTime = 0;
+          } else {
+            lastSingleTapTime = now;
+          }
+        }
+      }, { passive: false });
+
+      scrollWrap.addEventListener('touchmove', function(e) {
+        if (e.touches && e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const curDist = getTouchDistance(e.touches[0], e.touches[1]);
+          const fitMin = Math.min(0.28, window._a4FitWidthScale || 0.4);
+          const nextScale = Math.max(fitMin, Math.min(2.5, pinchStartScale * (curDist / pinchStartDist)));
+          const rect = scrollWrap.getBoundingClientRect();
+          const screenMidX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+          const screenMidY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+
+          applyTrueA4ScaleAndLayout(nextScale);
+
+          const sizerEl = document.getElementById('a4TrueRatioSizer');
+          if (sizerEl) {
+            scrollWrap.scrollLeft = Math.max(0, (sizerEl.offsetWidth * pinchMidRatioX) - screenMidX);
+            scrollWrap.scrollTop = Math.max(0, (sizerEl.offsetHeight * pinchMidRatioY) - screenMidY);
+          }
+        }
+      }, { passive: false });
+
+      scrollWrap.addEventListener('touchend', function() {
+        pinchStartDist = 0;
+        const fit = window._a4FitWidthScale || 1;
+        if (Math.abs((window._a4TruePreviewScale || fit) - fit) < 0.035) {
+          resetA4PreviewToFitWidth();
+        }
+      }, { passive: true });
+    }
+  }
+
+  applyContractPdfZoom = function(zoomVal) {
+    applyTrueA4ScaleAndLayout(zoomVal);
+  };
+
+  adjustContractPdfZoom = function(delta) {
+    const cur = window._a4TruePreviewScale || window._a4FitWidthScale || 1;
+    applyTrueA4ScaleAndLayout(cur + (Number(delta) || 0));
+  };
+
+  if (typeof openContractPdfModal === 'function') {
+    const _origOpenContractPdfModalFn = openContractPdfModal;
+    openContractPdfModal = function(auditMember) {
+      _origOpenContractPdfModalFn(auditMember);
+      enforceTrueA4PreviewViewport();
+    };
+  }
+
   function presentA4PreviewModalWithHtml(pagesHtml, modalTitleText, downloadFilename) {
     const modal = document.getElementById('contractPdfModal');
     const printArea = document.getElementById('contractPrintArea');
@@ -26025,22 +26292,9 @@ ${loginGuideText}
     window._activePdfDownloadFilename = downloadFilename;
     printArea.innerHTML = pagesHtml;
 
-    if (window.innerWidth <= 820) {
-      printArea.querySelectorAll('.contract-a4-sheet').forEach(function(sheetEl) {
-        sheetEl.style.setProperty('display', 'block', 'important');
-        sheetEl.style.setProperty('width', '100%', 'important');
-        sheetEl.style.setProperty('max-width', '100%', 'important');
-        sheetEl.style.setProperty('height', 'auto', 'important');
-        sheetEl.style.setProperty('min-height', 'auto', 'important');
-        sheetEl.style.setProperty('max-height', 'none', 'important');
-        sheetEl.style.setProperty('overflow', 'visible', 'important');
-      });
-    }
-
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
-    applyContractPdfZoom(1);
-    bindContractPinchZoomOnce();
+    enforceTrueA4PreviewViewport();
   }
 
   function openTab9PayoutPdfModal(memberId) {
