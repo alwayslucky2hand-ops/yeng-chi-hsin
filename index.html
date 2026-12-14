@@ -17799,9 +17799,16 @@ ${loginGuideText}
       });
     }
 
+    // 鎖定跨裝置輪詢 8 秒，確保樂觀 UI 狀態與到期日在試算表寫盤完成前絕不被舊輪詢覆蓋
+    globalSyncMutationLockUntil = Date.now() + 8000;
+    lastMemVersionToken = '';
+
     closeForm('mem');
     renderMemberList();
-    showToast(rowId ? "會員資料已更新（背景同步中...）" : "會員已建檔（背景同步中...）");
+    if (typeof saveAppBootstrapSnapshot === 'function') {
+      saveAppBootstrapSnapshot();
+    }
+    showToast(rowId ? "會員資料已更新（同步試算表中...）" : "會員已建檔（同步試算表中...）");
 
     if (approvedDistSnapshot) {
       document.getElementById('editMemRowId').value = approvedDistSnapshot._rowId;
@@ -17817,6 +17824,7 @@ ${loginGuideText}
         const targetIdx = memberCache.findIndex(x => Number(x._rowId) === Number(tempRowId));
         if (targetIdx !== -1) {
           if (resData._rowId) memberCache[targetIdx]._rowId = Number(resData._rowId);
+          if (resData.status) memberCache[targetIdx].status = resData.status;
           if (resData.distExpiry) memberCache[targetIdx].distExpiry = resData.distExpiry;
           if (resData.memLog) memberCache[targetIdx].memLog = resData.memLog;
           if (resData.idCardUrls !== undefined) memberCache[targetIdx].idCardUrls = resData.idCardUrls;
@@ -17827,6 +17835,14 @@ ${loginGuideText}
           }
           if (resData.photoUrls !== undefined) memberCache[targetIdx].photoUrls = resData.photoUrls;
           if (resData.companySealUrls !== undefined) memberCache[targetIdx].companySealUrls = resData.companySealUrls;
+        }
+        globalSyncMutationLockUntil = Date.now() + 5000;
+        lastMemVersionToken = '';
+        if (!isAnyEditorFormCurrentlyOpen()) {
+          renderMemberList();
+        }
+        if (typeof saveAppBootstrapSnapshot === 'function') {
+          saveAppBootstrapSnapshot();
         }
         showToast(resData.message || "試算表同步完成！");
       } else {
@@ -25174,6 +25190,7 @@ ${loginGuideText}
   async function pollMemberUpdatesSilently() {
     const session = getActiveDistributorSession();
     if (!session || !session.memberId || isMemSyncingNow) return;
+    if (Date.now() < globalSyncMutationLockUntil) return;
     isMemSyncingNow = true;
     try {
       const res = await apiCall('syncMemberUpdates', { versionToken: lastMemVersionToken });
