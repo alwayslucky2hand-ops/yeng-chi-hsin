@@ -22306,9 +22306,12 @@ ${loginGuideText}
       iconProfile.className = isAuditPending ? 'ph ph-caret-up' : 'ph ph-caret-down';
     }
 
-    // 確保會員與訂單快取就緒
-    if (!isMemberLoaded || forceReload) await loadMemberList(forceReload);
-    if (!isOrderLoaded || forceReload) await loadOrderList(forceReload);
+    // 確保 GAS 與 GitHub Pages 皆完整載入全體會員與訂單快取（避免剛登入時僅有單筆個人快取）
+    const isTab7Dirty = Boolean(typeof tabPaginationState !== 'undefined' && tabPaginationState.tab7 && tabPaginationState.tab7.dirty);
+    const needFullMembers = forceReload || !isMemberLoaded || isTab7Dirty || (Array.isArray(memberCache) && memberCache.length <= 2);
+    const needFullOrders = forceReload || !isOrderLoaded || isTab7Dirty;
+    if (needFullMembers) await loadMemberList(true);
+    if (needFullOrders) await loadOrderList(true);
 
     renderDistributorSelfProfile();
     renderDistributorGenealogy();
@@ -22932,17 +22935,35 @@ ${loginGuideText}
     }
   }
 
-  // 計算單一經銷商底下的經銷會員（一代/二代）與消費會員（一般/VIP）人數
+  function isHqOrgMemberRecord(m) {
+    if (!m) return false;
+    const idUp = String(m.memberId || '').trim().toUpperCase();
+    const typeStr = String(m.memberType || '').trim();
+    return (
+      idUp === 'TW-NAMIS' ||
+      idUp.indexOf('TW-NAMIS-') === 0 ||
+      idUp === 'HQ' ||
+      idUp === 'ADMIN' ||
+      typeStr === '總部人員' ||
+      Boolean(m.isHQ === true)
+    );
+  }
+
+  function isPureDistributorOrgRecord(m) {
+    if (!m || isHqOrgMemberRecord(m)) return false;
+    const idUp = String(m.memberId || '').trim().toUpperCase();
+    if (!idUp || /^(?:[A-Z]{2}-)?MEM-/.test(idUp)) return false;
+    const typeStr = String(m.memberType || '').trim();
+    return (typeStr === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(idUp);
+  }
+
+  // 計算單一經銷商底下的經銷會員（一代/二代）與消費會員（一般/VIP）人數（嚴格排除總部人員帳號）
   function calculateOrgCountsForDistributor(distributorId) {
     const cleanDistId = String(distributorId || '').trim();
     if (!cleanDistId) return { gen1: 0, gen2: 0, normal: 0, vip: 0 };
+    const cleanDistUpper = cleanDistId.toUpperCase();
+    const isRootHq = (cleanDistUpper === 'TW-NAMIS');
     const members = Array.isArray(memberCache) ? memberCache : [];
-    const isDist = (m) => {
-      const mId = String(m.memberId || '').trim().toUpperCase();
-      const mType = String(m.memberType || '').trim();
-      if (!mId || /^(?:[A-Z]{2}-)?MEM-/.test(mId)) return false;
-      return (mType === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(mId) || mId.startsWith('TW-NAMIS');
-    };
 
     const gen1Ids = new Set();
     let normal = 0;
@@ -22950,24 +22971,35 @@ ${loginGuideText}
 
     members.forEach(m => {
       const mId = String(m.memberId || '').trim();
+      const mIdUp = mId.toUpperCase();
       const ref = String(m.lineId || m.referrerId || '').trim();
-      if (!mId || mId === cleanDistId || ref !== cleanDistId) return;
-      if (isDist(m)) {
-        gen1Ids.add(mId);
-      } else {
-        const mType = String(m.memberType || '').trim();
-        if (mType.includes('VIP')) vip++;
-        else normal++;
+      const refUp = ref.toUpperCase();
+      if (!mId || mIdUp === cleanDistUpper) return;
+
+      if (isPureDistributorOrgRecord(m)) {
+        const isDirectChild = isRootHq
+          ? (refUp === 'TW-NAMIS' || refUp.indexOf('TW-NAMIS-') === 0 || refUp === 'HQ' || refUp === 'ADMIN' || refUp === '')
+          : (refUp === cleanDistUpper);
+        if (isDirectChild) {
+          gen1Ids.add(mIdUp);
+        }
+      } else if (!isHqOrgMemberRecord(m)) {
+        if (refUp === cleanDistUpper) {
+          const mType = String(m.memberType || '').trim();
+          if (mType.includes('VIP')) vip++;
+          else normal++;
+        }
       }
     });
 
     const gen2Ids = new Set();
     members.forEach(m => {
       const mId = String(m.memberId || '').trim();
-      const ref = String(m.lineId || m.referrerId || '').trim();
-      if (!mId || mId === cleanDistId || gen1Ids.has(mId)) return;
-      if (isDist(m) && gen1Ids.has(ref)) {
-        gen2Ids.add(mId);
+      const mIdUp = mId.toUpperCase();
+      const refUp = String(m.lineId || m.referrerId || '').trim().toUpperCase();
+      if (!mId || mIdUp === cleanDistUpper || gen1Ids.has(mIdUp)) return;
+      if (isPureDistributorOrgRecord(m) && gen1Ids.has(refUp)) {
+        gen2Ids.add(mIdUp);
       }
     });
 
@@ -23053,6 +23085,8 @@ ${loginGuideText}
 
   function calculateDateRangeMetricsForDistributor(distributorId) {
     var cleanDistId = String(distributorId || '').trim();
+    var cleanDistUpper = cleanDistId.toUpperCase();
+    var isRootHq = (cleanDistUpper === 'TW-NAMIS');
     var sInput = document.getElementById('distStartDate');
     var eInput = document.getElementById('distEndDate');
     var sDate = (sInput && sInput.value) ? new Date(sInput.value.replace(/\//g, '-') + 'T00:00:00') : null;
@@ -23063,23 +23097,21 @@ ${loginGuideText}
 
     var members = Array.isArray(memberCache) ? memberCache : [];
     var orders = Array.isArray(orderCache) ? orderCache : [];
-    var isDist = function(m) {
-      var id = String(m.memberId || '').trim().toUpperCase();
-      if (!id || /^(?:[A-Z]{2}-)?MEM-/.test(id)) return false;
-      return (String(m.memberType || '').trim() === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(id) || id.indexOf('TW-NAMIS') === 0;
-    };
 
     var gen1List = members.filter(function(m) {
-      var mId = String(m.memberId || '').trim();
-      var ref = String(m.lineId || m.referrerId || '').trim();
-      return (ref === cleanDistId) && isDist(m) && (mId !== cleanDistId);
+      var mIdUp = String(m.memberId || '').trim().toUpperCase();
+      var refUp = String(m.lineId || m.referrerId || '').trim().toUpperCase();
+      if (!isPureDistributorOrgRecord(m) || mIdUp === cleanDistUpper) return false;
+      return isRootHq
+        ? (refUp === 'TW-NAMIS' || refUp.indexOf('TW-NAMIS-') === 0 || refUp === 'HQ' || refUp === 'ADMIN' || refUp === '')
+        : (refUp === cleanDistUpper);
     });
     var gen1Ids = new Set(gen1List.map(function(m) { return String(m.memberId || '').trim(); }));
 
     var gen2List = members.filter(function(m) {
       var mId = String(m.memberId || '').trim();
       var ref = String(m.lineId || m.referrerId || '').trim();
-      return gen1Ids.has(ref) && isDist(m) && (mId !== cleanDistId);
+      return gen1Ids.has(ref) && isPureDistributorOrgRecord(m) && (mId !== cleanDistId);
     });
     var gen2Ids = new Set(gen2List.map(function(m) { return String(m.memberId || '').trim(); }));
 
@@ -23089,7 +23121,7 @@ ${loginGuideText}
     members.forEach(function(m) {
       var mId = String(m.memberId || '').trim();
       var ref = String(m.lineId || m.referrerId || '').trim();
-      if (!isDist(m)) {
+      if (!isPureDistributorOrgRecord(m) && !isHqOrgMemberRecord(m)) {
         if (ref === cleanDistId) selfCustIds.add(mId);
         else if (gen1Ids.has(ref)) gen1CustIds.add(mId);
         else if (gen2Ids.has(ref)) gen2CustIds.add(mId);
@@ -23152,6 +23184,7 @@ ${loginGuideText}
     if (!titleBox || !body) return;
 
     var mId = String(memberObj.memberId || '').trim();
+    var mIdUpper = mId.toUpperCase();
     var seqSuffix = getCompanySeqSuffix(mId);
     var isOwnCompanyNode = isSameCompanyOwnDistributor(mId);
     var mName = String(memberObj.memberName || '經銷夥伴').trim();
@@ -23159,7 +23192,9 @@ ${loginGuideText}
     var joinDate = memberObj.registerTime || memberObj.timestamp || '-';
     var expDate = memberObj.distExpiry || memberObj.vipExpiry || '常態有效';
     var phoneText = memberObj.phone || '-';
-    var genLabel = genLevel === 0 ? '目前檢視主編號' : (isOwnCompanyNode ? '本公司名下編號' : (genLevel === 1 ? '直推一代' : '推薦二代'));
+    var genLabel = (mIdUpper === 'TW-NAMIS' || genLevel === 0)
+      ? '總部主帳號'
+      : (isOwnCompanyNode ? '本公司名下編號' : ('第 ' + genLevel + ' 代經銷'));
 
     var sales = calculateSalesForDistributor(mId);
     var rangeMetrics = calculateDateRangeMetricsForDistributor(mId);
@@ -23271,12 +23306,14 @@ ${loginGuideText}
 
   function createOrgTreeNodeBox(memberObj, genLevel) {
     var mId = String(memberObj.memberId || '').trim();
+    var mIdUpper = mId.toUpperCase();
     var seqSuffix = getCompanySeqSuffix(mId);
     var curActiveId = String((getActiveDistributorSession() || {}).memberId || '').trim();
-    var isCurrentActiveRoot = (mId === curActiveId);
+    var isHqRootNode = (mIdUpper === 'TW-NAMIS');
+    var isCurrentActiveRoot = isHqRootNode || (mId === curActiveId);
     var isOwnCompanyNode = (!isCurrentActiveRoot && isSameCompanyOwnDistributor(mId));
     var hasMultipleCompanyIds = (getCompanyLinkedDistributorsList().length > 1);
-    var mName = String(memberObj.memberName || '經銷夥伴').trim();
+    var mName = String(memberObj.memberName || (isHqRootNode ? '妍之馨總部' : '經銷夥伴')).trim();
     var rawSt = String(memberObj.status || '有效').trim();
     var isValid = (rawSt === '有效');
     var statusLabel = isValid ? '有效' : (rawSt === '失效' ? '失效' : rawSt);
@@ -23284,7 +23321,7 @@ ${loginGuideText}
     var box = document.createElement('div');
     var extraClass = isCurrentActiveRoot
       ? ' is-root'
-      : (isOwnCompanyNode ? ' is-company-own' : (genLevel === 2 ? ' is-gen2' : ''));
+      : (isOwnCompanyNode ? ' is-company-own' : (genLevel >= 2 ? ' is-gen2' : ''));
     box.className = 'org-tree-node-box' + extraClass;
     box.title = '點擊檢視 ' + mName + ' (' + mId + seqSuffix + ') 詳細營運數據';
     box.onclick = function(e) {
@@ -23292,7 +23329,7 @@ ${loginGuideText}
       openOrgNodeDetailModal(memberObj, isCurrentActiveRoot ? 0 : genLevel);
     };
 
-    if (isCurrentActiveRoot && hasMultipleCompanyIds) {
+    if (isCurrentActiveRoot && hasMultipleCompanyIds && !isHqRootNode) {
       var activeTag = document.createElement('span');
       activeTag.className = 'org-tree-active-tag';
       activeTag.innerHTML = '<i class="ph ph-check-circle" style="font-size:11px;"></i> 目前檢視';
@@ -23302,6 +23339,14 @@ ${loginGuideText}
       ownTag.className = 'org-tree-own-tag';
       ownTag.innerHTML = '<i class="ph ph-buildings" style="font-size:11px;"></i> 本公司編號';
       box.appendChild(ownTag);
+    } else if (!isCurrentActiveRoot && genLevel >= 1 && isHeadquartersUser()) {
+      var genTag = document.createElement('span');
+      genTag.style.cssText = 'display:inline-flex; align-items:center; padding:1px 7px; border-radius:9999px; font-size:10px; font-weight:800; font-family:monospace; '
+        + (genLevel === 1
+          ? 'background:rgba(44,82,130,0.10); color:var(--accent); border:1px solid #BFDBFE;'
+          : 'background:rgba(124,58,237,0.10); color:#7C3AED; border:1px solid #DDD6FE;');
+      genTag.textContent = '第 ' + genLevel + ' 代';
+      box.appendChild(genTag);
     }
 
     var idDiv = document.createElement('div');
@@ -23329,14 +23374,16 @@ ${loginGuideText}
     return box;
   }
 
-  // 渲染由上到下樹狀組織圖（同代公司編號由左最早註冊往右最晚註冊並排，各自展開一代與二代組織樹）
+  // 渲染由上到下樹狀組織圖：
+  // 1. 總部人員登入：頂層固定為「TW-NAMIS 妍之馨總部」（隱藏其他總部人員帳號 TW-NAMIS-xxx），遞迴展開全體所有代數經銷組織樹
+  // 2. 一般/公司經銷商登入：維持同代公司編號左右並排、各自展開直推一代與推薦二代組織樹
   function renderDistributorGenealogy() {
     updateDistGenFilterUI();
     var session = getActiveDistributorSession();
     var myId = String(session.memberId || '').trim();
     var container = document.getElementById('distTreeContainer');
-    var cnt1El = document.getElementById('cntGen1');
-    var cnt2El = document.getElementById('cntGen2');
+    var btn1 = document.getElementById('btnDistFilterGen1');
+    var btn2 = document.getElementById('btnDistFilterGen2');
     if (!container) return;
 
     if (!myId) {
@@ -23345,17 +23392,7 @@ ${loginGuideText}
     }
 
     var members = Array.isArray(memberCache) ? memberCache : [];
-    var meObj = members.find(function(m) { return String(m.memberId || '').trim() === myId; }) || {
-      memberId: myId,
-      memberName: session.memberName || '本人',
-      status: session.status || '有效'
-    };
-
-    var isDistributorId = function(id, type) {
-      var idUpper = String(id || '').trim().toUpperCase();
-      if (!idUpper || /^(?:[A-Z]{2}-)?MEM-/.test(idUpper)) return false;
-      return (String(type || '').trim() === '經銷會員') || /^[A-Z]{2}-\d{2}-\d{4}-\d{3}$/.test(idUpper) || idUpper.indexOf('TW-NAMIS') === 0;
-    };
+    var isHqViewer = isHeadquartersUser();
 
     // 加入時間早到晚排序（最左邊最早註冊，越往右越晚註冊）
     var sortOldestFirst = function(a, b) {
@@ -23381,11 +23418,180 @@ ${loginGuideText}
       return distWords.every(function(w) { return combinedText.indexOf(w) !== -1; });
     };
 
-    // 取得同統編公司戶名下所有編號（已依最早註冊到最晚註冊排序）
+    container.innerHTML = '';
+
+    var viewport = document.createElement('div');
+    viewport.className = 'org-tree-scroll-viewport';
+
+    var canvas = document.createElement('div');
+    canvas.className = 'org-tree-canvas';
+
+    var rootRow = document.createElement('div');
+    rootRow.className = 'org-tree-root-row';
+
+    var totalVisibleDownlines = 0;
+
+    // ============================================================
+    // 模式 A：總部人員登入 -> 唯一頂層「TW-NAMIS 妍之馨總部」、隱藏其他總部人員、遞迴展開全部代數
+    // ============================================================
+    if (isHqViewer) {
+      var hqRootRecord = members.find(function(m) {
+        return String(m.memberId || '').trim().toUpperCase() === 'TW-NAMIS';
+      }) || {
+        memberId: 'TW-NAMIS',
+        memberName: '妍之馨總部',
+        status: '有效'
+      };
+
+      // 僅萃取純經銷商（嚴格排除 TW-NAMIS-001~006 等其他總部人員帳號與 MEM- 一般/VIP會員）
+      var allPureDists = members.filter(function(m) {
+        return isPureDistributorOrgRecord(m);
+      });
+      allPureDists.sort(sortOldestFirst);
+
+      var pureIdSet = new Set();
+      allPureDists.forEach(function(d) {
+        pureIdSet.add(String(d.memberId || '').trim().toUpperCase());
+      });
+
+      // 建立父子索引：若推薦人為另一位純經銷商則掛在其底下（支援無限多代）；若為總部帳號或未指定則直掛於 TW-NAMIS 底下
+      var childrenByParent = {};
+      childrenByParent['TW-NAMIS'] = [];
+
+      allPureDists.forEach(function(d) {
+        var dIdUp = String(d.memberId || '').trim().toUpperCase();
+        var refUp = String(d.lineId || d.referrerId || '').trim().toUpperCase();
+        var parentKey = (refUp && refUp !== dIdUp && pureIdSet.has(refUp)) ? refUp : 'TW-NAMIS';
+        if (!childrenByParent[parentKey]) {
+          childrenByParent[parentKey] = [];
+        }
+        childrenByParent[parentKey].push(d);
+      });
+
+      Object.keys(childrenByParent).forEach(function(k) {
+        childrenByParent[k].sort(sortOldestFirst);
+      });
+
+      var visitedSet = new Set(['TW-NAMIS']);
+      var buildFullTreeNodes = function(parentKey, depth) {
+        var rawList = childrenByParent[parentKey] || [];
+        var resultNodes = [];
+        for (var i = 0; i < rawList.length; i++) {
+          var child = rawList[i];
+          var cIdUp = String(child.memberId || '').trim().toUpperCase();
+          if (visitedSet.has(cIdUp)) continue;
+          visitedSet.add(cIdUp);
+
+          var childSubNodes = buildFullTreeNodes(cIdUp, depth + 1);
+          var selfMatched = isDistMatch(child);
+          if (selfMatched || childSubNodes.length > 0) {
+            resultNodes.push({
+              member: child,
+              gen: depth,
+              children: childSubNodes
+            });
+          }
+        }
+        return resultNodes;
+      };
+
+      var fullTreeRootChildren = buildFullTreeNodes('TW-NAMIS', 1);
+
+      var countNodesByGen = function(nodes) {
+        var g1 = 0;
+        var g2Plus = 0;
+        var flat2Plus = [];
+        var walk = function(arr) {
+          for (var i = 0; i < arr.length; i++) {
+            var n = arr[i];
+            if (n.gen === 1) {
+              g1++;
+            } else if (n.gen >= 2) {
+              g2Plus++;
+              flat2Plus.push(n);
+            }
+            if (n.children && n.children.length > 0) {
+              walk(n.children);
+            }
+          }
+        };
+        walk(nodes);
+        return { g1: g1, g2Plus: g2Plus, flat2Plus: flat2Plus };
+      };
+
+      var hqCounts = countNodesByGen(fullTreeRootChildren);
+      if (btn1) btn1.innerHTML = '一代: <strong id="cntGen1">' + hqCounts.g1 + '</strong> 位';
+      if (btn2) btn2.innerHTML = '二代以上: <strong id="cntGen2">' + hqCounts.g2Plus + '</strong> 位';
+
+      var rootColHq = document.createElement('div');
+      rootColHq.className = 'org-tree-root-col';
+      rootColHq.appendChild(createOrgTreeNodeBox(hqRootRecord, 0));
+
+      var renderRecursiveBranches = function(nodesList, allowDeeper) {
+        if (!nodesList || nodesList.length === 0) return null;
+        var wrapperFrag = document.createDocumentFragment();
+        var stem = document.createElement('div');
+        stem.className = 'org-tree-stem-down';
+        wrapperFrag.appendChild(stem);
+
+        var rowDiv = document.createElement('div');
+        rowDiv.className = 'org-tree-children-row';
+
+        for (var i = 0; i < nodesList.length; i++) {
+          var node = nodesList[i];
+          totalVisibleDownlines++;
+          var branchDiv = document.createElement('div');
+          branchDiv.className = 'org-tree-branch';
+          branchDiv.appendChild(createOrgTreeNodeBox(node.member, node.gen));
+
+          if (allowDeeper && node.children && node.children.length > 0) {
+            var subDom = renderRecursiveBranches(node.children, true);
+            if (subDom) branchDiv.appendChild(subDom);
+          }
+          rowDiv.appendChild(branchDiv);
+        }
+
+        wrapperFrag.appendChild(rowDiv);
+        return wrapperFrag;
+      };
+
+      if (distGenFilter.gen1 && fullTreeRootChildren.length > 0) {
+        var treeDom = renderRecursiveBranches(fullTreeRootChildren, distGenFilter.gen2);
+        if (treeDom) rootColHq.appendChild(treeDom);
+      } else if (!distGenFilter.gen1 && distGenFilter.gen2 && hqCounts.flat2Plus.length > 0) {
+        var flatTreeDom = renderRecursiveBranches(hqCounts.flat2Plus, false);
+        if (flatTreeDom) rootColHq.appendChild(flatTreeDom);
+      }
+
+      rootRow.appendChild(rootColHq);
+      canvas.appendChild(rootRow);
+
+      if (totalVisibleDownlines === 0) {
+        var emptyHqHint = document.createElement('div');
+        emptyHqHint.style.cssText = 'margin-top:16px; text-align:center; font-size:12.5px; color:var(--text-muted);';
+        emptyHqHint.textContent = distWords.length > 0
+          ? ('查無符合「' + distKw + '」的經銷商')
+          : '目前尚無符合篩選條件之經銷夥伴';
+        canvas.appendChild(emptyHqHint);
+      }
+
+      viewport.appendChild(canvas);
+      container.appendChild(viewport);
+      return;
+    }
+
+    // ============================================================
+    // 模式 B：經銷商登入 -> 維持同代公司編號左右並排與各自兩代組織樹
+    // ============================================================
+    var meObj = members.find(function(m) { return String(m.memberId || '').trim() === myId; }) || {
+      memberId: myId,
+      memberName: session.memberName || '本人',
+      status: session.status || '有效'
+    };
+
     var companyLinkedList = getCompanyLinkedDistributorsList();
     var companyIdSet = new Set(companyLinkedList.map(function(x) { return String(x.memberId || '').trim(); }));
 
-    // 篩選出頂層同代節點（排除本身已掛在同公司另一編號底下的直推子節點，確保同代左右並列、上下代垂直隸屬）
     var topRootNodes = [];
     if (companyLinkedList.length > 0) {
       topRootNodes = companyLinkedList.filter(function(item) {
@@ -23401,18 +23607,17 @@ ${loginGuideText}
       topRootNodes = [meObj];
     }
 
-    // 計算目前切換檢視中的編號（myId）的一代與二代統計數字
     var activeGen1All = members.filter(function(m) {
       var mId = String(m.memberId || '').trim();
       var ref = String(m.lineId || m.referrerId || '').trim();
-      return (ref === myId) && isDistributorId(mId, m.memberType) && (mId !== myId);
+      return (ref === myId) && isPureDistributorOrgRecord(m) && (mId !== myId);
     });
     var activeGen1Filtered = activeGen1All.filter(function(g1) {
       var g1Id = String(g1.memberId || '').trim();
       var g2Kids = members.filter(function(m) {
         var mId = String(m.memberId || '').trim();
         var ref = String(m.lineId || m.referrerId || '').trim();
-        return (ref === g1Id) && isDistributorId(mId, m.memberType) && (mId !== g1Id);
+        return (ref === g1Id) && isPureDistributorOrgRecord(m) && (mId !== g1Id);
       });
       return isDistMatch(g1) || g2Kids.some(function(g2) { return isDistMatch(g2); });
     });
@@ -23422,25 +23627,12 @@ ${loginGuideText}
       var cg2List = members.filter(function(m) {
         var mId = String(m.memberId || '').trim();
         var ref = String(m.lineId || m.referrerId || '').trim();
-        return (ref === cg1Id) && isDistributorId(mId, m.memberType) && (mId !== cg1Id);
+        return (ref === cg1Id) && isPureDistributorOrgRecord(m) && (mId !== cg1Id);
       });
       activeGen2Count += cg2List.filter(function(g2) { return isDistMatch(g2); }).length;
     }
-    if (cnt1El) cnt1El.innerText = activeGen1Filtered.length;
-    if (cnt2El) cnt2El.innerText = activeGen2Count;
-
-    container.innerHTML = '';
-
-    var viewport = document.createElement('div');
-    viewport.className = 'org-tree-scroll-viewport';
-
-    var canvas = document.createElement('div');
-    canvas.className = 'org-tree-canvas';
-
-    var rootRow = document.createElement('div');
-    rootRow.className = 'org-tree-root-row';
-
-    var totalVisibleDownlines = 0;
+    if (btn1) btn1.innerHTML = '一代: <strong id="cntGen1">' + activeGen1Filtered.length + '</strong> 位';
+    if (btn2) btn2.innerHTML = '二代: <strong id="cntGen2">' + activeGen2Count + '</strong> 位';
 
     for (var rIdx = 0; rIdx < topRootNodes.length; rIdx++) {
       var rootNode = topRootNodes[rIdx];
@@ -23451,11 +23643,10 @@ ${loginGuideText}
       rootCol.className = 'org-tree-root-col';
       rootCol.appendChild(createOrgTreeNodeBox(rootNode, isCurrentRoot ? 0 : -1));
 
-      // 撈取該頂層節點各自的一代與二代下線
       var nodeGen1 = members.filter(function(m) {
         var mId = String(m.memberId || '').trim();
         var ref = String(m.lineId || m.referrerId || '').trim();
-        return (ref === rootId) && isDistributorId(mId, m.memberType) && (mId !== rootId);
+        return (ref === rootId) && isPureDistributorOrgRecord(m) && (mId !== rootId);
       });
       nodeGen1.sort(sortOldestFirst);
 
@@ -23466,7 +23657,7 @@ ${loginGuideText}
         var g2Children = members.filter(function(m) {
           var mId = String(m.memberId || '').trim();
           var ref = String(m.lineId || m.referrerId || '').trim();
-          return (ref === g1Id) && isDistributorId(mId, m.memberType) && (mId !== g1Id);
+          return (ref === g1Id) && isPureDistributorOrgRecord(m) && (mId !== g1Id);
         });
         g2Children.sort(sortOldestFirst);
         nodeGen2Map[g1Id] = g2Children;
