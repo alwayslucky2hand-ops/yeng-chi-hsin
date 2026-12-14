@@ -1530,8 +1530,51 @@
     .inv-card:hover { box-shadow: 0 4px 12px rgba(49, 117, 181, 0.08); border-color: var(--accent); background-color: #fcfdfe; }
     .inv-card.editing { border-color: var(--accent); box-shadow: 0 4px 12px rgba(49, 117, 181, 0.15); background-color: #fff; }
     .inv-card.editing .card-readonly-content { display: none !important; }
-    .inv-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-    .inv-info { display: flex; align-items: center; gap: 16px; flex: 1; }
+    .inv-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
+    .inv-info { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; flex: 1; min-width: 0; }
+    .inv-title-line { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-weight: 700; font-size: 15px; max-width: 100%; }
+    .inv-metrics-strip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+    .inv-metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: monospace;
+      font-weight: 800;
+      line-height: 1.35;
+      white-space: nowrap;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: var(--text);
+      box-sizing: border-box;
+    }
+    .inv-metric-pill.is-divert-active {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      color: #B45309;
+    }
+    .inv-metric-pill.is-divert-zero {
+      background: #F8FAFC;
+      border-color: #E2E8F0;
+      color: var(--text-muted);
+    }
+    .inv-actions-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex-shrink: 0; }
+    @media (max-width: 768px) {
+      .inv-title-line {
+        display: flex !important;
+        width: 100% !important;
+      }
+      .inv-metrics-strip {
+        display: flex !important;
+        width: 100% !important;
+        gap: 8px !important;
+      }
+      .inv-actions-bar {
+        width: 100% !important;
+      }
+    }
 
      
     .shelf-header-bar { font-size: 18px; font-weight: 800; color: var(--accent); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px dashed var(--accent-soft); padding-bottom: 12px; cursor: pointer; user-select: none; transition: opacity 0.2s; }
@@ -13196,14 +13239,31 @@
     });
   }
 
+  function resolveCumulativeDivertQty(rowObj) {
+    if (!rowObj) return 0;
+    const colVal = Number(rowObj.divertQty || 0);
+    let maxFromLog = 0;
+    const logStr = String(rowObj.invLog || '');
+    if (logStr) {
+      const re = /累計挪用[：:]\s*(\d+)/g;
+      let m;
+      while ((m = re.exec(logStr)) !== null) {
+        const n = Number(m[1]) || 0;
+        if (n > maxFromLog) maxFromLog = n;
+      }
+    }
+    return Math.max(colVal, maxFromLog);
+  }
+
   function getEffectiveInvView(item) {
-    if (!item) return { inQty: 0, salesQty: 0, stockQty: 0, availableStock: 0, invLog: '', distRowId: null };
+    if (!item) return { inQty: 0, salesQty: 0, stockQty: 0, availableStock: 0, divertQty: 0, invLog: '', distRowId: null };
     if (isHeadquartersUser()) {
       return {
         inQty: Number(item.inQty || item.stockQty || 0),
         salesQty: Number(item.salesQty || 0),
         stockQty: Number(item.stockQty || 0),
         availableStock: Number(item.availableStock !== undefined && item.availableStock !== '' ? item.availableStock : (item.stockQty || 0)),
+        divertQty: resolveCumulativeDivertQty(item),
         invLog: item.invLog || '',
         distRowId: item._rowId
       };
@@ -13220,6 +13280,7 @@
         salesQty: Number(myRow.salesQty || 0),
         stockQty: Number(myRow.stockQty || 0),
         availableStock: Number(myRow.availableStock !== undefined && myRow.availableStock !== '' ? myRow.availableStock : (myRow.stockQty || 0)),
+        divertQty: resolveCumulativeDivertQty(myRow),
         invLog: myRow.invLog || '',
         distRowId: myRow._rowId
       };
@@ -13229,6 +13290,7 @@
       salesQty: 0,
       stockQty: 0,
       availableStock: 0,
+      divertQty: 0,
       invLog: '',
       distRowId: null
     };
@@ -13252,7 +13314,7 @@
       const eff = getEffectiveInvView(item);
       const rowText = (
         (item._raw || Object.values(item).filter(function(v) { return v !== null && v !== undefined && typeof v !== 'object'; }).join(' ')) +
-        ' ' + eff.availableStock + ' ' + eff.invLog
+        ' ' + eff.availableStock + ' ' + eff.divertQty + ' ' + eff.invLog
       ).toLowerCase();
       const words = kw.split(/\s+/).filter(Boolean);
       return words.every(function(w) { return rowText.includes(w); });
@@ -13270,18 +13332,31 @@
       const ingText = item.ingredients || '-';
       const eff = getEffectiveInvView(item);
       const curStock = Number(eff.availableStock || 0);
+      const curDivert = Number(eff.divertQty || 0);
+      const stockColor = curStock > 0 ? 'var(--accent)' : 'var(--danger)';
+      const divertPillClass = curDivert > 0 ? 'is-divert-active' : 'is-divert-zero';
+
       return `
         <div class="inv-card" id="inv-card-${item._rowId}" onclick="toggleInvEdit(${item._rowId})">
           <div class="inv-header">
             <div class="inv-info">
-              <div style="font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="inv-title-line">
                 <span style="background:var(--accent-soft); color:var(--accent); padding:2px 8px; border-radius:12px; font-size:11px;">${item.category || '未分類'}</span>
                 <span>${item.productName}</span>
                 <span class="id-chip" style="font-size:11px;"><i class="ph ph-barcode"></i> ${item.productId}</span>
-                <span style="font-size:12px; font-family:monospace; font-weight:800; color:${curStock > 0 ? 'var(--accent)' : 'var(--danger)'}; background:#F8FAFC; border:1px solid #CBD5E1; padding:2px 8px; border-radius:6px;">現有可用量: ${curStock} 件</span>
+              </div>
+              <div class="inv-metrics-strip">
+                <span class="inv-metric-pill">
+                  <span style="color:var(--text-muted); font-weight:700;">庫存：</span>
+                  <span style="color:${stockColor};">${curStock} 件</span>
+                </span>
+                <span class="inv-metric-pill ${divertPillClass}">
+                  <span style="font-weight:700;">挪用：</span>
+                  <span>${curDivert} 件</span>
+                </span>
               </div>
             </div>
-            <div style="display:flex; gap:6px; align-items:center;" onclick="event.stopPropagation()">
+            <div class="inv-actions-bar" onclick="event.stopPropagation()">
               ${canRestockInv ? `
                 <button type="button" class="icon-btn" onclick="openRestockModal(${item._rowId})" title="商品補貨登記" style="color:var(--accent); border-color:var(--accent); padding:6px 8px;">
                   <i class="ph ph-plus-circle" style="font-size: 18px;"></i>
@@ -14204,10 +14279,19 @@
     var seen = {};
     var list = [];
     var cacheArr = Array.isArray(inventoryCache) ? inventoryCache : [];
+    var isHq = isHeadquartersUser();
+    var session = getActiveDistributorSession() || {};
+    var myIdUpper = String(session.memberId || '').trim().toUpperCase();
 
     for (var i = 0; i < cacheArr.length; i++) {
       var rowItem = cacheArr[i];
       if (!rowItem || String(rowItem.productId || '').trim() !== cleanPid) continue;
+      var rowOwnerUpper = String(rowItem.ownerId || 'TW-NAMIS').trim().toUpperCase();
+      if (isHq) {
+        if (!isHqOwnerTag(rowOwnerUpper)) continue;
+      } else {
+        if (rowOwnerUpper !== myIdUpper) continue;
+      }
       var logStr = String(rowItem.invLog || '');
       var lines = logStr.split('\n');
       for (var j = lines.length - 1; j >= 0; j--) {
@@ -14308,12 +14392,13 @@
     var qtyEl = document.getElementById('divertQuantityInput');
     var purposeEl = document.getElementById('divertPurposeInput');
 
-    var curAvail = Number(item.availableStock !== undefined ? item.availableStock : item.stockQty) || 0;
-    var curDivert = Number(item.divertQty || 0);
+    var effView = getEffectiveInvView(item);
+    var curAvail = Number(effView.availableStock || 0);
+    var curDivert = Number(effView.divertQty || 0);
 
     if (nameEl) nameEl.textContent = item.productName || '-';
     if (metaEl) metaEl.textContent = (item.productId || '-') + ' ｜ ' + (item.spec || item.type || '標準規格');
-    if (stockEl) stockEl.textContent = '可用 ' + curAvail + ' 件 ｜ 累計挪用 ' + curDivert + ' 件';
+    if (stockEl) stockEl.textContent = '庫存 ' + curAvail + ' 件 ｜ 累計挪用 ' + curDivert + ' 件';
 
     var now = new Date();
     var pad = function(n) { return String(n).padStart(2, '0'); };
@@ -14350,7 +14435,8 @@
     var purposeInput = document.getElementById('divertPurposeInput');
     var qty = Number(qtyInput ? qtyInput.value : 0);
     var purpose = String(purposeInput ? purposeInput.value : '').trim();
-    var curAvail = Number(currentDivertItem.availableStock !== undefined ? currentDivertItem.availableStock : currentDivertItem.stockQty) || 0;
+    var effView = getEffectiveInvView(currentDivertItem);
+    var curAvail = Number(effView.availableStock || 0);
 
     if (qty <= 0) {
       showToast('請輸入大於 0 的挪用數量');
@@ -14358,7 +14444,7 @@
       return;
     }
     if (qty > curAvail) {
-      showToast('挪用數量不可超過現有可用庫存（' + curAvail + ' 件）');
+      showToast('挪用數量不可超過您的現有庫存（' + curAvail + ' 件）');
       if (qtyInput) qtyInput.focus();
       return;
     }
@@ -14369,6 +14455,7 @@
     }
 
     var session = getActiveDistributorSession() || {};
+    var myOwnerId = isHeadquartersUser() ? 'TW-NAMIS' : String(session.memberId || '').trim();
     var btn = document.getElementById('btnSubmitDivert');
     if (btn) btn.disabled = true;
 
@@ -14386,14 +14473,30 @@
         var d = res.data || {};
         var matchRowId = Number(d._rowId || currentDivertItem._rowId);
         var cacheArr = Array.isArray(inventoryCache) ? inventoryCache : [];
+        var foundInCache = false;
         for (var i = 0; i < cacheArr.length; i++) {
           if (Number(cacheArr[i]._rowId) === matchRowId) {
             if (d.stockQty !== undefined) cacheArr[i].stockQty = d.stockQty;
             if (d.availableStock !== undefined) cacheArr[i].availableStock = d.availableStock;
             if (d.divertQty !== undefined) cacheArr[i].divertQty = d.divertQty;
             if (d.invLog) cacheArr[i].invLog = d.invLog;
+            if (myOwnerId) cacheArr[i].ownerId = myOwnerId;
+            foundInCache = true;
             break;
           }
+        }
+        if (!foundInCache) {
+          cacheArr.push({
+            _rowId: matchRowId,
+            productId: d.productId || currentDivertItem.productId,
+            productName: currentDivertItem.productName || '',
+            category: currentDivertItem.category || '',
+            stockQty: d.stockQty !== undefined ? d.stockQty : Math.max(0, curAvail - qty),
+            availableStock: d.availableStock !== undefined ? d.availableStock : Math.max(0, curAvail - qty),
+            divertQty: d.divertQty !== undefined ? d.divertQty : (Number(effView.divertQty || 0) + qty),
+            invLog: d.invLog || '',
+            ownerId: myOwnerId
+          });
         }
         renderInventoryList();
         closeDivertModal();
