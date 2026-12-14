@@ -2579,6 +2579,97 @@
     }
 
      
+    .logistics-filter-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 100%;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+    }
+    .logistics-search-box {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .logistics-status-pills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .logistics-status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      line-height: 1.3;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      box-sizing: border-box;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .logistics-status-pill:hover {
+      border-color: #94A3B8;
+      background: #F8FAFC;
+    }
+    .logistics-status-pill:active {
+      transform: scale(0.97);
+    }
+    .logistics-clear-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-radius: 9999px;
+      border: 1.5px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #64748B;
+      cursor: pointer;
+      flex: 0 0 auto;
+      touch-action: manipulation;
+      box-sizing: border-box;
+      transition: all 0.16s ease;
+    }
+    .logistics-clear-pill:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: #FEF2F2;
+    }
+    @media (max-width: 480px) {
+      .logistics-status-pills-bar {
+        gap: 6px;
+      }
+      .logistics-status-pill {
+        padding: 6px 11px;
+        font-size: 12.5px;
+      }
+    }
+
+     
     .in-place-progress-box {
       display: none;
       background: #F8FAFC;
@@ -5822,20 +5913,34 @@
       </div>
 
       
-      <div class="filter-bar" style="align-items: center; gap: 10px; flex-wrap: wrap;">
-        <div style="position:relative; flex: 2; min-width: 180px;">
-          <i class="ph ph-magnifying-glass" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:16px;"></i>
-          <input type="text" id="filterLogisticsKeyword" class="filter-input" style="width:100%; padding-left:34px; border-radius:4px;" placeholder="搜尋 OUT / BUY / MEM ..." oninput="renderLogisticsList()">
+      <div class="logistics-filter-stack">
+        <div class="logistics-search-box">
+          <i class="ph ph-magnifying-glass" style="position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:17px; pointer-events:none;"></i>
+          <input type="text" id="filterLogisticsKeyword" class="filter-input" style="width:100%; padding-left:38px; border-radius:20px;" placeholder="搜尋 OUT / BUY / MEM / 姓名 / 電話..." oninput="renderLogisticsList()">
         </div>
-        <div id="logisticsPatternCapsules" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-          <button type="button" class="icon-btn" id="pillPatternAll" onclick="resetLogisticsPatternFilter()" style="padding: 7px 10px; border-radius: 20px; cursor: pointer; border: 1.5px solid #0F172A; background: #0F172A; color: #FFFFFF; transition: all 0.2s;" title="顯示全部態樣">
-            <i class="ph ph-squares-four" style="font-size: 16px;"></i>
+        <div id="logisticsStatusFilterBar" class="logistics-status-pills-bar" role="group" aria-label="配送狀態多選過篩">
+          <button type="button" class="logistics-status-pill" id="pillLogStatus_配送" data-status="配送" onclick="toggleLogisticsStatusFilter('配送')" title="點選過篩配送中（再點一次取消）">
+            <i class="ph ph-truck" style="font-size:15px;"></i>
+            <span>配送中</span>
           </button>
-          <button type="button" class="icon-btn" id="pillPatternOut" onclick="toggleLogisticsPattern('出貨')" style="padding: 7px 10px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="過濾出貨">
-            <i class="ph ph-package" style="font-size: 16px;"></i>
+          <button type="button" class="logistics-status-pill" id="pillLogStatus_到貨" data-status="到貨" onclick="toggleLogisticsStatusFilter('到貨')" title="點選過篩已到貨（再點一次取消）">
+            <i class="ph ph-map-pin" style="font-size:15px;"></i>
+            <span>已到貨</span>
           </button>
-          <button type="button" class="icon-btn" id="pillPatternReturn" onclick="toggleLogisticsPattern('退貨')" style="padding: 7px 10px; border-radius: 20px; cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #64748B; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;" title="過濾退貨">
-            <i class="ph ph-arrow-u-down-left" style="font-size: 16px;"></i>
+          <button type="button" class="logistics-status-pill" id="pillLogStatus_收貨" data-status="收貨" onclick="toggleLogisticsStatusFilter('收貨')" title="點選過篩已收貨（再點一次取消）">
+            <i class="ph ph-check-circle" style="font-size:15px;"></i>
+            <span>已收貨</span>
+          </button>
+          <button type="button" class="logistics-status-pill" id="pillLogStatus_退貨" data-status="退貨" onclick="toggleLogisticsStatusFilter('退貨')" title="點選過篩已退貨（再點一次取消）">
+            <i class="ph ph-arrow-u-down-left" style="font-size:15px;"></i>
+            <span>已退貨</span>
+          </button>
+          <button type="button" class="logistics-status-pill" id="pillLogStatus_取消" data-status="取消" onclick="toggleLogisticsStatusFilter('取消')" title="點選過篩已取消（再點一次取消）">
+            <i class="ph ph-x-circle" style="font-size:15px;"></i>
+            <span>已取消</span>
+          </button>
+          <button type="button" class="logistics-clear-pill" id="btnResetLogStatusFilter" onclick="resetLogisticsStatusFilter()" title="清除狀態過篩（顯示全部）" style="display:none;">
+            <i class="ph ph-x" style="font-size:16px;"></i>
           </button>
         </div>
       </div>
@@ -20992,100 +21097,169 @@ ${loginGuideText}
     }
   }
 
-  // 物流態樣複選過濾狀態機 (支援出貨、退貨自由單選/多選/全選)
-  let selectedLogisticsPatterns = new Set();
+  // 物流配送後五態複選過濾狀態機（配送中 / 已到貨 / 已收貨 / 已退貨 / 已取消）
+  const LOGISTICS_POST_STATUS_CONFIG = [
+    { status: '配送', label: '配送中', color: '#0D9488', bg: '#CCFBF1', border: '#14B8A6' },
+    { status: '到貨', label: '已到貨', color: '#65A30D', bg: '#ECFCCB', border: '#84CC16' },
+    { status: '收貨', label: '已收貨', color: '#16A34A', bg: '#DCFCE7', border: '#22C55E' },
+    { status: '退貨', label: '已退貨', color: '#E11D48', bg: '#FFE4E6', border: '#F43F5E' },
+    { status: '取消', label: '已取消', color: '#EF4444', bg: '#FEF2F2', border: '#F87171' }
+  ];
+  const LOGISTICS_POST_STATUS_SET = new Set(['配送', '到貨', '收貨', '退貨', '取消']);
+  let selectedLogisticsStatuses = new Set();
 
-  function updatePatternCapsuleUI() {
-    const isAll = selectedLogisticsPatterns.size === 0;
-    const btnAll = document.getElementById('pillPatternAll');
-    const btnOut = document.getElementById('pillPatternOut');
-    const btnReturn = document.getElementById('pillPatternReturn');
+  function normalizeLogisticsOrderStatus(rawStatus) {
+    const st = String(rawStatus || '').trim();
+    if (st === '配貨') return '配送';
+    return st;
+  }
 
-    if (btnAll) {
-      btnAll.style.background = isAll ? '#0F172A' : '#FFFFFF';
-      btnAll.style.color = isAll ? '#FFFFFF' : '#64748B';
-      btnAll.style.borderColor = isAll ? '#0F172A' : '#CBD5E1';
-    }
-    if (btnOut) {
-      const isOutActive = selectedLogisticsPatterns.has('出貨');
-      btnOut.style.background = isOutActive ? '#FFEDD5' : '#FFFFFF';
-      btnOut.style.color = isOutActive ? '#EA580C' : '#64748B';
-      btnOut.style.borderColor = isOutActive ? '#F97316' : '#CBD5E1';
-    }
-    if (btnReturn) {
-      const isReturnActive = selectedLogisticsPatterns.has('退貨');
-      btnReturn.style.background = isReturnActive ? '#FFE4E6' : '#FFFFFF';
-      btnReturn.style.color = isReturnActive ? '#E11D48' : '#64748B';
-      btnReturn.style.borderColor = isReturnActive ? '#F43F5E' : '#CBD5E1';
+  function updateLogisticsStatusCapsuleUI() {
+    LOGISTICS_POST_STATUS_CONFIG.forEach(cfg => {
+      const btn = document.getElementById(`pillLogStatus_${cfg.status}`);
+      if (!btn) return;
+      const isSelected = selectedLogisticsStatuses.has(cfg.status);
+      if (isSelected) {
+        btn.style.background = cfg.bg;
+        btn.style.color = cfg.color;
+        btn.style.borderColor = cfg.border;
+        btn.style.boxShadow = '0 2px 6px rgba(15, 23, 42, 0.08)';
+      } else {
+        btn.style.background = '#FFFFFF';
+        btn.style.color = '#475569';
+        btn.style.borderColor = '#CBD5E1';
+        btn.style.boxShadow = 'none';
+      }
+    });
+
+    const resetBtn = document.getElementById('btnResetLogStatusFilter');
+    if (resetBtn) {
+      resetBtn.style.display = selectedLogisticsStatuses.size > 0 ? 'inline-flex' : 'none';
     }
   }
 
-  function toggleLogisticsPattern(pattern) {
-    if (selectedLogisticsPatterns.has(pattern)) {
-      selectedLogisticsPatterns.delete(pattern);
+  function toggleLogisticsStatusFilter(statusKey) {
+    const norm = normalizeLogisticsOrderStatus(statusKey);
+    if (selectedLogisticsStatuses.has(norm)) {
+      selectedLogisticsStatuses.delete(norm);
     } else {
-      selectedLogisticsPatterns.add(pattern);
+      selectedLogisticsStatuses.add(norm);
     }
-    updatePatternCapsuleUI();
+    updateLogisticsStatusCapsuleUI();
     renderLogisticsList();
   }
 
-  function resetLogisticsPatternFilter() {
-    selectedLogisticsPatterns.clear();
-    updatePatternCapsuleUI();
+  function resetLogisticsStatusFilter() {
+    selectedLogisticsStatuses.clear();
+    updateLogisticsStatusCapsuleUI();
     renderLogisticsList();
   }
 
-  // 8. 下方配貨清單（嚴格推進・支援態樣膠囊複選過濾・絕無狀態矛盾誤導）
+  // 8. 下方配送追蹤清單（支援 配送中 / 已到貨 / 已收貨 / 已退貨 / 已取消 複選與取消過篩）
   function renderLogisticsList() {
     closeForm('logistics');
+    updateLogisticsStatusCapsuleUI();
 
     const kwEl = document.getElementById('filterLogisticsKeyword');
     const kw = kwEl ? kwEl.value.toLowerCase().trim() : '';
 
     const cleanId = (s) => String(s || '').replace(/\s+/g, '').toUpperCase();
+    const orderByCleanId = new Map();
+    (orderCache || []).forEach(o => {
+      if (o && o.orderId) {
+        orderByCleanId.set(cleanId(o.orderId), o);
+      }
+    });
 
     const bloodline = getDistributorBloodline();
-    const dispatchedLogs = logisticsCache.filter(item => {
-      // 🌟 血緣防護：非總部代表僅看自身血緣網絡之出貨配貨紀錄
+    const matchedLogs = [];
+    const seenOrderIdsInLogs = new Set();
+
+    (logisticsCache || []).forEach(item => {
+      const cOrderId = cleanId(item.orderId);
+      const ord = orderByCleanId.get(cOrderId);
+
+      // 血緣防護：非總部代表僅看自身血緣網絡之紀錄
       if (!bloodline.isHQ) {
-        const ord = (orderCache || []).find(o => cleanId(o.orderId) === cleanId(item.orderId));
         const memMatch = (memberCache || []).find(m => String(m.memberId || '').trim() === String(item.memberId || '').trim());
         const refId = ord ? (ord.referrerId || ord.memberLineId) : (memMatch ? (memMatch.lineId || memMatch.referrerId) : '');
-        if (!bloodline.hasAccess(item.memberId, refId, item.memberName)) return false;
+        if (!bloodline.hasAccess(item.memberId, refId, item.memberName)) return;
       }
 
-      // 💥 鐵律一：依訂單編號對照最新訂單狀態，只有「配送/到貨/收貨」才准出現在配貨歷史清單！
-      const ord = (orderCache || []).find(o => cleanId(o.orderId) === cleanId(item.orderId));
+      // 判定對應訂單狀態（配送 / 到貨 / 收貨 / 退貨 / 取消）
+      let effectiveStatus = '';
       if (ord) {
-        const st = String(ord.status || '').trim();
-        if (st !== '配送' && st !== '到貨' && st !== '收貨') {
-          return false; // 若已調回「收款」、「出貨」、「取消」等，100% 堅決從配貨區移除！
+        effectiveStatus = normalizeLogisticsOrderStatus(ord.status);
+        if (!LOGISTICS_POST_STATUS_SET.has(effectiveStatus)) {
+          return;
         }
       } else {
-        // 若快取無訂單，但自身完全無寄貨時間者，亦不顯示
-        if (!item.shipTime || String(item.shipTime).trim() === '') return false;
+        const rawItemSt = String(item.itemStatus || '').trim();
+        const rawTag = String(item.cargoTag || '').trim();
+        if (rawItemSt === '已取消' || rawItemSt === '取消') effectiveStatus = '取消';
+        else if (rawTag.includes('退貨')) effectiveStatus = '退貨';
+        else if (item.shipTime && String(item.shipTime).trim() !== '') effectiveStatus = '配送';
+        else return;
       }
 
-      // 💥 鐵律二：必須具備真實寄貨時間或有效配送紀錄
-      const hasShipTime = item.shipTime && String(item.shipTime).trim() !== '';
-      const hasDispatchRec = item.dispatchRecord && !item.dispatchRecord.includes('同仁領貨') && !item.dispatchRecord.includes('出倉備寄') && !item.dispatchRecord.includes('待配');
-      const isDispatched = hasShipTime || hasDispatchRec;
-      if (!isDispatched) return false;
-
-      // 態樣複選過濾：選取為空時顯示全部；有勾選時依出貨/退貨精準匹配
-      if (selectedLogisticsPatterns.size > 0) {
-        const tag = String(item.cargoTag || '').trim();
-        const matchesOut = selectedLogisticsPatterns.has('出貨') && (tag.includes('出貨') || tag.includes('寄貨'));
-        const matchesReturn = selectedLogisticsPatterns.has('退貨') && tag.includes('退貨');
-        if (!matchesOut && !matchesReturn) return false;
+      // 對於進行中正常配送單，需具備已出貨／配送紀錄；已退貨或已取消則直接納管可供過篩
+      if (effectiveStatus === '配送' || effectiveStatus === '到貨' || effectiveStatus === '收貨') {
+        const hasShipTime = item.shipTime && String(item.shipTime).trim() !== '';
+        const hasDispatchRec = item.dispatchRecord && !item.dispatchRecord.includes('同仁領貨') && !item.dispatchRecord.includes('出倉備寄') && !item.dispatchRecord.includes('待配');
+        if (!hasShipTime && !hasDispatchRec && !ord) return;
       }
 
-      return true;
+      if (selectedLogisticsStatuses.size > 0 && !selectedLogisticsStatuses.has(effectiveStatus)) {
+        return;
+      }
+
+      seenOrderIdsInLogs.add(cOrderId);
+      matchedLogs.push(Object.assign({}, item, { _resolvedOrderStatus: effectiveStatus }));
+    });
+
+    // 補齊訂單管理中狀態已轉為「配送 / 到貨 / 收貨 / 退貨 / 取消」但尚未於物流表建列之訂單
+    (orderCache || []).forEach(ord => {
+      const cOrderId = cleanId(ord.orderId);
+      if (!cOrderId || seenOrderIdsInLogs.has(cOrderId)) return;
+      const st = normalizeLogisticsOrderStatus(ord.status);
+      if (!LOGISTICS_POST_STATUS_SET.has(st)) return;
+
+      if (!bloodline.isHQ) {
+        const memMatch = (memberCache || []).find(m => String(m.memberId || '').trim() === String(ord.memberId || '').trim());
+        const refId = ord.referrerId || ord.memberLineId || (memMatch ? (memMatch.lineId || memMatch.referrerId) : '');
+        if (!bloodline.hasAccess(ord.memberId, refId, ord.memberName || ord.receiverName)) return;
+      }
+
+      if (selectedLogisticsStatuses.size > 0 && !selectedLogisticsStatuses.has(st)) {
+        return;
+      }
+
+      const itemsArr = Array.isArray(ord.items) && ord.items.length > 0 ? ord.items : [{}];
+      itemsArr.forEach(it => {
+        matchedLogs.push({
+          orderId: ord.orderId,
+          outId: ord.outId || 'OUT-待補登',
+          memberId: ord.memberId || '',
+          memberName: ord.receiverName || ord.memberName || '顧客',
+          memberPhone: ord.receiverPhone || ord.memberPhone || '',
+          mallPrdId: it.mallPrdId || '',
+          productId: it.productId || '',
+          productName: it.productName || '商品品項',
+          pickMatch: '正確',
+          itemStatus: st === '取消' ? '已取消' : '正常',
+          cargoTag: st === '退貨' ? '退貨' : '寄貨',
+          outQty: Number(it.buyQty) || 1,
+          shipTime: ord.shipTime || ord.orderTime || '-',
+          dispatchRecord: ord.dispatchRecord || `訂單狀態：${st}`,
+          imageUrl: '',
+          _raw: `${ord._raw || ''} ${st}`,
+          _resolvedOrderStatus: st
+        });
+      });
     });
 
     const groupedByOrder = {};
-    dispatchedLogs.forEach(item => {
+    matchedLogs.forEach(item => {
       const oId = item.orderId || '無訂單編號';
       if (!groupedByOrder[oId]) groupedByOrder[oId] = [];
       groupedByOrder[oId].push(item);
@@ -21094,7 +21268,6 @@ ${loginGuideText}
     const orderKeys = Object.keys(groupedByOrder).filter(oId => {
       if (!kw) return true;
       const items = groupedByOrder[oId];
-      // 完整比對「物流管理」工作表該單據所有列的所有欄位
       const blob = items.map(it => it._raw || Object.values(it).filter(v => v !== null && v !== undefined && typeof v !== 'object').join(' ')).join(' ').toLowerCase();
       const words = kw.split(/\s+/).filter(Boolean);
       return words.every(w => blob.includes(w));
@@ -21104,13 +21277,24 @@ ${loginGuideText}
     if (!container) return;
 
     if (orderKeys.length === 0) {
-      container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12px;">尚無完成配貨寄出的紀錄（完成待交寄寄件確認後自動轉入此區）</div>';
+      const hasFilter = selectedLogisticsStatuses.size > 0 || kw !== '';
+      container.innerHTML = `<div style="text-align:center; padding:24px 16px; color:var(--text-muted); font-size:12.5px; line-height:1.6;">${hasFilter ? '目前篩選條件下尚無符合的配送訂單紀錄' : '尚無完成配送的訂單紀錄（掃碼或確認出庫後自動轉入此區）'}</div>`;
       return;
     }
+
+    const statusLabelMap = {
+      '配送': '配送中',
+      '到貨': '已到貨',
+      '收貨': '已收貨',
+      '退貨': '已退貨',
+      '取消': '已取消'
+    };
 
     container.innerHTML = orderKeys.map(orderId => {
       const logItems = groupedByOrder[orderId];
       const first = logItems[0] || {};
+      const resolvedStatus = first._resolvedOrderStatus || '配送';
+      const resolvedStatusLabel = statusLabelMap[resolvedStatus] || resolvedStatus;
       const isExpanded = expandedHistoryOrders.has(orderId);
 
       const outPacks = {};
@@ -21174,15 +21358,16 @@ ${loginGuideText}
         <div class="inv-card" id="history-order-card-${orderId}" onclick="toggleHistoryOrderExpand('${orderId}')" style="cursor:pointer; margin-bottom:12px; border:1.5px solid #CBD5E1;">
           <div class="inv-header">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:0;">
-              <!-- 配貨區：點擊訂單編號晶片，直接穿透跳轉至訂單管理頁面過篩並展開查閱/編輯 -->
+              <span class="order-status-badge" data-status="${resolvedStatus}">${resolvedStatusLabel}</span>
+              <!-- 點擊訂單編號晶片，直接穿透跳轉至訂單管理頁面過篩並展開查閱/編輯 -->
               <span class="chip-sheet" onclick="event.stopPropagation(); jumpToOrderDetail('${orderId}')" title="點擊跳轉至訂單管理查閱或編輯此單" style="font-weight:800; font-size:12px; cursor:pointer; color:var(--accent) !important; border-color:var(--accent) !important;">
                 <i class="ph ph-arrow-square-out" style="font-size:13px;"></i> 訂單: ${orderId}
               </span>
               <span class="chip-sheet" style="font-size:11px;">會員: ${first.memberId || '-'}</span>
               <span style="font-weight:700; font-size:14px; color:var(--text);">${first.memberName || '顧客'}</span>
               <span style="font-size:12px; color:var(--text-muted);">${first.memberPhone || ''}</span>
-              <span style="font-size:11px; background:#CCFBF1; color:#0D9488; padding:2px 8px; border-radius:12px; font-weight:700;">
-                共 ${Object.keys(outPacks).length} 個出貨包裹 (已寄出)
+              <span style="font-size:11px; background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; padding:2px 8px; border-radius:12px; font-weight:700;">
+                共 ${Object.keys(outPacks).length} 個包裹
               </span>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
