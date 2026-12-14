@@ -5762,6 +5762,9 @@
           <span id="logisticsRefreshStatus" style="font-size: 12px; color: var(--text-muted); margin-left: 6px;"></span>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="icon-btn" id="btnUnifiedQrScanner" onclick="startQrCodeScanner('AUTO')" title="智慧掃碼（掃撿貨碼轉出貨／掃託運碼轉配送）" style="color:var(--accent); border-color:var(--accent); background:#FFFFFF;">
+            <i class="ph ph-qr-code" style="font-size: 18px;"></i>
+          </button>
           <button type="button" class="icon-btn" onclick="openA4StickersModal()" title="A4 標籤貼紙批量預覽列印 (2x4 8格)">
             <i class="ph ph-printer" style="font-size: 18px;"></i>
           </button>
@@ -5781,10 +5784,6 @@
             <span id="pickingQueueCount" style="font-size: 11px; font-family: monospace; color: var(--text-muted);"></span>
           </div>
           <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-            
-            <button type="button" class="icon-btn" onclick="startQrCodeScanner('PICK')" title="掃碼轉出貨" style="color:var(--accent); border-color:var(--accent); width:36px; height:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;">
-              <i class="ph ph-qr-code" style="font-size: 18px;"></i>
-            </button>
             
             <button type="button" class="icon-btn" id="btnBatchPack" onclick="batchPackCheckedOrders()" title="批量出貨打包" style="background:#0F172A; color:#FFFFFF; border-color:#0F172A; width:36px; height:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;">
               <i class="ph ph-package" style="font-size: 18px;"></i>
@@ -5807,16 +5806,12 @@
         <div style="font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
           <div style="display:flex; align-items:center; gap:6px; flex: 1; min-width: 140px;">
             <i class="ph ph-paper-plane-tilt" style="font-size: 18px; color:#0D9488;"></i>
-            <span>出貨區（待配）</span>
+            <span>出貨區（待配送）</span>
             <span id="pendingDispatchCount" style="font-size: 11px; font-family: monospace; color: var(--text-muted);"></span>
           </div>
           <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
             
-            <button type="button" class="icon-btn" onclick="startQrCodeScanner('SHIP')" title="掃碼轉配貨" style="color:#0D9488; border-color:#0D9488; width:36px; height:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;">
-              <i class="ph ph-qr-code" style="font-size: 18px;"></i>
-            </button>
-            
-            <button type="button" class="icon-btn" id="btnBatchDispatch" onclick="batchDispatchCheckedParcels()" title="批量配貨出庫" style="background:#0D9488; color:#FFFFFF; border-color:#0D9488; width:36px; height:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;">
+            <button type="button" class="icon-btn" id="btnBatchDispatch" onclick="batchDispatchCheckedParcels()" title="批量配送出庫" style="background:#0D9488; color:#FFFFFF; border-color:#0D9488; width:36px; height:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;">
               <i class="ph ph-truck" style="font-size: 18px;"></i>
             </button>
           </div>
@@ -18764,19 +18759,19 @@ ${loginGuideText}
   let qrScanStream = null;
   let qrScanTimer = null;
   let pendingDispatchConfirmData = null;
-  let currentScanMode = 'ALL';               // 'PICK' (撿貨單) 或 'SHIP' (外箱貼條)
-  let checkedDispatchParcels = new Set();    // 記錄待交寄中已勾選的包裹 ID
+  let currentScanMode = 'AUTO';              // 'AUTO' 自動辨識左右雙碼（轉出貨 / 轉配送）
+  let checkedDispatchParcels = new Set();    // 記錄待配送中已勾選的包裹 ID
 
   // ==========================================
-  // 現場相機連續掃描流水線（自動復位・無縫連續掃描・已掃過智慧偵測）
+  // 現場相機連續掃描流水線（自動復位・無縫連續掃描・雙向流轉智慧偵測）
   // ==========================================
   let isQrScanningActive = false;
   let isQrScanCooldown = false;
   let lastProcessedQrCode = null;
   let lastProcessedQrTime = 0;
 
-  async function startQrCodeScanner(mode = 'ALL') {
-    currentScanMode = mode;
+  async function startQrCodeScanner(mode = 'AUTO') {
+    currentScanMode = mode || 'AUTO';
     const modal = document.getElementById('qrScannerModal');
     const video = document.getElementById('qrScannerVideo');
     const headerTitle = document.getElementById('qrScannerHeaderTitle');
@@ -18786,17 +18781,17 @@ ${loginGuideText}
     if (!modal || !video) return;
 
     if (headerTitle) {
-      headerTitle.innerText = mode === 'PICK' ? '掃碼轉出貨' : (mode === 'SHIP' ? '掃碼轉配貨' : '掃碼作業');
+      headerTitle.innerText = '智慧掃碼流轉';
     }
     if (modeBadge) {
-      modeBadge.innerText = mode === 'PICK' ? '撿貨 ➔ 出貨' : '出貨 ➔ 配貨';
+      modeBadge.innerText = '自動識別（轉出貨 / 轉配送）';
     }
     if (feedbackBox) {
       feedbackBox.className = '';
       feedbackBox.style.background = '#F8FAFC';
       feedbackBox.style.borderColor = '#E2E8F0';
       feedbackBox.style.color = 'var(--text-muted)';
-      feedbackBox.innerHTML = mode === 'PICK' ? '<i class="ph ph-qr-code" style="vertical-align:middle;"></i> 請對準左側撿貨單 QR Code' : '<i class="ph ph-qr-code" style="vertical-align:middle;"></i> 請對準右側外箱貼條 QR Code';
+      feedbackBox.innerHTML = '<i class="ph ph-qr-code" style="vertical-align:middle;"></i> 請對準左側撿貨碼（轉出貨）或右側託運碼（轉配送）';
     }
 
     modal.classList.add('active');
@@ -18925,9 +18920,7 @@ ${loginGuideText}
         feedbackBox.style.background = '#F8FAFC';
         feedbackBox.style.borderColor = '#E2E8F0';
         feedbackBox.style.color = 'var(--text-muted)';
-        feedbackBox.innerHTML = currentScanMode === 'PICK'
-          ? '<i class="ph ph-qr-code" style="vertical-align:middle;"></i> 等待掃碼中，請對準下一張撿貨單條碼'
-          : '<i class="ph ph-qr-code" style="vertical-align:middle;"></i> 等待掃碼中，請對準下一張外箱託運條碼';
+        feedbackBox.innerHTML = '<i class="ph ph-qr-code" style="vertical-align:middle;"></i> 等待掃碼中，請對準撿貨碼（轉出貨）或託運碼（轉配送）';
       }
       isQrScanCooldown = false;
       if (isQrScanningActive) {
@@ -18978,20 +18971,13 @@ ${loginGuideText}
       return;
     }
 
-    // ==========================================
-    // 流程 A：掃碼轉出貨 (PICK 模式)
-    // ==========================================
-    if (currentScanMode === 'PICK') {
-      if (codeText.startsWith('SHIP:')) {
-        setFeedback('error', '異常：此為外箱貼條碼', '請至「出貨區」點擊掃碼');
-        return;
-      }
-      if (!codeText.startsWith('PICK:')) {
-        setFeedback('error', '異常：非撿貨單格式', codeText);
-        return;
-      }
+    const cleanRaw = String(codeText).trim();
 
-      const targetOrderId = codeText.replace('PICK:', '').trim();
+    // ==========================================
+    // 路徑 A：掃描左側撿貨條碼 (PICK:BUY-xxx) -> 轉為「出貨」
+    // ==========================================
+    if (cleanRaw.startsWith('PICK:')) {
+      const targetOrderId = cleanRaw.replace('PICK:', '').trim();
       const ord = (orderCache || []).find(o => o.orderId === targetOrderId);
 
       if (!ord) {
@@ -18999,67 +18985,69 @@ ${loginGuideText}
         return;
       }
 
-      // 💥 智慧偵測：同一二維碼若已轉過出貨或配送，顯示藍色提示卡與現況
-      if (ord.status === '出貨' || ord.status === '配送') {
-        const outInfo = ord.outId ? ` (出貨編號: ${ord.outId})` : '';
-        setFeedback('info', 'ℹ️ 該訂單已轉過出貨', `訂單 ${targetOrderId}${outInfo} 現況為「${ord.status}」`);
-        lastProcessedQrCode = codeText;
+      const curSt = String(ord.status || '').trim();
+      if (curSt === '配送' || curSt === '到貨' || curSt === '收貨') {
+        setFeedback('info', '該訂單已完成配送', `訂單 ${targetOrderId} 現況為「${curSt}」`);
+        lastProcessedQrCode = cleanRaw;
+        lastProcessedQrTime = Date.now();
+        return;
+      }
+      if (curSt === '出貨') {
+        const outInfo = ord.outId ? ` (${ord.outId})` : '';
+        setFeedback('info', '該訂單已轉過出貨', `訂單 ${targetOrderId}${outInfo} 現況為「出貨」，可掃右側貼條轉配送`);
+        lastProcessedQrCode = cleanRaw;
         lastProcessedQrTime = Date.now();
         return;
       }
 
-      lastProcessedQrCode = codeText;
+      lastProcessedQrCode = cleanRaw;
       lastProcessedQrTime = Date.now();
 
-      // 0ms 樂觀推進更新並鎖定本機狀態 4 秒防競態覆蓋
       markOrderLogisticsLocalMutation();
       packOrderDispatched(targetOrderId);
-      setFeedback('success', '正常：已轉出貨', `訂單 ${targetOrderId} 已移至出貨區待配`);
+      setFeedback('success', '正常：撿貨轉出貨', `訂單 ${targetOrderId} 已轉為「出貨」並移至出貨區`);
       return;
     }
 
     // ==========================================
-    // 流程 B：掃碼轉配貨 (SHIP 模式)
+    // 路徑 B：掃描右側託運條碼 (SHIP:BUY-xxx:OUT-xxx) -> 轉為「配送」
+    // 支援「出貨區 -> 配送」以及「撿貨區（收款）免轉出貨直接 -> 配送」
     // ==========================================
-    if (currentScanMode === 'SHIP') {
-      if (codeText.startsWith('PICK:')) {
-        setFeedback('error', '異常：此為撿貨單碼', '請至「撿貨區」點擊掃碼');
-        return;
-      }
-      if (!codeText.startsWith('SHIP:')) {
-        setFeedback('error', '異常：非外箱貼條格式', codeText);
-        return;
-      }
-
-      const parts = codeText.split(':');
-      const targetOrderId = parts[1] || '';
-      const targetOutId = parts[2] || '';
+    if (cleanRaw.startsWith('SHIP:')) {
+      const parts = cleanRaw.split(':');
+      const targetOrderId = (parts[1] || '').trim();
+      const targetOutId = (parts[2] || '').trim();
 
       const ord = (orderCache || []).find(o => o.orderId === targetOrderId);
       if (!ord) {
-        setFeedback('error', '異常：查無此出貨訂單', targetOrderId);
+        setFeedback('error', '異常：查無此訂單', targetOrderId);
         return;
       }
 
-      // 智慧偵測：同一二維碼若已轉過配貨，顯示提示卡
-      if (ord.status === '配送' || ord.status === '到貨' || ord.status === '收貨') {
-        setFeedback('info', '該包裹已轉過配貨', `包裹 ${targetOutId || ord.outId || ''} 訂單 ${targetOrderId} 現況為「${ord.status}」`);
-        lastProcessedQrCode = codeText;
+      const prevStatus = String(ord.status || '').trim();
+      if (prevStatus === '配送' || prevStatus === '到貨' || prevStatus === '收貨') {
+        setFeedback('info', '該包裹已轉過配送', `包裹 ${targetOutId || ord.outId || ''} 訂單 ${targetOrderId} 現況為「${prevStatus}」`);
+        lastProcessedQrCode = cleanRaw;
         lastProcessedQrTime = Date.now();
         return;
       }
 
-      lastProcessedQrCode = codeText;
+      lastProcessedQrCode = cleanRaw;
       lastProcessedQrTime = Date.now();
 
-      // 0ms 樂觀推進更新並鎖定本機狀態 4 秒防競態覆蓋
+      const isDirectFromPicking = (prevStatus === '收款');
       markOrderLogisticsLocalMutation();
       executeDirectDispatch(targetOrderId, targetOutId);
-      setFeedback('success', '正常：已轉配貨', `包裹 ${targetOutId} 已完成出庫進入配送`);
+
+      if (isDirectFromPicking) {
+        setFeedback('success', '正常：撿貨轉配送', `訂單 ${targetOrderId} 已由撿貨區直接轉為「配送」`);
+      } else {
+        setFeedback('success', '正常：出貨轉配送', `包裹 ${targetOutId || ord.outId || ''} 已完成出庫轉為「配送」`);
+      }
       return;
     }
 
-    setFeedback('error', '異常：未指定掃碼模式', codeText);
+    setFeedback('error', '異常：非系統單據條碼格式', cleanRaw);
   }
 
   // 關閉相機（只有手動點右上角 X 才會觸發）
@@ -19257,6 +19245,9 @@ ${loginGuideText}
       });
     }
 
+    if (typeof pickingOrdersQueue !== 'undefined' && Array.isArray(pickingOrdersQueue)) {
+      pickingOrdersQueue = pickingOrdersQueue.filter(x => x.orderId !== orderId);
+    }
     if (typeof expandedDispatchOrders !== 'undefined') {
       expandedDispatchOrders.delete(orderId);
     }
@@ -19270,16 +19261,30 @@ ${loginGuideText}
     if (typeof renderOrderList === 'function') renderOrderList();
     if (typeof computeAndRenderDashboard === 'function') computeAndRenderDashboard();
 
+    const orderItemsPayload = (targetOrder && Array.isArray(targetOrder.items))
+      ? targetOrder.items.map(it => ({
+          mallPrdId: it.mallPrdId || '',
+          productId: it.productId || '',
+          buyQty: Number(it.buyQty || 1)
+        }))
+      : [];
+
     const payload = {
       orderId: orderId,
       outId: finalOutId,
+      memberId: targetOrder ? (targetOrder.memberId || '') : '',
+      memberType: targetOrder ? (targetOrder.memberType || '一般會員') : '一般會員',
+      memberName: targetOrder ? (targetOrder.receiverName || targetOrder.memberName || '') : '',
+      memberPhone: targetOrder ? (targetOrder.receiverPhone || targetOrder.memberPhone || '') : '',
+      receiverAddress: targetOrder ? (targetOrder.receiverAddress || '') : '',
+      items: orderItemsPayload,
       handler: '倉庫交寄同仁',
       dispatchRecord: '外箱掃碼核對完成，出庫配送',
       imagesBase64: []
     };
     apiCall('completeLogisticsDispatch', payload).then(res => {
       if (res && res.status === 'success') {
-        showToast(`🎉 訂單 ${orderId} 試算表已同步完成配送！`);
+        showToast(`訂單 ${orderId} 試算表已同步完成配送！`);
       }
     }).catch(err => {
       console.warn("配送狀態背景同步延遲:", err);
@@ -21743,10 +21748,10 @@ ${loginGuideText}
 
             </div>
 
-            <!-- 右側 QR Code：底部單純顯示「掃描轉配貨」 -->
+            <!-- 右側 QR Code：底部單純顯示「掃碼轉配送」 -->
             <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; flex-shrink:0; width:56px; border-left:1px dashed #CBD5E1; padding-left:6px;">
               <img src="${qrImgUrl}" style="width:48px; height:48px; border:1px solid #CBD5E1; border-radius:3px; padding:1px; background:#fff;" alt="QR Code">
-              <span style="font-size:8px; font-family:monospace; color:#64748B; font-weight:700; white-space:nowrap;">掃描轉配貨</span>
+              <span style="font-size:8px; font-family:monospace; color:#64748B; font-weight:700; white-space:nowrap;">掃碼轉配送</span>
             </div>
 
           </div>
